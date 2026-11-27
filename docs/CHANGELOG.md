@@ -1,5 +1,9 @@
 # Değişiklik Günlüğü
 
+## [Yayınlanmadı] gelistirme/iterasyon-3
+### Eklendi
+- Migration 001 canlıda: `isler_sahip` (olusturan sahte gönderilemez), `private.degisiklikler` audit log + `isler_gecmis`/`iller_gecmis` tetikleyicileri, `isler_durum_sira_idx`, fonksiyonlarda sabit search_path (B-002/003/004).
+
 ## [Yayınlanmadı] gelistirme/iterasyon-2
 ### Eklendi
 - `supabase.sql`: `public.kayit_ol` tanımı ve yetkisi canlıdan alınıp eklendi (B-001).

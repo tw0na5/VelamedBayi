@@ -22,3 +22,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 2. B-101 kartı kişiye atama (migration 002 + arayüz).
 3. B-006 referans kodu deneme sınırı.
 4. B-102 kurum/kişi modeli → B-104 Trello içe aktarma.
+
+## Iterasyon 3: 2026-11-28 (branch `gelistirme/iterasyon-3`)
+- Migration 001 kullanıcı tarafından SQL Editor'de çalıştırıldı (MCP `apply_migration` 4. kez reddedildi).
+- Doğrulama (katalog sorgusu): 3 tetikleyici, `private.degisiklikler`, 2 indeks, 3 fonksiyonda `search_path=""` mevcut. Kayıt sayısı 0 (henüz değişiklik yok).
+- `supabase.sql`'e işlendi; B-002/003/004 ve KI-003 kapandı.
+- Sıradaki: B-101 (migration 002 gerekiyor; MCP reddi sürerse kullanıcı elle çalıştırır).

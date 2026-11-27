@@ -1,5 +1,5 @@
 -- 001 · Güvenlik sıkılaştırma ve değişiklik geçmişi
--- DURUM: UYGULANMADI. Supabase SQL Editor'de onaydan sonra çalıştırın, sonra supabase.sql'e işleyin.
+-- DURUM: UYGULANDI 2026-11-28 (SQL Editor, elle). Doğrulandı ve supabase.sql'e işlendi.
 -- Yalnızca ekleme yapar; mevcut veriyi silmez veya değiştirmez. Tekrar çalıştırılabilir.
 
 -- 1) iller_touch: search_path sabitlenir (Supabase lint "function_search_path_mutable")

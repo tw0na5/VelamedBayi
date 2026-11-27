@@ -6,9 +6,9 @@
 | No | İş | Ajan | Durum |
 |---|---|---|---|
 | B-001 | `kayit_ol` tanımını veritabanından alıp `supabase.sql`'e eklemek. Kayıt mantığı şu an repoda yok, yeniden kurulumda kaybolur. | 09 | ✔ iterasyon 2 |
-| B-002 | Audit log ve silinen kartların geri getirilebilmesi (migration 001) | 09 | ⏳ uygulama onayı (2026-11-28 reddedildi, beklemede) |
-| B-003 | `olusturan` alanı istemciden sahte gönderilebiliyor (migration 001) | 09/11 | ⏳ |
-| B-004 | `iller_touch` search_path (migration 001) | 09 | ⏳ |
+| B-002 | Audit log ve silinen kartların geri getirilebilmesi (migration 001) | 09 | ✔ iterasyon 3 |
+| B-003 | `olusturan` alanı istemciden sahte gönderilebiliyor (migration 001) | 09/11 | ✔ iterasyon 3 |
+| B-004 | `iller_touch` search_path (migration 001) | 09 | ✔ iterasyon 3 |
 | B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ☐ panelden kontrol |
 | B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ☐ |
 

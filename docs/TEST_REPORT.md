@@ -30,3 +30,6 @@ Testin tekrarlanması: `tests/` klasörü iterasyon 2'de eklenecek (KI-006).
 | Giriş yapılmış test (Edge headless, gerçek hesap) | PASS: giriş başarılı, 36 il kaydı yüklendi (DB ile aynı), pano 0 kart (DB ile aynı) |
 | Oturum kapanınca girişe dönüş (`signOut` local scope) | PASS: sayfa kendiliğinden yeniden yüklendi, giriş ekranı göründü |
 | İki sekmede çıkış senaryosu | Otomatik test edilmedi; aynı `SIGNED_OUT` olayına dayanıyor |
+
+## Iterasyon 3: migration 001 doğrulama (2026-11-28)
+- pg_trigger: isler_sahip, isler_gecmis, iller_gecmis ✔ · private.degisiklikler ✔ · indeksler ✔ · search_path="" (3 fn) ✔
