@@ -67,6 +67,8 @@ button:focus-visible,path:focus-visible{outline:2px solid var(--t)}
 .d-yapilacak{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
 .d-devam{background:var(--t);color:#fff}
 .d-tamam{background:var(--h);color:#fff}
+.late{color:var(--y);border-color:var(--y);font-weight:500}
+.today{color:var(--t);border-color:var(--t);font-weight:500}
 .krow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:.9rem;background:var(--bg)}
 .krow span:first-child{overflow-wrap:anywhere;min-width:0}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);padding:0;width:min(520px,calc(100vw - 32px))}
@@ -101,7 +103,7 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <aside id="side"><p style="color:var(--mut)">Haritadan bir il seçin. Sorumluyu, bayi bilgilerini ve yapılan işleri buradan girebilirsiniz.</p></aside>
 </div>
 <section id="vBoard" hidden>
-<div class="btool"><select id="fIl" aria-label="İl filtresi"></select><select id="fSor" aria-label="Sorumlu filtresi"><option value="">Tüm sorumlular</option><option>Yıldırım</option><option>Tuna</option><option>Hakan</option></select><input id="fQ" placeholder="Kartlarda ara" aria-label="Kartlarda ara"><span class="sp"></span><span class="stats" id="bstat"></span></div>
+<div class="btool"><select id="fIl" aria-label="İl filtresi"></select><select id="fSor" aria-label="Sorumlu filtresi"><option value="">Tüm sorumlular</option><option>Yıldırım</option><option>Tuna</option><option>Hakan</option></select><select id="fZ" aria-label="Tarih filtresi"><option value="">Tüm tarihler</option><option value="gec">Gecikmiş</option><option value="bugun">Bugün</option><option value="hafta">Bu hafta</option><option value="yok">Tarihsiz</option></select><input id="fQ" placeholder="Kartlarda ara" aria-label="Kartlarda ara"><span class="sp"></span><span class="stats" id="bstat"></span><button class="b" id="xls">Excel'e aktar</button></div>
 <div class="board" id="cols"></div>
 </section>
 <dialog id="dlg"><form id="kf" method="dialog"><h2 id="kTitle">Kart</h2>
@@ -160,6 +162,11 @@ const DUR=[['yapilacak','Yapılacak'],['devam','Devam ediyor'],['tamam','Tamamla
 const ILLER=P.map(p=>p.n).sort((a,b)=>a.localeCompare(b,'tr'));
 let K={},dragId=null,editId=null;
 const fmt=d=>d?d.split('-').reverse().join('.'):'';
+// Yerel tarih (toISOString UTC verir; Türkiye'de 00:00-03:00 arası bir önceki günü gösterirdi)
+const ymd=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const bugun=()=>ymd(new Date());
+const haftaSonu=()=>{const d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);return ymd(d)};
+const gecik=c=>!!c.tarih&&c.durum!=='tamam'&&c.tarih<bugun();
 const sorOf=il=>(D[il]&&D[il].s)||'';
 fIl.innerHTML='<option value="">Tüm iller</option>'+ILLER.map(n=>`<option>${n}</option>`).join('');
 kIl.innerHTML='<option value="">İl seçin</option>'+ILLER.map(n=>`<option>${n}</option>`).join('');
@@ -167,13 +174,20 @@ kD.innerHTML=DUR.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 kIl.onchange=()=>kS.value=sorOf(kIl.value)||'Atanmamış';
 function show(v){const b=v==='board';vMap.hidden=b;vBoard.hidden=!b;tMap.setAttribute('aria-selected',!b);tBoard.setAttribute('aria-selected',b);if(b)board();try{history.replaceState(null,'',b?'#pano':'#')}catch(e){}}
 tMap.onclick=()=>show('map');tBoard.onclick=()=>show('board');
-[fIl,fSor].forEach(x=>x.onchange=board);fQ.oninput=board;
+[fIl,fSor,fZ].forEach(x=>x.onchange=board);fQ.oninput=board;
 const sorted=d=>Object.values(K).filter(c=>c.durum===d).sort((a,b)=>a.sira-b.sira);
+function tarihOk(c){const z=fZ.value,t=c.tarih,b=bugun();
+return !z||(z==='gec'?gecik(c):z==='bugun'?t===b:z==='hafta'?!!t&&t>=b&&t<=haftaSonu()&&c.durum!=='tamam':!t)}
 function visible(c){const q=fQ.value.trim().toLocaleLowerCase('tr');
-return(!fIl.value||c.il===fIl.value)&&(!fSor.value||sorOf(c.il)===fSor.value)&&(!q||(c.baslik+' '+(c.aciklama||'')+' '+c.il).toLocaleLowerCase('tr').includes(q))}
+return(!fIl.value||c.il===fIl.value)&&(!fSor.value||sorOf(c.il)===fSor.value)&&tarihOk(c)&&(!q||(c.baslik+' '+(c.aciklama||'')+' '+c.il).toLocaleLowerCase('tr').includes(q))}
+// Görünen kartları Excel'in Türkçe ayarlarıyla açılan CSV olarak indir (; ayraç, UTF-8 BOM)
+xls.onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const rows=DUR.flatMap(([d])=>sorted(d).filter(visible)).map(c=>[c.baslik,c.il,sorOf(c.il),DN[c.durum],fmt(c.tarih),gecik(c)?'Evet':'',c.aciklama,new Date(c.created_at).toLocaleString('tr-TR')]);
+const csv=[['Başlık','İl','Sorumlu','Durum','Tarih','Gecikmiş','Açıklama','Oluşturulma'],...rows].map(r=>r.map(q).join(';')).join('\r\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download='is-panosu-'+bugun()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
 function cardEl(c){const s=sorOf(c.il);const e=document.createElement('div');e.className='card';e.draggable=true;e.dataset.id=c.id;e.tabIndex=0;
 if(s)e.style.borderLeftColor=`var(${R[s]})`;
-e.innerHTML=`<div class="tt"></div><div class="meta"><span class="pill">${s?`<span class="dot" style="background:var(${R[s]})"></span>`:''}${esc(c.il)}</span>${c.tarih?`<span>${fmt(c.tarih)}</span>`:''}${c.aciklama?'<span title="Açıklama var">☰</span>':''}</div>`;
+e.innerHTML=`<div class="tt"></div><div class="meta"><span class="pill">${s?`<span class="dot" style="background:var(${R[s]})"></span>`:''}${esc(c.il)}</span>${c.tarih?(gecik(c)?`<span class="pill late" title="Takip tarihi geçti">Gecikti · ${fmt(c.tarih)}</span>`:c.durum!=='tamam'&&c.tarih===bugun()?`<span class="pill today">Bugün</span>`:`<span>${fmt(c.tarih)}</span>`):''}${c.aciklama?'<span title="Açıklama var">☰</span>':''}</div>`;
 e.querySelector('.tt').textContent=c.baslik;
 e.onclick=()=>openCard(c.id);e.onkeydown=k=>{if(k.key==='Enter')openCard(c.id)};
 e.ondragstart=ev=>{dragId=c.id;e.classList.add('drag');ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',c.id)}catch(_){}};
@@ -199,7 +213,7 @@ if(error){er.textContent='Eklenemedi: '+error.message;return}K[data.id]=data;ta.
 ok.onclick=go;ta.onkeydown=k=>{if(k.key==='Enter'&&!k.shiftKey){k.preventDefault();go()}if(k.key==='Escape'){f.remove();add.hidden=false}};
 no.onclick=()=>{f.remove();add.hidden=false};col.insertBefore(f,add);ta.focus()};
 col.appendChild(add);cols.appendChild(col)});
-bstat.textContent=tot+' kart'}
+const gc=Object.values(K).filter(gecik).length;bstat.textContent=tot+' kart'+(gc?` · ${gc} gecikmiş`:'')}
 async function moveCard(id,d,prev,next){const c=K[id];if(!c)return;
 let s=prev&&next?(prev.sira+next.sira)/2:prev?prev.sira+1:next?next.sira-1:Date.now()/1000;
 if(c.durum===d&&c.sira===s)return;const old={durum:c.durum,sira:c.sira};K[id]={...c,durum:d,sira:s};board();ilKart();
@@ -209,7 +223,7 @@ const ord={yapilacak:0,devam:1,tamam:2};const items=Object.values(K).filter(c=>c
 j.innerHTML=items.length?'':'<span class="stats">Bu ilde henüz kart yok.</span>';
 items.forEach(c=>{const r=document.createElement('div');r.className='krow';r.innerHTML=`<span></span><span class="badge d-${c.durum}">${DN[c.durum]}</span>`;r.firstChild.textContent=c.baslik;r.onclick=()=>openCard(c.id);j.appendChild(r)})}
 let delArm=false;
-function openCard(id,pre={}){editId=id;const c=id?K[id]:{baslik:'',il:pre.il||fIl.value||cur||'',durum:'yapilacak',tarih:new Date().toISOString().slice(0,10),aciklama:''};
+function openCard(id,pre={}){editId=id;const c=id?K[id]:{baslik:'',il:pre.il||fIl.value||cur||'',durum:'yapilacak',tarih:bugun(),aciklama:''};
 kTitle.textContent=id?'Kartı düzenle':'Yeni kart';kB.value=c.baslik;kIl.value=c.il;kD.value=c.durum;kT.value=c.tarih||'';kA.value=c.aciklama||'';kS.value=sorOf(c.il)||'Atanmamış';
 kMeta.textContent=id?'Oluşturulma: '+new Date(c.created_at).toLocaleString('tr-TR')+(c.updated_at!==c.created_at?' · Son değişiklik: '+new Date(c.updated_at).toLocaleString('tr-TR'):''):'';
 kErr.textContent='';kDel.hidden=!id;delArm=false;kDel.textContent='Sil';kDel.classList.remove('danger');dlg.showModal();kB.focus()}

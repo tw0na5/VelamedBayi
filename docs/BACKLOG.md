@@ -1,0 +1,43 @@
+# Backlog
+
+**Durum değerleri:** ✔ bitti · ⏳ onay bekliyor · ☐ yapılacak
+
+## P0: Güvenlik, veri kaybı, çalışmayan temel işlev
+| No | İş | Ajan | Durum |
+|---|---|---|---|
+| B-001 | `kayit_ol` tanımını veritabanından alıp `supabase.sql`'e eklemek. Kayıt mantığı şu an repoda yok, yeniden kurulumda kaybolur. | 09 | ☐ Supabase MCP erişimi ya da kullanıcının SQL çıktısı gerekiyor |
+| B-002 | Audit log ve silinen kartların geri getirilebilmesi (migration 001) | 09 | ⏳ uygulama onayı |
+| B-003 | `olusturan` alanı istemciden sahte gönderilebiliyor (migration 001) | 09/11 | ⏳ |
+| B-004 | `iller_touch` search_path (migration 001) | 09 | ⏳ |
+| B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ☐ panelden kontrol |
+| B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ☐ |
+
+## P1: Günlük saha, CRM, stok
+| No | İş | Ajan | Durum |
+|---|---|---|---|
+| B-100 | Gecikmiş/bugün işaretleri, tarih filtresi, Excel'e aktarma, saat dilimi hatası | 03/06/08 | ✔ iterasyon 1 |
+| B-101 | Kartı kişiye atama (`atanan`). Şu an "sorumlu" filtresi kartın ilinin sorumlusuna bakıyor, kişiye değil. | 03/09 | ☐ |
+| B-102 | Kurum ve kişi tabloları (hastane/klinik/bayi ayrı), kart ↔ kurum ↔ kişi ilişkisi | 02/09 | ☐ |
+| B-103 | Faaliyet türü ve sonuç alanları (ziyaret, demo, eğitim, kurulum, teslim, servis) | 03 | ☐ |
+| B-104 | Trello ham içe aktarma ve doğrulama kuyruğu. Kaynak kart URL'si korunur. | 10 | ☐ B-102'ye bağlı |
+| B-105 | Demo cihaz ve seri no takibi | 05 | ☐ |
+| B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ☐ |
+| B-107 | Oturum süresi dolunca kullanıcıyı girişe döndürmek (`onAuthStateChange`) | 08 | ☐ |
+
+## P2: Verimlilik, rapor, UX
+| No | İş | Durum |
+|---|---|---|
+| B-200 | Haftalık faaliyet raporu (planlanan/gerçekleşen), PDF | ☐ |
+| B-201 | Mobilde hızlı faaliyet kaydı ekranı | ☐ |
+| B-202 | Yönetici dashboard'u (ürün × kurum × aşama) | ☐ |
+| B-203 | JS'yi modüllere bölmek (`js/*.js`) | ☐ |
+| B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ☐ kullanıcı kararı |
+| B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ☐ |
+
+## P3: AI ve analitik
+| No | İş | Durum |
+|---|---|---|
+| B-300 | Velamed asistanı. Supabase Edge Function + LLM; kullanıcının RLS yetkisiyle sorgular, kaynak kayıt gösterir. Ücretli API, onay gerekiyor. | ☐ |
+| B-301 | Sesli not ve doğal dilden faaliyet kaydı | ☐ |
+| B-302 | Ziyaret sıklığı uyarıları ve rota önerisi | ☐ |
+| B-303 | Demo → satış dönüşüm analizi | ☐ |

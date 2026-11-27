@@ -19,6 +19,15 @@ Velamed'in bayi/il sorumluluk haritası ve iş panosu. Kullanıcı arayüzü ve 
   - Açık kayıt kapalı; kayıt yalnızca referans koduyla `public.kayit_ol(kullanici, sifre, referans)` RPC'si üzerinden. **Not:** bu fonksiyonun tanımı `supabase.sql` içinde yok, sadece veritabanında var.
 - **Vercel**: statik site olarak yayınlanıyor (Framework: Other). GitHub `tw0na5/VelamedBayi` reposuna push → otomatik yayın.
 
+## Proje hafızası (yeni oturumda önce bunları okuyun)
+- `docs/PROGRESS.md` (nerede kaldık), `docs/BACKLOG.md` (öncelikler), `docs/DECISIONS.md`, `docs/KNOWN_ISSUES.md`.
+- Diğerleri: PROJECT_CONTEXT, BUSINESS_REQUIREMENTS, ARCHITECTURE, DATABASE_SCHEMA, AGENTS, ROADMAP, SECURITY, TEST_REPORT, CHANGELOG.
+- Her iterasyon sonunda PROGRESS, BACKLOG, CHANGELOG, TEST_REPORT güncellenir. Anahtar/şifre bu dosyalara yazılmaz.
+- Şema değişiklikleri `migrations/NNN_*.sql` olarak hazırlanır, onaydan sonra uygulanır, sonra `supabase.sql`'e işlenir.
+- `main`'e push = canlı yayın (Vercel); kullanıcı onayı olmadan yapılmaz. Geliştirme `gelistirme/*` branch'lerinde.
+- Trello JSON'ları (`~/Downloads/*-program*.json`) kişisel veri içerir; repoya eklenmez.
+- Ortamda Node/Python yok; testler Edge headless ile (`docs/TEST_REPORT.md`).
+
 ## Çalışma notları
 - Şema değişikliklerini hem Supabase'e uygulayın hem `supabase.sql`'e ekleyin ki dosya güncel kalsın.
 - Yerelde denemek için `index.html`'i basit bir statik sunucuyla açmak yeterli (ör. `npx serve` ya da `python -m http.server`).

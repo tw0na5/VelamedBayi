@@ -1,0 +1,11 @@
+# Bilinen Sorunlar
+
+| No | Sorun | Etki | Backlog |
+|---|---|---|---|
+| KI-001 | `public.kayit_ol` tanımı repoda yok | Yeniden kurulumda kayıt çalışmaz | B-001 |
+| KI-002 | Pano "Sorumlu" filtresi kartın ilinin sorumlusuna göre çalışıyor | Başka ildeki iş yanlış kişiye görünür | B-101 |
+| KI-003 | Silinen kart geri getirilemez, değişiklik geçmişi yok | Veri kaybı riski | B-002 |
+| KI-004 | Oturum süresi dolunca kayıtlar sessizce başarısız olabilir (hata metni görünür ama girişe dönülmez) | Kullanıcı karışıklığı | B-107 |
+| KI-005 | `iller.isler` jsonb alanı eski yapıdan kalma, arayüzde kullanılmıyor | Ölü veri; silinmeden önce içeriği incelenmeli | – |
+| KI-006 | Ortamda Node/Python yok; otomatik test altyapısı sınırlı | Test kapsamı düşük | – |
+| ~~KI-007~~ | Yeni kartın varsayılan tarihi UTC'ydi: 00:00–03:00 arası dünün tarihi geliyordu | **Düzeltildi** (iterasyon 1) | B-100 |
