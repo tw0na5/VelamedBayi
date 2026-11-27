@@ -34,3 +34,5 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-006: `migrations/003_referans_deneme_siniri.sql` hazır. Hatalı kod `private.kayit_denemeleri`'ne yazılır, 1 sn bekletilir. Son 15 dakikada 10 hata olursa kayıt kapanır. İstemci `kayit_ol` null dönerse "Referans kodu hatalı" gösteriyor (eski fonksiyonla da uyumlu).
 - **Engel:** MCP `apply_migration` yine "declined". Kullanıcı 003'ü SQL Editor'de çalıştırmalı. Sonra doğrulama + `supabase.sql`'e işleme + main'e merge.
 - B-102 de şema değişikliği gerektirdiği için aynı engele takılır.
+- 003 kullanıcı tarafından SQL Editor'de çalıştırıldı; doğrulandı (tablo + fonksiyon), `supabase.sql`'e işlendi, B-006 kapandı, canlıda.
+- Not: `apply_migration` reddi yerel izinden değil. İzin `settings.local.json`'da var, buna rağmen "declined" geliyor. `execute_sql` ve 002 (sadece sütun ekleme) geçti; fonksiyon oluşturan 001/003 reddedildi. Muhtemelen Supabase bağlayıcısının kendi onayı istiyor ve bu onay VS Code'da görünmüyor.

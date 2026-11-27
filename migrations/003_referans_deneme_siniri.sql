@@ -1,6 +1,6 @@
 -- 003 · Referans kodu deneme sınırı (B-006)
 -- Hatalı kod denemesi private.kayit_denemeleri'ne yazılır. Exception yerine null döner, yoksa kayıt geri alınırdı.
--- DURUM: HAZIR, UYGULANMADI (MCP apply_migration reddedildi 2026-11-28). SQL Editor'de elle çalıştırılabilir.
+-- DURUM: UYGULANDI 2026-11-28 (SQL Editor, kullanıcı). Doğrulandı ve supabase.sql'e işlendi.
 -- Son 15 dakikada 10 hatalı deneme varsa kayıt geçici olarak kapanır (doğru kodla bile). Tekrar çalıştırılabilir.
 create table if not exists private.kayit_denemeleri (
   id bigint generated always as identity primary key,
