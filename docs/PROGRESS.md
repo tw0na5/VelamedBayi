@@ -12,13 +12,13 @@
   - `migrations/001_guvenlik_ve_denetim.sql`
   - `docs/*`
   - `CLAUDE.md`
-- **Branch:** `gelistirme/iterasyon-1`. Push edilmedi (push = canlı yayın).
+- **Yayın:** kullanıcı onayıyla 2026-11-28 `main`e alındı, https://velamedbayi.vercel.app canlıda. `.vercelignore` ile docs/, migrations/, SQL ve md dosyaları yayından çıkarıldı (404 doğrulandı).
 - **Engeller:**
   - Supabase MCP bu oturumda yüklü değil. Bu yüzden `kayit_ol` tanımı okunamadı (B-001) ve migration uygulanamadı.
   - Panonun giriş yapılmış hali otomatik test edilemedi.
 
 ## Sonraki iterasyon (2) için plan
-1. **Kullanıcı:**
+1. **Kullanıcı (yapıldı, yayında):**
    - Branch'i inceleyip giriş yapmış olarak manuel test etmek.
    - Onay verirse `main`'e merge ve push.
 2. **Kullanıcı ya da MCP:**
