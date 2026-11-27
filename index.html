@@ -256,6 +256,7 @@ if(rp.value!==rp2.value){rerr.textContent='Şifreler aynı değil.';return}
 const k=norm(ru.value);
 const {data,error}=await sb.rpc('kayit_ol',{kullanici:k,sifre:rp.value,referans:rk.value.trim()});
 if(error){rerr.textContent=error.message||'Kayıt yapılamadı.';return}
+if(!data){rerr.textContent='Referans kodu hatalı.';return}
 const r=await sb.auth.signInWithPassword({email:data+DOMAIN,password:rp.value});
 if(r.error){rerr.textContent='Kayıt tamam, ama giriş yapılamadı. Girişe dönüp tekrar deneyin.';return}
 rf.hidden=true;lf.hidden=false;start(r.data.session)};

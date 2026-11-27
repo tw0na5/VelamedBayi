@@ -10,7 +10,7 @@
 | B-003 | `olusturan` alanı istemciden sahte gönderilebiliyor (migration 001) | 09/11 | ✔ iterasyon 3 |
 | B-004 | `iller_touch` search_path (migration 001) | 09 | ✔ iterasyon 3 |
 | B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ☐ panelden kontrol |
-| B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ☐ |
+| B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ⏳ migration 003 hazır, uygulanmadı |
 
 ## P1: Günlük saha, CRM, stok
 | No | İş | Ajan | Durum |

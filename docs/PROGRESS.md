@@ -29,3 +29,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - `supabase.sql`'e işlendi; B-002/003/004 ve KI-003 kapandı.
 - B-101 tamam: migration 002 MCP ile uygulandı, arayüzde "Atanan" seçimi. Canlıda (2026-11-28, velamedbayi.vercel.app doğrulandı).
 - Sıradaki: B-006 referans kodu deneme sınırı, sonra B-102.
+
+## Iterasyon 4: 2026-11-28 (branch `gelistirme/iterasyon-4`)
+- B-006: `migrations/003_referans_deneme_siniri.sql` hazır. Hatalı kod `private.kayit_denemeleri`'ne yazılır, 1 sn bekletilir. Son 15 dakikada 10 hata olursa kayıt kapanır. İstemci `kayit_ol` null dönerse "Referans kodu hatalı" gösteriyor (eski fonksiyonla da uyumlu).
+- **Engel:** MCP `apply_migration` yine "declined". Kullanıcı 003'ü SQL Editor'de çalıştırmalı. Sonra doğrulama + `supabase.sql`'e işleme + main'e merge.
+- B-102 de şema değişikliği gerektirdiği için aynı engele takılır.
