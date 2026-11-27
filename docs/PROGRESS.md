@@ -13,7 +13,7 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - **Değişen dosyalar:** `index.html`, `supabase.sql`, `docs/*`.
 
 ## Sonraki iterasyon (3) için plan
-1. Kullanıcı: branch'i manuel test etmek (oturum düşmesi), onaylarsa `main`'e almak.
+1. Kullanıcı: giriş testi otomatik yapıldı (PASS). Onaylarsa `main`'e almak.
 2. Kullanıcı kararı: migration 001 uygulansın mı, değişiklik istenen yer var mı?
 3. B-101 kartı kişiye atama (migration 002 taslağı + arayüz). Migration onay ister.
 4. B-102 kurum/kişi modeli tasarımı → B-104 Trello içe aktarma.

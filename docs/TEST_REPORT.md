@@ -27,4 +27,6 @@ Testin tekrarlanması: `tests/` klasörü iterasyon 2'de eklenecek (KI-006).
 |---|---|
 | Sayfa yükleme (Edge headless, giriş yapmadan, `onAuthStateChange` eklendikten sonra) | PASS: JS hatası 0, 81 il çizildi, giriş ekranı görünüyor |
 | `supabase.sql` içindeki `kayit_ol` ≡ canlı tanım | PASS: gövde `pg_get_functiondef` çıktısından birebir alındı |
-| Oturum düşmesi → girişe dönüş | TEST EDİLMEDİ: giriş yapılmış oturum gerekiyor, manuel test edilmeli |
+| Giriş yapılmış test (Edge headless, gerçek hesap) | PASS: giriş başarılı, 36 il kaydı yüklendi (DB ile aynı), pano 0 kart (DB ile aynı) |
+| Oturum kapanınca girişe dönüş (`signOut` local scope) | PASS: sayfa kendiliğinden yeniden yüklendi, giriş ekranı göründü |
+| İki sekmede çıkış senaryosu | Otomatik test edilmedi; aynı `SIGNED_OUT` olayına dayanıyor |
