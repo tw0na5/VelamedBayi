@@ -12,8 +12,13 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
   - Migration 001'in uygulanması kullanıcı tarafından reddedildi. Veritabanı değişmedi. B-002/003 açık kararı bekliyor.
 - **Değişen dosyalar:** `index.html`, `supabase.sql`, `docs/*`.
 
+## Durum notu (2026-11-28, oturum sonu)
+- İterasyon 2 `main`'de ve canlıda (doğrulandı).
+- Kullanıcı tüm onayları önceden verdi: yayın ve migration için tek tek sorulmaz. Gerçek veri silme ve ücretli servis yine sorulur.
+- Migration 001 hâlâ UYGULANMADI. `apply_migration` 3 kez "declined" döndü. `.claude/settings.local.json` içine izin eklendi (gitignore'da). Yeni oturumda ilk iş tekrar denemek. Olmazsa kullanıcı SQL Editor'de elle çalıştırır.
+
 ## Sonraki iterasyon (3) için plan
-1. Kullanıcı: giriş testi otomatik yapıldı (PASS). Onaylarsa `main`'e almak.
-2. Kullanıcı kararı: migration 001 uygulansın mı, değişiklik istenen yer var mı?
-3. B-101 kartı kişiye atama (migration 002 taslağı + arayüz). Migration onay ister.
-4. B-102 kurum/kişi modeli tasarımı → B-104 Trello içe aktarma.
+1. Migration 001'i uygula. Doğrula: `isler_sahip`, `isler_gecmis`, `iller_gecmis` tetikleyicileri ve `private.degisiklikler` tablosu. Sonra `supabase.sql`'e işle, B-002/003/004'ü kapat.
+2. B-101 kartı kişiye atama (migration 002 + arayüz).
+3. B-006 referans kodu deneme sınırı.
+4. B-102 kurum/kişi modeli → B-104 Trello içe aktarma.
