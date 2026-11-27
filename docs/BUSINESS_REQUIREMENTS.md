@@ -6,7 +6,7 @@ Trello analizinden ve iş tanımından çıkarıldı. Öncelikler [BACKLOG.md](B
 1. **Saha (Tuna, Hakan):** "Bugün ve bu hafta yapacağım işleri, geciken takipleri tek bakışta görmek istiyorum."
    - Kabul: tarih filtresi ve gecikmiş işareti var (iterasyon 1 ✔).
    - Kabul: kartlar kişiye atanabiliyor (bekliyor, B-101).
-2. **Saha:** "Ziyaretten çıkınca telefondan 2–3 dokunuşla 'Etlik, Zaur Hoca, Narcotrend demo yapıldı, 2 hafta sonra takip' kaydını girebilmeliyim."
+2. **Saha:** "Ziyaretten çıkınca telefondan 2–3 dokunuşla '<kurum>, <hekim>, Narcotrend demo yapıldı, 2 hafta sonra takip' kaydını girebilmeliyim."
    - Kabul: kurum ve kişi arandıkça seçiliyor.
    - Kabul: faaliyet türü tek dokunuşla seçiliyor.
    - Kabul: sonraki takip tarihi öneriliyor.

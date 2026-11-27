@@ -1,0 +1,7 @@
+# Yalnızca uygulama dosyaları yayınlanır; dokümanlar ve SQL siteye çıkmaz
+docs
+migrations
+CLAUDE.md
+KURULUM.md
+supabase.sql
+.mcp.json

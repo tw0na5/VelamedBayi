@@ -49,11 +49,11 @@ Anahtar kelimelerin geçtiği kart sayıları (iki pano toplamı, 1.357 kart):
 | numune | 6 |
 | stok | 5 |
 
-- Kartlar çoğunlukla tek satırlık serbest metin: "kurum + kişi + eylem". Örnek: "etlik zaur hoca ile görüşme", "bilkent kvc narco demosu 204 numaralı odada".
+- Kartlar çoğunlukla tek satırlık serbest metin: "kurum + kişi + eylem". Örnek: "<kurum> <hekim> hoca ile görüşme", "<kurum> KVC narco demosu".
 - Hiç etiket kullanılmamış. Yalnızca 15 kartta due date var.
 - Listeler hafta günlerine göre (Pazartesi…Cuma) ya da tarihli haftalara göre (ör. "30.06.2025") düzenlenmiş. Bu, planlanan iş anlamına geliyor; gerçekleşen iş değil.
 - Kurum adlarında kısaltmalar ve farklı yazımlar var: Etlik, Bilkent, GATA, Gazi, Hacettepe, Ankara Üni, Bayındır vb. Eşleştirme sözlüğü gerekiyor.
-- Bayi adları da kartlarda geçiyor (ör. "Zirve Medikal").
+- Bayi adları da kartlarda geçiyor .
 - İşle ilgisi olmayan kartlar da var (ör. "araç yıkama").
 - Dışa aktarımlarda `actions` alanı 1.000 kayıtla sınırlı (Trello sınırı), yani tam hareket geçmişi bu dosyalarda yok.
 
