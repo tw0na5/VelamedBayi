@@ -21,3 +21,10 @@ Giriş yapılmış panoda şunlar kontrol edilmeli:
 Bunlar kullanıcı bilgisi olmadan otomatik test edilemedi. **Bu özellikler production-ready ilan edilmedi.**
 
 Testin tekrarlanması: `tests/` klasörü iterasyon 2'de eklenecek (KI-006).
+
+## Iterasyon 2 (2026-11-28)
+| Test | Sonuç |
+|---|---|
+| Sayfa yükleme (Edge headless, giriş yapmadan, `onAuthStateChange` eklendikten sonra) | PASS: JS hatası 0, 81 il çizildi, giriş ekranı görünüyor |
+| `supabase.sql` içindeki `kayit_ol` ≡ canlı tanım | PASS: gövde `pg_get_functiondef` çıktısından birebir alındı |
+| Oturum düşmesi → girişe dönüş | TEST EDİLMEDİ: giriş yapılmış oturum gerekiyor, manuel test edilmeli |

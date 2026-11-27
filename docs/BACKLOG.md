@@ -5,8 +5,8 @@
 ## P0: Güvenlik, veri kaybı, çalışmayan temel işlev
 | No | İş | Ajan | Durum |
 |---|---|---|---|
-| B-001 | `kayit_ol` tanımını veritabanından alıp `supabase.sql`'e eklemek. Kayıt mantığı şu an repoda yok, yeniden kurulumda kaybolur. | 09 | ☐ Supabase MCP erişimi ya da kullanıcının SQL çıktısı gerekiyor |
-| B-002 | Audit log ve silinen kartların geri getirilebilmesi (migration 001) | 09 | ⏳ uygulama onayı |
+| B-001 | `kayit_ol` tanımını veritabanından alıp `supabase.sql`'e eklemek. Kayıt mantığı şu an repoda yok, yeniden kurulumda kaybolur. | 09 | ✔ iterasyon 2 |
+| B-002 | Audit log ve silinen kartların geri getirilebilmesi (migration 001) | 09 | ⏳ uygulama onayı (2026-11-28 reddedildi, beklemede) |
 | B-003 | `olusturan` alanı istemciden sahte gönderilebiliyor (migration 001) | 09/11 | ⏳ |
 | B-004 | `iller_touch` search_path (migration 001) | 09 | ⏳ |
 | B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ☐ panelden kontrol |
@@ -22,7 +22,7 @@
 | B-104 | Trello ham içe aktarma ve doğrulama kuyruğu. Kaynak kart URL'si korunur. | 10 | ☐ B-102'ye bağlı |
 | B-105 | Demo cihaz ve seri no takibi | 05 | ☐ |
 | B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ☐ |
-| B-107 | Oturum süresi dolunca kullanıcıyı girişe döndürmek (`onAuthStateChange`) | 08 | ☐ |
+| B-107 | Oturum süresi dolunca kullanıcıyı girişe döndürmek (`onAuthStateChange`) | 08 | ✔ iterasyon 2 (yayın bekliyor) |
 
 ## P2: Verimlilik, rapor, UX
 | No | İş | Durum |

@@ -1,28 +1,19 @@
 # İlerleme
 
-## Iterasyon 1: 2026-11-28 ✔
-- **Yapılanlar:**
-  - Repo, mimari ve canlı Supabase denetimi
-  - Trello analizi (1.357 kart)
-  - docs/ kalıcı hafıza
-  - Pano geliştirmeleri (B-100)
-  - Migration 001 taslağı
-- **Değişen dosyalar:**
-  - `index.html`
-  - `migrations/001_guvenlik_ve_denetim.sql`
-  - `docs/*`
-  - `CLAUDE.md`
-- **Yayın:** kullanıcı onayıyla 2026-11-28 `main`e alındı, https://velamedbayi.vercel.app canlıda. `.vercelignore` ile docs/, migrations/, SQL ve md dosyaları yayından çıkarıldı (404 doğrulandı).
-- **Engeller:**
-  - Supabase MCP bu oturumda yüklü değil. Bu yüzden `kayit_ol` tanımı okunamadı (B-001) ve migration uygulanamadı.
-  - Panonun giriş yapılmış hali otomatik test edilemedi.
+## Iterasyon 1: 2026-11-28 ✔ (yayında)
+Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliştirmeleri (B-100), migration 001 taslağı. https://velamedbayi.vercel.app
 
-## Sonraki iterasyon (2) için plan
-1. **Kullanıcı (yapıldı, yayında):**
-   - Branch'i inceleyip giriş yapmış olarak manuel test etmek.
-   - Onay verirse `main`'e merge ve push.
-2. **Kullanıcı ya da MCP:**
-   - Migration 001'i uygulamak.
-   - `kayit_ol` tanımını almak: `select pg_get_functiondef('public.kayit_ol'::regproc);`
-3. B-101 kartı kişiye atama (migration 002 + arayüz) ve B-107 oturum dönüşü.
+## Iterasyon 2: 2026-11-28 (branch `gelistirme/iterasyon-2`, yayın bekliyor)
+- **Yapılanlar:**
+  - Supabase MCP ile `kayit_ol` tanımı ve yetkileri okundu, `supabase.sql`'e eklendi (B-001, KI-001 kapandı).
+  - B-107: `onAuthStateChange` ile `SIGNED_OUT` olunca sayfa girişe dönüyor.
+  - Migration 001 için ön kontrol yapıldı: `isler.olusturan` var, çakışan tetikleyici yok, `iller_touch` canlıda zaten `search_path = ''`.
+- **Engeller:**
+  - Migration 001'in uygulanması kullanıcı tarafından reddedildi. Veritabanı değişmedi. B-002/003 açık kararı bekliyor.
+- **Değişen dosyalar:** `index.html`, `supabase.sql`, `docs/*`.
+
+## Sonraki iterasyon (3) için plan
+1. Kullanıcı: branch'i manuel test etmek (oturum düşmesi), onaylarsa `main`'e almak.
+2. Kullanıcı kararı: migration 001 uygulansın mı, değişiklik istenen yer var mı?
+3. B-101 kartı kişiye atama (migration 002 taslağı + arayüz). Migration onay ister.
 4. B-102 kurum/kişi modeli tasarımı → B-104 Trello içe aktarma.

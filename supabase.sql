@@ -75,7 +75,42 @@ revoke all on private.ayarlar from public, anon, authenticated;
 -- Kodu belirlemek/değiştirmek için (KODUNUZ yerine yeni kodu yazın):
 -- insert into private.ayarlar values ('referans_hash', extensions.crypt('KODUNUZ', extensions.gen_salt('bf')))
 --   on conflict (anahtar) do update set deger = excluded.deger;
--- public.kayit_ol(kullanici, sifre, referans) fonksiyonu: kodu kontrol eder, kullanıcıyı açar ve izin listesine ekler.
+-- public.kayit_ol: kodu kontrol eder, kullanıcıyı açar ve izin listesine ekler. (Tanım canlıdan alındı, 2026-11-28.)
+create or replace function public.kayit_ol(kullanici text, sifre text, referans text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  k text := lower(trim(kullanici));
+  e text;
+  uid uuid := gen_random_uuid();
+  h text;
+begin
+  select deger into h from private.ayarlar where anahtar = 'referans_hash';
+  if referans is null or h is null or extensions.crypt(referans, h) <> h then
+    raise exception 'Referans kodu hatalı.' using errcode = 'P0001';
+  end if;
+  if k !~ '^[a-z0-9._-]{3,30}$' then
+    raise exception 'Kullanıcı adı 3-30 karakter olmalı; sadece harf, rakam, nokta, tire ve alt çizgi kullanılabilir.' using errcode = 'P0001';
+  end if;
+  if sifre is null or length(sifre) < 6 then
+    raise exception 'Şifre en az 6 karakter olmalı.' using errcode = 'P0001';
+  end if;
+  e := k || '@bayi.local';
+  if exists (select 1 from auth.users where email = e) then
+    raise exception 'Bu kullanıcı adı alınmış.' using errcode = 'P0001';
+  end if;
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change)
+  values ('00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', e,
+    extensions.crypt(sifre, extensions.gen_salt('bf')), now(),
+    '{"provider":"email","providers":["email"]}'::jsonb, jsonb_build_object('kayit','referans'), now(), now(), '', '', '', '');
+  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), uid, uid::text, jsonb_build_object('sub', uid::text, 'email', e, 'email_verified', true), 'email', now(), now(), now());
+  insert into public.izinli_kullanicilar (user_id) values (uid);
+  return k;
+end $$;
+-- Canlıdaki yetki: anon ve authenticated çalıştırabilir (kayıt girişten önce yapılır). Varsayılan PUBLIC yetkisiyle aynı sonuç.
+grant execute on function public.kayit_ol(text, text, text) to anon, authenticated;
 
 -- İş Panosu (Trello tarzı kartlar)
 create table public.isler (

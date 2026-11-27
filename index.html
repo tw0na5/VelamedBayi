@@ -261,6 +261,7 @@ lf.onsubmit=async e=>{e.preventDefault();lerr.textContent='';const u=norm(lu.val
 const {data,error}=await sb.auth.signInWithPassword({email:u.includes('@')?u:u+DOMAIN,password:lp.value});
 if(error){lerr.textContent='Kullanıcı adı veya şifre hatalı.';return}start(data.session)};
 out.onclick=async()=>{await sb.auth.signOut();location.reload()};
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
 paint();sb.auth.getSession().then(({data})=>start(data.session));
 </script>
 </body></html>

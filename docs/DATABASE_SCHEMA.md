@@ -14,7 +14,7 @@ Kaynak: [supabase.sql](../supabase.sql). Bekleyen değişiklikler `migrations/` 
 - `private.izinli_mi()`
 - `public.iller_touch()`
 - `public.isler_touch()`
-- `public.kayit_ol(kullanici, sifre, referans)`: canlıda var, **tanımı repoda yok** (KI-001).
+- `public.kayit_ol(kullanici, sifre, referans)`: security definer, `search_path = ''`. Tanımı `supabase.sql` içinde. anon ve authenticated çalıştırabilir.
 
 ## Bekleyen migration
 - `001_guvenlik_ve_denetim.sql`: **UYGULANMADI**

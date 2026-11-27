@@ -1,6 +1,11 @@
 # Değişiklik Günlüğü
 
-## [Yayınlanmadı] gelistirme/iterasyon-1
+## [Yayınlanmadı] gelistirme/iterasyon-2
+### Eklendi
+- `supabase.sql`: `public.kayit_ol` tanımı ve yetkisi canlıdan alınıp eklendi (B-001).
+- Oturum kapanınca ya da token yenilenemeyince sayfa girişe döner (`onAuthStateChange`, B-107).
+
+## 2026-11-28 iterasyon-1 (yayında)
 ### Eklendi
 - İş Panosu:
   - Gecikmiş takip rozeti (kırmızı) ve "Bugün" rozeti
