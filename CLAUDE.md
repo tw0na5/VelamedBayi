@@ -1,0 +1,25 @@
+# VelamedBayi – Bayi Sorumluluk Haritası
+
+Velamed'in bayi/il sorumluluk haritası ve iş panosu. Kullanıcı arayüzü ve tüm yazışmalar **Türkçe**.
+
+## Yapı
+- `index.html` – tüm uygulama (HTML + CSS + JS tek dosyada, sıkıştırılmış tarzda yazılmış). Build adımı yok, paket yöneticisi yok.
+  - Türkiye il haritası (SVG `path`, `data-n` = il adı). İl seçince sorumlu, bayi, yetkili, tel, adres, notlar düzenlenir.
+  - İş Panosu (`#pano`): Trello tarzı kartlar, sütunlar `yapilacak` / `devam` / `tamam`, sürükle-bırak (`sira` alanı ile sıralama).
+  - supabase-js `@2.45.4` CDN'den yüklenir. Realtime ile değişiklikler diğer ekranlara yansır.
+- `config.js` – `SUPABASE_URL` ve publishable (anon) anahtar. Tarayıcıda görünmesi normal; **service_role/secret anahtar asla buraya yazılmaz.**
+- `supabase.sql` – şema ve RLS kuralları (referans; Supabase SQL Editor'de elle çalıştırılır).
+- `KURULUM.md` – kullanıcı ekleme, Supabase ve Vercel kurulum rehberi.
+
+## Altyapı
+- **Supabase** projesi: `bpgsbecszuuiikegvnfh`
+  - Tablolar: `public.iller` (il başına kayıt, `sorumlu` ∈ Yıldırım/Tuna/Hakan), `public.isler` (pano kartları), `public.izinli_kullanicilar` (izin listesi), `private.ayarlar` (referans kodu hash'i).
+  - Erişim: tüm RLS kuralları `private.izinli_mi()` ile izin listesine bağlı. Girişi olan ama listede olmayan hesap hiçbir şey göremez.
+  - Kullanıcı adları `kullanici@bayi.local` biçiminde sahte e-postalar; uygulamada sadece `kullanici` yazılır.
+  - Açık kayıt kapalı; kayıt yalnızca referans koduyla `public.kayit_ol(kullanici, sifre, referans)` RPC'si üzerinden. **Not:** bu fonksiyonun tanımı `supabase.sql` içinde yok, sadece veritabanında var.
+- **Vercel**: statik site olarak yayınlanıyor (Framework: Other). GitHub `tw0na5/VelamedBayi` reposuna push → otomatik yayın.
+
+## Çalışma notları
+- Şema değişikliklerini hem Supabase'e uygulayın hem `supabase.sql`'e ekleyin ki dosya güncel kalsın.
+- Yerelde denemek için `index.html`'i basit bir statik sunucuyla açmak yeterli (ör. `npx serve` ya da `python -m http.server`).
+- Mevcut kod stili: kısa değişken adları, tek satırlık fonksiyonlar. Yeni kod bu stile uymalı.
