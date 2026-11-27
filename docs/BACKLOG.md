@@ -16,7 +16,7 @@
 | No | İş | Ajan | Durum |
 |---|---|---|---|
 | B-100 | Gecikmiş/bugün işaretleri, tarih filtresi, Excel'e aktarma, saat dilimi hatası | 03/06/08 | ✔ iterasyon 1 |
-| B-101 | Kartı kişiye atama (`atanan`). Şu an "sorumlu" filtresi kartın ilinin sorumlusuna bakıyor, kişiye değil. | 03/09 | ☐ |
+| B-101 | Kartı kişiye atama (`atanan`). Şu an "sorumlu" filtresi kartın ilinin sorumlusuna bakıyor, kişiye değil. | 03/09 | ✔ iterasyon 3 |
 | B-102 | Kurum ve kişi tabloları (hastane/klinik/bayi ayrı), kart ↔ kurum ↔ kişi ilişkisi | 02/09 | ☐ |
 | B-103 | Faaliyet türü ve sonuç alanları (ziyaret, demo, eğitim, kurulum, teslim, servis) | 03 | ☐ |
 | B-104 | Trello ham içe aktarma ve doğrulama kuyruğu. Kaynak kart URL'si korunur. | 10 | ☐ B-102'ye bağlı |

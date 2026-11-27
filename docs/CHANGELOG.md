@@ -3,6 +3,7 @@
 ## [Yayınlanmadı] gelistirme/iterasyon-3
 ### Eklendi
 - Migration 001 canlıda: `isler_sahip` (olusturan sahte gönderilemez), `private.degisiklikler` audit log + `isler_gecmis`/`iller_gecmis` tetikleyicileri, `isler_durum_sira_idx`, fonksiyonlarda sabit search_path (B-002/003/004).
+- B-101: kart kişiye atanabilir (`isler.atanan`, migration 002). Boşsa ilin sorumlusu geçerli. Filtre, kart rengi ve CSV atanan kişiyi kullanır.
 
 ## [Yayınlanmadı] gelistirme/iterasyon-2
 ### Eklendi

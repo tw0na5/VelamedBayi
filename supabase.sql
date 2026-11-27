@@ -196,3 +196,8 @@ for each row execute function private.kaydet_degisiklik('il');
 
 -- 4) Pano sorguları için indeks
 create index if not exists isler_durum_sira_idx on public.isler (durum, sira);
+
+-- ===== Migration 002 (uygulandı 2026-11-28) =====
+alter table public.isler add column if not exists atanan text;
+alter table public.isler drop constraint if exists isler_atanan_chk;
+alter table public.isler add constraint isler_atanan_chk check (atanan is null or atanan in ('Yıldırım','Tuna','Hakan'));

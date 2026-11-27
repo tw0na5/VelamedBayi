@@ -33,3 +33,5 @@ Testin tekrarlanması: `tests/` klasörü iterasyon 2'de eklenecek (KI-006).
 
 ## Iterasyon 3: migration 001 doğrulama (2026-11-28)
 - pg_trigger: isler_sahip, isler_gecmis, iller_gecmis ✔ · private.degisiklikler ✔ · indeksler ✔ · search_path="" (3 fn) ✔
+- Migration 002: `isler.atanan` + `isler_atanan_chk` ✔
+- B-101 sayfa yükleme (Edge headless, girişsiz): JS hatası 0, 81 il, `atOf`/`kSo` tanımlı, `#kS` select ✔. Girişli kart kaydı testi yapılmadı.

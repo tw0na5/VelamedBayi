@@ -27,4 +27,5 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Migration 001 kullanıcı tarafından SQL Editor'de çalıştırıldı (MCP `apply_migration` 4. kez reddedildi).
 - Doğrulama (katalog sorgusu): 3 tetikleyici, `private.degisiklikler`, 2 indeks, 3 fonksiyonda `search_path=""` mevcut. Kayıt sayısı 0 (henüz değişiklik yok).
 - `supabase.sql`'e işlendi; B-002/003/004 ve KI-003 kapandı.
-- Sıradaki: B-101 (migration 002 gerekiyor; MCP reddi sürerse kullanıcı elle çalıştırır).
+- B-101 tamam: migration 002 MCP ile uygulandı, arayüzde "Atanan" seçimi. Branch hazır; main push (yayın) araç tarafından engellendi, kullanıcı onayı bekliyor.
+- Sıradaki: B-006 referans kodu deneme sınırı, sonra B-102.
