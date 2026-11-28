@@ -11,7 +11,7 @@
 | B-004 | `iller_touch` search_path (migration 001) | 09 | ✔ iterasyon 3 |
 | B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ☐ panelden kontrol |
 | B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ✔ iterasyon 4 |
-| B-007 | KVKK: değişiklik geçmişinde kişi tel/eposta/not kopyası kalıyor; saklama süresi ve silme talebinde temizleme yöntemi. Notlar alanlarına uzunluk sınırı. . Ek: faaliyetler.ham_metin uzunluk check (istemcide 5000) ve TC no/hasta uyarısı. | 09/11 | ☐ |
+| B-007 | KVKK: değişiklik geçmişinde kişi tel/eposta/not kopyası kalıyor; saklama süresi ve silme talebinde temizleme yöntemi. Notlar alanlarına uzunluk sınırı. . Ek: faaliyetler.ham_metin uzunluk check (istemcide 5000) ve TC no/hasta uyarısı. | 09/11 | ◐ uzunluk sınırları bitti (009, bulut 2026-11-28); kalan: audit saklama/silme (veri silme, onay ister) |
 
 ## P1: Günlük saha, CRM, stok
 | No | İş | Ajan | Durum |

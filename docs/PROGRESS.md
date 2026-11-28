@@ -92,3 +92,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Not: plan tahmini "208 madde" yanlıştı, gerçek 245.
 - Sıradaki: faaliyet doğrulama kuyruğu ekranı (1.061 kayıt; kurum adayını toplu onaylama), çünkü raporlar ve kurum geçmişi buna bağlı.
 - Faaliyet doğrulama ekranı (js/dogrula.js): inceleme 2 önemli bulgu → düzeltildi (692f0d3). QA işlevsel testleri GEÇTİ. QA sırasında test betiği hatası 835 gerçek kaydı değiştirdi → geri yüklendi ve bağımsız doğrulandı (KNOWN_ISSUES). YAYINA ALINDI.
+
+## Bulut oturumu 2026-11-28 (branch `gelistirme/iterasyon-7`) — B-007 kısmi
+- Çakışma kontrolü temiz. main'den (71b0d2f) dal açıldı.
+- Migration 009 (`migrations/009_uzunluk_sinirlari.sql`): 9 serbest metin alanına uzunluk check'i (ham_metin 5000, diğer notlar 10000, kısa alanlar 2000). Mevcut en uzun değer 2425, hiçbir veri değişmedi/silinmedi. Bağlayıcıyla uygulandı, 9 kısıt `convalidated=true`, 10001 karakterlik yazma reddedildi (doğrulandı). `supabase.sql`'e işlendi.
+- Kod değişikliği yok (yalnız veritabanı kısıtı), bu yüzden kod-inceleyici/QA ajanı çalıştırılmadı; doğrulama SQL ile yapıldı. İstemci tarafı maxlength yok: sınır aşılırsa kayıt hata mesajı verir (B-007 devamı: arayüze maxlength).
+- Kalan B-007: audit (`private.degisiklikler`) saklama süresi ve silme talebi temizliği — veri silme içerdiği için kullanıcı onayı bekliyor. Sonraki: B-106 LMA stok / B-205.

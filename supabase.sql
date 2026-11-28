@@ -632,3 +632,18 @@ grant select on public.trello_ham to authenticated;
 -- GERİ ALMA (ÇALIŞTIRILMAZ; yalnız gerekirse elle, yedekten sonra):
 -- delete from public.faaliyetler where kaynak='trello';
 -- truncate public.trello_ham;
+
+-- 009 · uzunluk sınırları (B-007 kısmi)
+do $$
+declare r record;
+begin
+  for r in select * from (values
+    ('iller','notlar',10000),('isler','aciklama',10000),('faaliyetler','ham_metin',5000),
+    ('faaliyetler','notlar',10000),('faaliyetler','dogrulama_notu',2000),('faaliyetler','sonuc',2000),
+    ('faaliyetler','sonraki_adim',2000),('kurumlar','notlar',10000),('kisiler','notlar',10000)
+  ) v(t,c,n) loop
+    if not exists (select 1 from pg_constraint where conname=r.t||'_'||r.c||'_uzunluk' and conrelid=('public.'||r.t)::regclass) then
+      execute format('alter table public.%I add constraint %I check (char_length(%I) <= %s)', r.t, r.t||'_'||r.c||'_uzunluk', r.c, r.n);
+    end if;
+  end loop;
+end $$;
