@@ -133,12 +133,13 @@ e.innerHTML=`<div class="meta"><span>${d?new Date(d).toLocaleDateString('tr-TR')
 e.querySelector('.ftx').textContent=t.length>120?t.slice(0,120)+'…':t;e.querySelector('.ftx').title=t;const sn=e.querySelector('.fsn');if(sn)sn.textContent='Sonraki: '+f.sonraki_adim+(f.takip_tarihi?' ('+fmt(f.takip_tarihi)+')':'');x.appendChild(e)});
 if(L.length>30)x.insertAdjacentHTML('beforeend',`<span class="stats">+${L.length-30} eski kayıt</span>`);return x}
 function kyAc(){vKayit.hidden=false;yYok.hidden=FA!==false;yYok.textContent=FA===false?faErr:'';yForm.hidden=FA===false;kyTk();if(!yS.value)yS.value=ben();if(matchMedia('(min-width:861px)').matches)yM.focus()}
-async function loadF(){const {data,error}=await sb.from('faaliyetler').select('*').order('created_at',{ascending:false}).limit(2000);
+async function loadF(){const A=[];let a=0,error=null;
+for(;;){const r=await sb.from('faaliyetler').select('*').order('created_at',{ascending:false}).order('id').range(a,a+999);if(r.error){error=r.error;break}A.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;a+=1000}const data=A;
 if(error){FA=false;faErr=/faaliyetler|schema cache|does not exist/i.test(error.message||'')?'Faaliyet kayıtları bu veritabanında yok.':'Faaliyetler alınamadı: '+error.message;
 tKayit.hidden=/yok\.$/.test(faErr);if(tKayit.hidden&&!vKayit.hidden)show('map');else if(!vKayit.hidden)kyAc();ilKart();return}
 Object.keys(F).forEach(k=>delete F[k]);data.forEach(f=>F[f.id]=f);FA=true;tKayit.hidden=false;if(!vKayit.hidden)kyAc();else if(location.hash==='#kayit')show('kayit');kyTk();ilKart()}
 sb.channel('faaliyetler').on('postgres_changes',{event:'*',schema:'public',table:'faaliyetler'},p=>{if(FA!==true)return;
-if(p.eventType==='DELETE')delete F[p.old.id];else F[p.new.id]=p.new;kyTk();ilKart()}).subscribe();
+if(p.eventType==='DELETE')delete F[p.old.id];else F[p.new.id]=p.eventType==='UPDATE'&&F[p.new.id]?Object.assign({},F[p.new.id],p.new):p.new;kyTk();ilKart()}).subscribe();
 tKayit.onclick=()=>show('kayit');addEventListener('hashchange',()=>{if(location.hash==='#kayit'&&vKayit.hidden)show('kayit')});
 kySifir();
 // start() bu dosya yüklenmeden çalışmış olabilir

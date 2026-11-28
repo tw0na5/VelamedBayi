@@ -15,7 +15,9 @@ D('c1',{durum:'gerceklesti',gerceklesen_tarih:iso(-5),ozet:'Yeni tamamlanan',dog
 D('d1',{ozet:'Gazi gorusme',dogrulama_gerekli:true,dogrulama_notu:'planlanan tarih: yaklaşık; kurum adayı: Gazi; il adayı: Ankara'});
 D('d2',{ozet:'Ibni sina',kurum_id:'k1',dogrulama_gerekli:true,dogrulama_notu:'kişi adayı: Işık hoca'});D('d3',{ozet:'Bilkent',kurum_id:'k3',dogrulama_gerekli:true,dogrulama_notu:'kişi adayı: Veli hoca; KVKK: içerik kontrol edilmeli'});
 D('x1',{ozet:'<img src=x onerror="window.__x=1">',sorumlu:'Hakan',kaynak_url:'javascript:alert(1)'});D('t1',{ozet:'Trello kart',sorumlu:'Hakan',kaynak:'trello',kaynak_url:'https://trello.com/c/abc'});
-await loadF();await w(80);
+for(let i=0;i<1436;i++)D('b'+i,{durum:'iptal',sorumlu:'Hakan',ozet:'Toplu '+i,created_at:'2019-01-01T00:00:00Z',gerceklesen_tarih:'2019-01-01T00:00:00Z'});
+D('s1',{ozet:'Silinecek',kurum_id:'k2',sorumlu:'Erkan'});
+await loadF();await w(80);ok(DB.faaliyetler.length>1436&&Object.keys(F).length===DB.faaliyetler.length&&!!F.b1435,'K1: 1000 satir sinirinda sayfali yukleme, hepsi geldi: '+Object.keys(F).length+'/'+DB.faaliyetler.length);
 const S=[...pnC.querySelectorAll('.pcol')].map(e=>e.dataset.s);ok(J(S)===J(['Tuna','Yıldırım','Hakan','Erkan']),'sutunlar kisi, ben ilk: '+J(S));
 ok(/\(ben\)/.test(col('Tuna').querySelector('h3').textContent)&&/5 açık/.test(col('Tuna').querySelector('h3').textContent),'sutun basligi acik sayisi: '+col('Tuna').querySelector('h3').textContent);
 const gh=s=>[...col(s).querySelectorAll('.pgh')].map(h=>h.firstChild.textContent.trim());ok(gh('Tuna')[0]==='Gecikmiş'&&gh('Tuna').includes('Bugün')&&gh('Tuna').includes('Tarihsiz'),'Tuna gruplari '+J(gh('Tuna')));
@@ -73,6 +75,38 @@ ok(!vMap.hidden&&vPano.hidden&&!pGeri.hidden&&!leg.hidden&&location.hash==='#har
 pGeri.click();ok(!vPano.hidden&&vMap.hidden&&leg.hidden&&!location.hash,'← Pano');mnB.click();mCihaz.click();ok(!vCihaz.hidden&&vPano.hidden&&location.hash==='#cihaz','cihazlar acildi');pGeri.click();
 mnB.click();mRapor.click();ok(!vRapor.hidden&&vPano.hidden&&location.hash==='#rapor','rapor acildi');ty(pnQ,'zeta');await w(220);ok(!vPano.hidden&&!!card('c2'),'aramaya yazinca panoya doner');ty(pnQ,'');await w(200);
 show('board');ok(!vPano.hidden&&vBoard.hidden,'eski board adi panoya gider');show('kayit');ok(!vPano.hidden,'eski kayit adi panoya gider');
+// Ö1 Sil: 700 ms içinde ikinci tıklama yok sayılır, 4 sn zamanlayıcı, geri al aynı id ile geri ekler
+{const c0=DB.faaliyetler.find(f=>f.id==='s1').created_at;card('s1').click();pdSil.click();pdSil.click();await w(20);ok(!!F.s1&&/tekrar/.test(pdSil.textContent),'sil: hizli cift tiklama yok sayildi');
+PN.sl-=800;pdSil.click();await w(30);ok(!F.s1&&!DB.faaliyetler.some(f=>f.id==='s1')&&!pnGa.hidden&&!pnDlg.open,'sil: ikinci tiklama sildi, geri al gorunur');
+pnGa.click();await w(80);const g=DB.faaliyetler.find(f=>f.id==='s1');ok(g&&F.s1&&g.ozet==='Silinecek'&&g.kurum_id==='k2'&&g.created_at===c0&&!!card('s1'),'sil geri al: ayni id + alanlar '+J(g));
+const st0=window.setTimeout;let sd=0;window.setTimeout=(fn,ms)=>{if(ms===4e3)sd=1;return st0(fn,ms)};card('s1').click();pdSil.click();window.setTimeout=st0;ok(sd&&!!PN.sl,'sil: onay 4 sn sonra sifirlanir (zamanlayici)');pdX.click();card('s1').click();ok(!PN.sl&&pdSil.textContent==='Sil','sil: panel yeniden acilinca onay sifir');pdX.click()}
+// Ö2 Çakışma: aynı alan uzakta da değiştiyse sorulur; farklı alan sorulmadan, yalnız yereldeki gönderilir
+{let cm='';card('s1').click();ty(pdOz,'Yerel ozet');F.s1={...F.s1,ozet:'Uzak ozet',updated_at:'2026-11-29T01:00:00Z'};ilKart();await w(60);const l0=__last;window.confirm=m=>{cm=m;return false};pdF.requestSubmit();await w(30);
+ok(/başka biri tarafından değiştirildi: Özet\. Üzerine yazılsın mı\?/.test(cm)&&__last===l0&&pnDlg.open&&/Kaydedilmedi/.test(pdEr.textContent),'cakisma: soruldu, reddedilince yazilmadi: '+cm);
+window.confirm=()=>true;pdF.requestSubmit();await w(30);ok(F.s1.ozet==='Yerel ozet'&&!pnDlg.open,'cakisma: onayla uzerine yazildi');
+card('s1').click();ty(pdOz,'Yerel 2');F.s1={...F.s1,notlar:'uzak not',updated_at:'2026-11-29T02:00:00Z'};DB.faaliyetler.find(f=>f.id==='s1').notlar='uzak not';cm='';window.confirm=m=>{cm=m;return true};pdF.requestSubmit();await w(30);
+ok(!cm&&J(Object.keys(__last.r))==='["ozet"]'&&F.s1.notlar==='uzak not','cakisma yok: farkli alan korunur '+J(__last.r));
+card('s1').click();ty(pdOz,'Yerel 3');F.s1={...F.s1,ozet:'Uzak 3',updated_at:'2026-11-29T03:00:00Z'};cm='';window.confirm=m=>{cm=m;return false};pdTm.click();await w(30);ok(/Özet/.test(cm)&&pAc(F.s1),'✓ tamamla da cakismayi sorar');window.confirm=()=>true;PN.dt=false;pdX.click()}
+// Ö3 İl: il adayı ≠ kurum ili → bağlarken uyarı, il maddesi bekler; "İl varsayımı doğru" ile kapanır
+const A=(id,o)=>{D(id,o);F[id]=JSON.parse(JSON.stringify(DB.faaliyetler.find(f=>f.id===id)))};
+{A('i1',{ozet:'Il kart',dogrulama_gerekli:true,dogrulama_notu:'kurum adayı: Ege; il adayı: Ankara'});A('i2',{ozet:'Il varsayim',kurum_id:'k1',dogrulama_gerekli:true,dogrulama_notu:'il varsayımı: Ankara (kurumdan)'});ilKart();await w(60);
+ok(J(pOn(F.i2))==='["il"]'&&!!card('i2').querySelector('.pkw'),'il varsayimi bekleyen madde');card('i2').click();const ib=pdDg.querySelector('[data-o="il"]');ok(!!ib&&/İl varsayımı doğru/.test(ib.textContent)&&!pdDg.querySelector('[data-o="ok"]'),'il onay dugmesi, Dogrulandi yok');
+ib.click();await w(30);ok(F.i2.dogrulama_gerekli===false&&/\[il varsayımı onaylandı: Ankara/.test(F.i2.dogrulama_notu),'il onaylandi -> dogrulama kapandi');pdX.click();
+let cm='';window.confirm=m=>{cm=m;return false};card('i1').click();const kb=pdDg.querySelector('[data-o="ku"][data-id="k2"]');ok(!!kb,'i1 Bagla: Ege Klinik');if(kb)kb.click();await w(30);ok(/uyuşmuyor/.test(cm)&&!F.i1.kurum_id,'il uyusmazligi uyarisi, reddedince baglanmadi');
+window.confirm=()=>true;const kb2=pdDg.querySelector('[data-o="ku"][data-id="k2"]');if(kb2)kb2.click();await w(30);ok(F.i1.kurum_id==='k2'&&F.i1.dogrulama_gerekli===true&&J(pOn(F.i1))==='["il"]'&&!!pdDg.querySelector('[data-o="il"]')&&/kurumun ili/.test(pdDg.textContent),'baglandi ama il maddesi bekliyor');pdX.click()}
+// Küçükler: drop id doğrulama, kurum temizlenince kişi, kişi tekrar denemesi, öneri paneline yazarken realtime, TOAST birleştirme, takip kartı
+{const dt=new DataTransfer(),so=F.a1.sorumlu;card('a1').dispatchEvent(new DragEvent('dragstart',{dataTransfer:dt,bubbles:true}));dt.setData('text/plain','baska');col('Hakan').dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));await w(40);ok(F.a1.sorumlu===so,'drop: dataTransfer id uyusmazsa tasinmaz')}
+card('d2').click();ok(pdKi.value&&PN.ki_==='p1','d2 kisi bagli');ty(pdKu,'');ok(!PN.ki_&&!pdKi.value&&/kişi bağlantısı/.test(pdEr.textContent),'kurum temizlenince kisi de temizlendi + mesaj');pdF.requestSubmit();await w(30);ok(F.d2.kurum_id===null&&F.d2.kisi_id===null,'kayitta kurum+kisi null '+J(__last.r));
+{A('k9',{ozet:'Kisi tekrar',kurum_id:'k3',dogrulama_gerekli:true,dogrulama_notu:'kişi adayı: Zeki hoca'});ilKart();await w(60);
+card('k9').click();pdDg.querySelector('[data-o="ki"]').click();await w(10);const f0=sb.from;let fl=1;sb.from=t=>{const b=f0(t);if(t==='faaliyetler'&&fl){b.update=()=>{fl=0;return{eq:()=>({select:()=>({single:()=>Promise.resolve({error:{message:'ağ hatası'}})})})}}}return b};
+pdDg.querySelector('[data-o="kin"]').click();await w(30);sb.from=f0;const z=()=>DB.kisiler.filter(p=>p.ad==='Zeki');ok(z().length===1&&!F.k9.kisi_id&&/ağ hatası/.test(pdEr.textContent),'kisi eklendi, baglama hatasi');
+pdDg.querySelector('[data-o="kin"]').click();await w(30);ok(z().length===1&&F.k9.kisi_id===z()[0].id,'tekrar denemede ayni kisi kullanildi '+z().length);pdX.click()}
+{A('k8',{ozet:'Taze',kurum_id:'k3',dogrulama_gerekli:true,dogrulama_notu:'kişi adayı: Nuri hoca'});ilKart();await w(60);card('k8').click();pdDg.querySelector('[data-o="ki"]').click();await w(10);
+const x=document.getElementById('pdKsA');x.focus();ty(x,'Nuri Yazilan');F.k8={...F.k8,notlar:'uzak',updated_at:'2026-11-29T05:00:00Z'};ilKart();await w(60);ok(document.getElementById('pdKsA')&&document.getElementById('pdKsA').value==='Nuri Yazilan','realtime: oneri paneline yazilan korunur');pdX.click()}
+F.a1.ham_metin='uzun ham metin';__rt.faaliyetler({eventType:'UPDATE',new:{id:'a1',ozet:'RT ozet',updated_at:'2026-11-29T06:00:00Z'}});await w(30);ok(F.a1.ozet==='RT ozet'&&F.a1.ham_metin==='uzun ham metin'&&!!F.a1.planlanan_tarih,'realtime UPDATE eksik alanla birlesir (TOAST)');
+pnAc('f1');ok(!pdYT.hidden,'f1 takip karti ac gorunur');pdYT.click();await w(30);ok(pdYT.hidden,'takip acilinca dugme gizlendi');pdX.click();pnAc('f1');ok(pdYT.hidden,'yeniden acinca da gizli (cift takip yok)');pdX.click();
+{A('g1',{ozet:'Geri al takip',kurum_id:'k2',sonraki_adim:'Numune götür'});ilKart();await w(40);card('g1').click();pdTkC.checked=true;pdTm.click();await w(30);
+const t=Object.values(F).find(f=>f.ozet==='Numune götür');ok(t&&!pnGa.hidden,'g1 takip karti acildi');if(t){F[t.id]={...F[t.id],notlar:'duzenlendi',updated_at:'2026-11-29T07:00:00Z'};pnGa.click();await w(60);ok(pAc(F.g1)&&!!F[t.id]&&/düzenlendiği için silinmedi/.test(pnMs.textContent),'geri al: duzenlenmis takip karti silinmedi')}if(pnDlg.open)pdX.click()}
 // Realtime: başka ekrandan gelen kart
 F.rt1={id:'rt1',tur:'ziyaret',durum:'planlandi',sorumlu:'Yıldırım',ozet:'Uzaktan',created_at:'2026-11-02',updated_at:'2026-11-02'};ilKart();await w(80);ok(col('Yıldırım').contains(card('rt1')),'ilKart/realtime -> pano yenilenir')}
 }catch(e){L.push('EXC '+e.message+' '+(e.stack||'').split('\n')[1])}
