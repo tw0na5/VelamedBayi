@@ -7,7 +7,7 @@ let CA=null,caErr='',cS=null,cEd=null,cKu=null,cKd=false,cHq=0,cRt=0,cQt=0;
 const sNo=s=>norm(String(s||'')).replace(/[^a-z0-9]/g,''),cE=s=>esc(String(s??'')),cInv=()=>{cS=null},
 cPo=(a,b)=>CPO.indexOf(a.parca_tipi)-CPO.indexOf(b.parca_tipi)||String(a.seri_no||'').localeCompare(String(b.seri_no||''),'tr',{numeric:true}),
 cKok=c=>{let x=c,i=0;while(x.ust_id&&CH[x.ust_id]&&i++<10)x=CH[x.ust_id];return x},
-cKuA=id=>{const k=id&&KU[id];return k?k.ad+' ('+k.il+')':''},
+cKuA=id=>{const k=id&&KU[id];return k?k.ad+' ('+k.il+')':''},cKiA=h=>{const p=h&&h.kisi_id&&KI[h.kisi_id];return p?p.ad:''},
 cDw=h=>!!h.demo_bitis&&!['ofiste','satildi'].includes(h.durum)&&h.demo_bitis<=ymd(czD7()),czD7=()=>{const d=new Date();d.setDate(d.getDate()+7);return d},
 cBas=s=>(CPT[s.h.parca_tipi]||s.h.parca_tipi)+' '+(s.h.seri_no||'(seri no yok)')+(s.h.lot?' · Lot '+s.h.lot:''),
 cMsg=e=>e.code==='23514'?'Geçersiz değer (demo bitişi başlangıçtan önce olamaz).':e.message;
@@ -20,7 +20,7 @@ cS.by={};cS.forEach(s=>cS.by[s.h.id]=s);return cS}
 function cFil(){const q=CF.q.trim(),qn=q?norm(q):'',qs=sNo(q),H=new Set();
 const L=cSets().filter(s=>{const h=s.h;if(CF.u&&h.urun!==CF.u||CF.d&&h.durum!==CF.d||CF.dg&&!s.dg||CF.dw&&!cDw(h))return false;if(!q)return true;
 if(qs.length>=2&&(sNo(h.seri_no).includes(qs)||sNo(h.lot).includes(qs))){H.add(h.id);return true}
-return norm([cKuA(h.kurum_id),h.konum_notu,h.set_no&&'set '+h.set_no,h.urun].filter(Boolean).join(' ')).includes(qn)});return{L,H}}
+return norm([cKuA(h.kurum_id),cKiA(h),h.konum_notu,h.set_no&&'set '+h.set_no,h.urun].filter(Boolean).join(' ')).includes(qn)});return{L,H}}
 function cOzet(){const S=cSets(),U={},D={},su=S.filter(s=>!CF.u||s.h.urun===CF.u);S.forEach(s=>{const u=U[s.h.urun]=U[s.h.urun]||[0,0];u[s.set?0:1]++});su.forEach(s=>D[s.h.durum]=(D[s.h.durum]||0)+1);
 const dg=S.filter(s=>s.dg).length,dw=S.filter(s=>cDw(s.h)).length,
 bx=(a,p,n,t)=>`<button type="button" class="cbx${a.includes('data-dw')&&n?' late':''}" ${a} aria-pressed="${p}"><b>${n}</b><small>${cE(t)}</small></button>`;
@@ -35,7 +35,7 @@ const {L,H}=cFil();cSt.textContent=L.length+' kayıt'+(CF.dw?' · demo uyarısı
 if(!Object.keys(CH).length){cL.innerHTML='<span class="stats">Henüz cihaz kaydı yok.</span>';return}if(!L.length){cL.innerHTML='<span class="stats">Filtreyle eşleşen cihaz yok.</span>';return}
 let g='',o='';L.forEach(s=>{const h=s.h,ac=cAc.has(h.id)||!cKp.has(h.id)&&H.has(h.id),ku=cKuA(h.kurum_id);
 if(h.urun!==g){g=h.urun;o+=`<h3>${cE(g)} <small class="stats">${L.filter(x=>x.h.urun===g).length}</small></h3>`}
-o+=`<div class="cr" data-id="${cE(h.id)}"><button type="button" class="crh" data-o="${cE(h.id)}" aria-expanded="${ac}"><span class="crt"><b>${cE(cBas(s))}</b> · ${ku?cE(ku):h.kurum_id?'<span class="cmu">kayıtlı olmayan kurum</span>':`<span class="cmu">${cE(h.konum_notu||'konum yok')}</span>`}</span><span class="meta">${s.dg?'<span class="pill late">Doğrulama gerekli</span>':''}${cDw(h)?`<span class="pill late">Demo bitişi ${fmt(h.demo_bitis)}</span>`:''}<span class="badge cd-${cE(h.durum)}">${cE(CDR[h.durum]||h.durum)}</span></span></button>`;
+o+=`<div class="cr" data-id="${cE(h.id)}"><button type="button" class="crh" data-o="${cE(h.id)}" aria-expanded="${ac}"><span class="crt"><b>${cE(cBas(s))}</b> · ${ku?cE(ku)+(cKiA(h)?' · '+cE(cKiA(h)):''):h.kurum_id?'<span class="cmu">kayıtlı olmayan kurum</span>':`<span class="cmu">${cE(h.konum_notu||'konum yok')}</span>`}</span><span class="meta">${s.dg?'<span class="pill late">Doğrulama gerekli</span>':''}${cDw(h)?`<span class="pill late">Demo bitişi ${fmt(h.demo_bitis)}</span>`:''}<span class="badge cd-${cE(h.durum)}">${cE(CDR[h.durum]||h.durum)}</span></span></button>`;
 if(ac)o+=`<div class="cpl"><div class="cp${H.has(h.id)?' hit':''}"><span>${cE(CPT[h.parca_tipi]||h.parca_tipi)}${h.alt_tip?' <small class="stats">'+cE(h.alt_tip)+'</small>':''}</span><span class="mono">${cE(h.seri_no||'—')}</span><span class="stats">${h.lot?'Lot '+cE(h.lot):''}${h.sorumlu?' · '+cE(h.sorumlu):''}</span><span>${h.dogrulama_gerekli?`<span class="pill late" title="${cE(h.dogrulama_notu)}">Doğrula</span>`:''}</span></div><div class="row"><button type="button" class="b" data-e="${cE(h.id)}">Düzenle · geçmiş</button></div></div>`;
 o+='</div>'});cL.innerHTML=o}
 cOz.onclick=e=>{const b=e.target.closest('.cbx');if(!b)return;const d=b.dataset;if(d.u!=null)CF.u=CF.u===d.u?'':d.u;else if(d.d)CF.d=CF.d===d.d?'':d.d;else if(d.dg)CF.dg=!CF.dg;else if(d.dw)CF.dw=!CF.dw;cRen()};
@@ -49,7 +49,7 @@ function cGit(id){CF.u=CF.d=CF.q='';CF.dg=CF.dw=false;cQ.value='';cAc.add(id);sh
 function chKur(kid){const x=document.createElement('div');x.className='ftl';if(CA!==true){if(CA===null)x.innerHTML='<span class="stats">Cihazlar yükleniyor…</span>';return x}
 const L=cSets().filter(s=>s.h.kurum_id===kid);x.innerHTML='<div class="stats">Bu kurumdaki cihazlar</div>'+(L.length?'':'<span class="stats">Bu kuruma bağlı cihaz yok.</span>');
 L.forEach(s=>{const r=document.createElement('div');r.className='krow';r.tabIndex=0;r.setAttribute('role','button');r.innerHTML=`<span></span><span class="badge cd-${cE(s.h.durum)}">${cE(CDR[s.h.durum]||s.h.durum)}</span>`;
-r.firstChild.textContent=s.h.urun+' · '+cBas(s)+' ';r.onclick=()=>cGit(s.h.id);r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};x.appendChild(r)});return x}
+r.firstChild.textContent=s.h.urun+' · '+cBas(s)+(cKiA(s.h)?' · '+cKiA(s.h):'')+' ';r.onclick=()=>cGit(s.h.id);r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};x.appendChild(r)});return x}
 // Düzenleme (değişen alanlar bağlı parçalara da yazılır, kullanıcı parçaları görmez). Set formu yalnızca kullanıcının DEĞİŞTİRDİĞİ alanları yazar; parçalar arasında farklı alan "Karışık" gösterilir ve dokunulmaz.
 cfD.innerHTML=Object.entries(CDR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');cpD.innerHTML=cfD.innerHTML;
 const CFL={durum:'Durum',sorumlu:'Sorumlu',kurum_id:'Kurum',demo_baslangic:'Demo başlangıç',demo_bitis:'Demo bitiş'},CDO=cfD.innerHTML,CST=new Set('hastane hastanesi hast tip merkez merkezi universite universitesi fakulte fakultesi klinik klinigi poliklinik devlet sehir egitim arastirma ozel saglik ve'.split(' '));

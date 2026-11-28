@@ -23,6 +23,13 @@ ok(/4 faaliyet/.test(hKs.textContent),'kart ozeti: '+hKs.textContent);ok(/Narcot
 const B=[...hK.querySelectorAll('.hbl')].map(x=>x.querySelector('h3').firstChild.textContent.trim());ok(B.includes('KVC')&&B.includes('Anestezi Yoğun Bakım')&&B.includes('Onkoloji')&&B.includes('Genel'),'bolum gruplari: '+B.join('|'));
 const ho=[...hK.querySelectorAll('.hho')];ok(ho.some(h=>/Ahmet Kaya/.test(h.textContent)&&!h.classList.contains('aday')),'hoca kisiler.ad');ok(ho.some(h=>/Hija/.test(h.textContent)),'hoca faaliyet_kisileri');
 const av=ho.find(h=>/Veli hoca/.test(h.textContent));ok(av&&av.classList.contains('aday')&&/doğrulanmadı/.test(av.textContent),'aday soluk, dogrulanmadi');ok(!hK.querySelector('b')&&/<b>x<\/b>/.test(hK.textContent),'XSS kacisi');
+// Birim → hoca (kisiler.kurum_id birimse hoca o birimde), sıralama, hoca başlığı → tüm işler (son → eski)
+KI.p5={id:'p5',kurum_id:'k7',ad:'Birim Hocası'};F.h5={id:'h5',kurum_id:'k4',kisi_id:'p5',tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:d(1)+'T10:00:00Z',ozet:'birim hocasi',created_at:d(1)};['h6','h7','h8'].forEach((id,i)=>F[id]={id,kurum_id:'k4',kisi_id:'p3',tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:d(20+i)+'T10:00:00Z',ozet:'KVC kontrol '+id,created_at:d(20+i)});hmKart();
+{const bl=[...hK.querySelectorAll('.hbl')],hb=bl.find(x=>/Anestezi Yoğun Bakım/.test(x.querySelector('h3').textContent));ok(hb&&/Birim Hocası/.test(hb.textContent),'hoca kendi biriminde (kisiler.kurum_id)');
+ok(bl[0]===hb&&bl[bl.length-1].querySelector('h3').textContent.startsWith('Genel'),'gercek birim once, Genel sonda: '+bl.map(x=>x.querySelector('h3').firstChild.textContent.trim()).join('|'));
+const ak=()=>[...hK.querySelectorAll('.hho')].find(h=>/Ahmet Kaya/.test(h.querySelector('h4').textContent));let ah=ak();ok(ah&&ah.querySelectorAll('.hfr').length===3&&/4 iş/.test(ah.textContent)&&!!ah.querySelector('.hhm'),'hoca: son 3 is, +1 daha');
+ah.querySelector('.hhb').click();ah=ak();const ds=[...ah.querySelectorAll('.hfr')].map(r=>r.dataset.id);ok(ds.join()==='h1,h6,h7,h8'&&ah.querySelector('.hhb').getAttribute('aria-expanded')==='true','hocaya tikla → tum isler son→eski: '+ds);
+ah.querySelector('.hhb').click();ok(ak().querySelectorAll('.hfr').length===3,'tekrar tikla kapanir');delete KI.p5;['h5','h6','h7','h8'].forEach(i=>delete F[i]);hmKart()}
 ok(!/Konumu/.test(hK.textContent),'konum isaretleme dugmesi yok');
 const sl=getComputedStyle(hK).position;ok(innerWidth<=860?sl==='fixed':sl!=='fixed','mobil alttan panel / masaustu yan: '+sl);
 await w(1800);if(!location.search.includes('shot')){hK.querySelector('.hfr[data-id="h1"]').click();await w(80);ok(pnDlg.open&&!vPano.hidden,'satir → pano kart detayi');pnDlg.close();await w(30);

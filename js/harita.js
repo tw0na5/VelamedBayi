@@ -2,7 +2,7 @@
 // Kurumlar pin: konum kullanılmaz (kullanıcı kararı 2026-11-29); pinler il şeklinin içinde isPointInFill ızgarasına eşit aralıkla dizilir, ada göre sıralı. Vurgu: faaliyet sayısı (boyut) ve son faaliyet yakınlığı (renk).
 // Birimler (ust_id) ayrı pin değil, ana hastanenin kartında bölüm olur. Pin → yan panelde (mobilde alttan) hastane kartı: cihazlar, faaliyetler bölüm → hoca gruplu.
 // Dış servis yok. Eski şema (kurumlar/faaliyetler yok): tip ve kartta hata/boş metni.
-const HM={z:null,bek:null,vb:[0,0,1000,428],an:0,k:null,tum:false,kir:false,tm:null,FK:{},fk:null},TV=[0,0,1000,428],
+const HM={ho:new Set(),z:null,bek:null,vb:[0,0,1000,428],an:0,k:null,tum:false,kir:false,tm:null,FK:{},fk:null},TV=[0,0,1000,428],
 hmP=n=>[...svg.querySelectorAll('path')].find(e=>e.dataset.n===n),
 hmKs=n=>CRM===true?Object.values(KU).filter(k=>k.il===n&&!(k.ust_id&&KU[k.ust_id])).sort(byAd):[],
 hmCo=k=>Object.values(KU).filter(u=>u.ust_id===k.id),
@@ -13,7 +13,7 @@ hmRk=s=>{if(!s)return'hp0';const g=(new Date(bugun())-new Date(s))/864e5;return 
 HSW=new Set(['hastanesi','hastane','eğitim','ve','araştırma','tıp','fakültesi','fakultesi','egitim','arastirma']),
 hmKis=a=>{const w=(a||'').split(/\s+/).filter(x=>x&&!HSW.has(x.toLocaleLowerCase('tr'))).join(' ')||a||'';return w.length>24?w.slice(0,23)+'…':w},
 HBL=[['KVC',/kvc|kalp damar|kardiyovaskuler|kalp cerrahi/],['Anestezi',/anestez/],['YBÜ',/\bybu\b|yogun bakim/],['Ameliyathane',/ameliyathane/],['Onkoloji',/onkoloji/],['Nöroloji',/noroloji|norosirurji|beyin cerrahi/],['Çocuk',/cocuk|pediatri/],['Kardiyoloji',/kardiyoloji/],['Acil',/\bacil\b/]],
-hmBo=(f,k)=>{if(f.kurum_id!==k.id&&KU[f.kurum_id])return KU[f.kurum_id].ad;const t=norm([f.ozet,f.ham_metin,f.notlar,pA(f,'kurum')].filter(Boolean).join(' '));const m=HBL.find(b=>b[1].test(t));return m?m[0]:'Genel'},
+hmBo=(f,k)=>{const C=i=>i&&i!==k.id&&KU[i]&&oKk(KU,i)===k.id;if(C(f.kurum_id))return{t:KU[f.kurum_id].ad,r:0};const p=f.kisi_id&&KI[f.kisi_id];if(p&&C(p.kurum_id))return{t:KU[p.kurum_id].ad,r:0};const t=norm([f.ozet,f.ham_metin,f.notlar,pA(f,'kurum')].filter(Boolean).join(' '));const m=HBL.find(b=>b[1].test(t));return m?{t:m[0],r:1}:{t:'Genel',r:2}},
 hmHo=f=>{const I=[...new Set([f.kisi_id,...(HM.FK[f.id]||[])].filter(i=>i&&KI[i]))];if(I.length)return{t:I.map(i=>KI[i].ad).join(', '),a:0};const a=pA(f,'kişi');return a?{t:a,a:1}:{t:'Kişi belirtilmemiş',a:0}};
 const hmG=document.createElementNS(NS,'g');hmG.id='hmG';svg.appendChild(hmG);
 const hmB=document.createElement('button');hmB.type='button';hmB.className='b';hmB.id='hmB';hmB.hidden=true;hmB.textContent='← Türkiye';hmB.onclick=()=>hmGeri();svg.parentNode.insertBefore(hmB,svg);
@@ -37,7 +37,7 @@ g.setAttribute('class','hpin '+hmRk(hmSon(A))+(HM.k===k.id?' on':''));g.dataset.
 const c=document.createElementNS(NS,'circle'),t=document.createElementNS(NS,'text');c.setAttribute('cx',x.toFixed(2));c.setAttribute('cy',y.toFixed(2));c.setAttribute('r',r.toFixed(2));
 t.setAttribute('x',x.toFixed(2));t.setAttribute('y',(y+r+s*2.6).toFixed(2));t.setAttribute('font-size',(s*2.8).toFixed(2));t.setAttribute('stroke-width',(s*.7).toFixed(2));t.textContent=hmKis(k.ad);
 const ti=document.createElementNS(NS,'title');ti.textContent=k.ad;g.append(ti,c,t);g.onclick=e=>{e.stopPropagation();hmAc(k.id)};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hmAc(k.id)}};hmG.appendChild(g)})}
-function hmAc(id){HM.k=id;HM.tum=false;hmG.querySelectorAll('.hpin').forEach(g=>g.classList.toggle('on',g.dataset.id===id));hmKart();if(!side.contains(hK))side.prepend(hK);hK.hidden=false;if(hK.scrollIntoView&&matchMedia('(min-width:861px)').matches)hK.scrollIntoView({block:'nearest'})}
+function hmAc(id){if(HM.k!==id)HM.ho.clear();HM.k=id;HM.tum=false;hmG.querySelectorAll('.hpin').forEach(g=>g.classList.toggle('on',g.dataset.id===id));hmKart();if(!side.contains(hK))side.prepend(hK);hK.hidden=false;if(hK.scrollIntoView&&matchMedia('(min-width:861px)').matches)hK.scrollIntoView({block:'nearest'})}
 function hmKap(){HM.k=null;hK.hidden=true;hmG.querySelectorAll('.hpin.on').forEach(g=>g.classList.remove('on'))}
 function hmKart(){const k=KU[HM.k];if(!k){hmKap();return}const A=hmFa(k).sort((x,y)=>(hmT(y)||'').localeCompare(hmT(x)||'')),ac=A.filter(f=>f.durum==='planlandi').length,M=HM.tum?A.length:20;
 hK.innerHTML=`<div class="hkh"><h2></h2><button class="b" type="button" id="hKx" aria-label="Kartı kapat">✕</button></div><div class="stats" id="hKs"></div>
@@ -46,10 +46,13 @@ hK.querySelector('h2').textContent=k.ad;hKs.textContent=[TUR[k.tur]||k.tur,ac+' 
 hKx.onclick=hmKap;
 if(typeof chKur==='function')hKc.appendChild(chKur(k.id));
 if(FA!==true){hKf.innerHTML=`<span class="stats">${esc(FA===null?'Faaliyetler yükleniyor…':faErr)}</span>`;return}if(!A.length){hKf.innerHTML='<span class="stats">Bu kurumda kayıtlı faaliyet yok.</span>';return}
-const B=new Map();A.slice(0,M).forEach(f=>{const bo=hmBo(f,k),h=hmHo(f),hk=(h.a?'a:':'k:')+h.t;if(!B.has(bo))B.set(bo,new Map());const H=B.get(bo);if(!H.has(hk))H.set(hk,{h,L:[]});H.get(hk).L.push(f)});
-let o='';B.forEach((H,bo)=>{let n=0;H.forEach(x=>n+=x.L.length);o+=`<div class="hbl"><h3>${esc(bo)} <small>${n}</small></h3>`;H.forEach(({h,L})=>{o+=`<div class="hho${h.a?' aday':''}"><h4>${esc(h.t)}${h.a?' <small title="Trello aktarımından aday; doğrulanmadı">aday · doğrulanmadı</small>':''}</h4>`;
-L.forEach(f=>{const t=hmT(f),oz=(f.ozet||(f.ham_metin||'').split('\n')[0]||'').trim();o+=`<div class="hfr${f.durum==='planlandi'?' plan':''}" data-id="${esc(f.id)}" tabindex="0" role="button"><span class="hft">${t?fmt(t):'—'}${f.durum==='planlandi'?' · plan':''} · ${esc(FTUR[f.tur]||f.tur||'')}</span>${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}<span class="hfo">${esc(oz.length>90?oz.slice(0,90)+'…':oz)}</span>${f.sorumlu?`<small>${esc(f.sorumlu)}</small>`:''}</div>`});o+='</div>'});o+='</div>'});
-if(A.length>M)o+=`<button class="b" type="button" id="hKt">Tümünü göster (${A.length})</button>`;hKf.innerHTML=o;const hKt=Q("hKt");if(hKt)hKt.onclick=()=>{HM.tum=true;hmKart()};
+// Birim (ust_id çocuğu; faaliyetin kurumu ya da hocanın kurumu) → hoca. Sıra: gerçek birimler, metinden bölüm, Genel; hocalar: kayıtlı, aday, belirtilmemiş; her grupta en yeni önce. Hoca başlığı: tüm işleri aç/kapat.
+const B=new Map();A.forEach(f=>{const bo=hmBo(f,k),h=hmHo(f),hk=(h.a?'a:':h.t==='Kişi belirtilmemiş'?'y:':'k:')+h.t;if(!B.has(bo.t))B.set(bo.t,{r:bo.r,H:new Map()});const H=B.get(bo.t).H;if(!H.has(hk))H.set(hk,{h,hk,L:[]});H.get(hk).L.push(f)});
+const hr=x=>x.hk[0]==='k'?0:x.hk[0]==='a'?1:2;let o='',gz=0;[...B.entries()].sort((x,y)=>x[1].r-y[1].r).forEach(([bo,{H}])=>{const HL=[...H.values()].sort((x,y)=>hr(x)-hr(y));let n=0;HL.forEach(x=>n+=x.L.length);o+=`<div class="hbl"><h3>${esc(bo)} <small>${n}</small></h3>`;HL.forEach(({h,hk,L})=>{const id=bo+'|'+hk,ac=HM.tum||HM.ho.has(id),G=ac?L:L.slice(0,3);if(G.length<L.length)gz=1;
+o+=`<div class="hho${h.a?' aday':''}"><h4><button type="button" class="hhb" data-h="${esc(id)}" aria-expanded="${ac}" title="${ac?'Kapat':'Bu hocayla tüm işler'}">${esc(h.t)}</button> <small>${L.length} iş</small>${h.a?' <small title="Trello aktarımından aday; doğrulanmadı">aday · doğrulanmadı</small>':''}</h4>`;
+G.forEach(f=>{const t=hmT(f),oz=(f.ozet||(f.ham_metin||'').split('\n')[0]||'').trim();o+=`<div class="hfr${f.durum==='planlandi'?' plan':''}" data-id="${esc(f.id)}" tabindex="0" role="button"><span class="hft">${t?fmt(t):'—'}${f.durum==='planlandi'?' · plan':''} · ${esc(FTUR[f.tur]||f.tur||'')}</span>${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}<span class="hfo">${esc(oz.length>90?oz.slice(0,90)+'…':oz)}</span>${f.sorumlu?`<small>${esc(f.sorumlu)}</small>`:''}</div>`});if(G.length<L.length)o+=`<button type="button" class="hhm" data-h="${esc(id)}">+${L.length-G.length} iş daha</button>`;o+='</div>'});o+='</div>'});
+if(gz)o+=`<button class="b" type="button" id="hKt">Tümünü göster (${A.length})</button>`;hKf.innerHTML=o;const hKt=Q("hKt");if(hKt)hKt.onclick=()=>{HM.tum=true;hmKart()};
+hKf.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const i=b.dataset.h;if(HM.tum){HM.tum=false;HM.ho.clear()}else HM.ho.has(i)?HM.ho.delete(i):HM.ho.add(i);hmKart()});
 hKf.querySelectorAll('.hfr').forEach(r=>{r.onclick=()=>pnAc(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pnAc(r.dataset.id)}}})}
 // faaliyet_kisileri: harita ilk açıldığında bir kez yüklenir; tablo yoksa sessizce yalnız kisi_id kullanılır
 async function hmFkY(){if(HM.fk!==null)return;HM.fk=false;const {data,error}=await sb.from('faaliyet_kisileri').select('faaliyet_id,kisi_id');if(error||!data)return;HM.FK={};data.forEach(r=>(HM.FK[r.faaliyet_id]=HM.FK[r.faaliyet_id]||[]).push(r.kisi_id));HM.fk=true;hmRen();

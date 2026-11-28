@@ -69,6 +69,9 @@ cnS.value='VS-77';cnF.requestSubmit();await w(80);ok(Object.values(CH).some(c=>c
 window.confirm=m=>(cm=m,false);cOpen('m1');cfRm.click();await w(50);ok(/^Casibrain BR-100 BR-1001 listeden kaldırılsın mı\?\n\n.*Geri al bunları geri getirmez/.test(cm)&&CH.m1&&cDlg.open,'kaldir onayi red: dokunulmadi: '+cm);
 window.confirm=m=>(cm=m,true);cfRm.click();await w(100);ok(!CH.m1&&!CH.m1a&&!CH.m1b&&!DB.cihazlar.some(c=>/^m1/.test(c.id))&&!cDlg.open&&!rows().includes('m1')&&!cGa.hidden&&/kaldırıldı/.test(cMs.textContent),'set parcalariyla silindi, Geri al gorunur');
 cGa.click();await w(100);ok(CH.m1&&CH.m1a&&CH.m1a.ust_id==='m1'&&CH.m1b.lot==='L9'&&DB.cihazlar.filter(c=>/^m1/.test(c.id)).length===3&&rows().includes('m1')&&cGa.hidden&&/Geri alındı/.test(cMs.textContent),'geri alindi ayni id');
+// Hoca adı (cihazlar.kisi_id → kisiler.ad): cihaz satırı, kurum paneli, arama; kişi yoksa gösterilmez
+CH.m2.kisi_id='p2';CH.m3.kisi_id='pYok';cInv();show('cihaz');cQ.value='';CF.q='';cRen();const r2=cL.querySelector('.cr[data-id="m2"] .crt'),r3=cL.querySelector('.cr[data-id="m3"] .crt');ok(r2&&/ · Hija Yılmaz/.test(r2.textContent),'cihaz satirinda hoca: '+(r2&&r2.textContent));ok(r3&&!/pYok|undefined/.test(r3.textContent),'kisi yoksa hoca gosterilmez');
+CF.q='hija';cRen();ok(rows().join()==='m2','hoca adiyla arama');CF.q='';cRen();const kc=chKur('k3');ok(/BR-1002 · Hija Yılmaz/.test(kc.textContent),'kurum panelinde hoca: '+kc.textContent);
 show('pano');ok(!vPano.hidden&&vCihaz.hidden,'pano bozulmadi')}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
 L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();
