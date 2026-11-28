@@ -56,3 +56,5 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Kullanıcıdan teyit gerekenler: sayfa 7 videoskop konum hizası, güç kablosu / modül kablosu sütun ayrımı, 21 tekrar eden seri no.
 - 007 faaliyetler + faaliyet_kisileri canlıda (B-103). Kullanıcı kararı: kayıt KONUŞARAK değil YAZARAK; uygulama yazılan metni alanlara yerleştirir (B-209).
 - Şu an: 08 Frontend hızlı kayıt ekranı (yazarak). Sırada: Cihazlar ekranı (liste, seri no arama, set görünümü, doğrulama kuyruğunda kurum önerisini tek dokunuşla onaylama, hareket geçmişi, kurum panelinde cihazlar).
+- B-103/B-209 YAYINDA: yazarak hızlı kayıt (js/kayit.js, coz() çözümleyici), kurum faaliyet zaman çizelgesi, Takiplerim. Kod incelemesi 2 önemli + 6 küçük bulgu → düzeltildi. QA: mock (t 35/35, k 52 PASS, old'lar temiz) + gerçek Supabase GEÇTİ.
+- Bulut görevi: Supabase bağlayıcısında apply_migration izni (permitted_tools) tanımlandı; tek seferlik testte bulutta migration BAŞARILI (cihazlar tablo açıklaması). Bulut artık migration uygulayabilir.

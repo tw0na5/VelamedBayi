@@ -6,7 +6,7 @@ else{const c={KU,KI,now:new Date(2026,10,25)},J=x=>JSON.stringify(x);
 const T=(s,e)=>{const r=coz(s,c),bad=Object.keys(e).filter(k=>J(r[k])!==J(e[k]));ok(!bad.length,'coz: '+s+(bad.length?' | '+bad.map(k=>k+'='+J(r[k])+' beklenen '+J(e[k])).join(', '):''))};
 T("Bilkent KVC'de Hija hocayla görüştüm, Casibrain demo istiyor, haftaya ara",{kurum:['k3'],kisi:['p2'],urunler:['Casibrain BR-100'],tur:'demo',durum:'gerceklesti',takip:'2026-12-02',sonraki:'haftaya ara'});
 T("Ankara Şehir, Ahmet hoca, Narcotrend demo yaptık, iki hafta sonra takip",{kurum:['k4'],kisi:['p3'],urunler:['Narcotrend'],tur:'demo',durum:'gerceklesti',takip:'2026-12-09',sonraki:'iki hafta sonra takip'});
-T("Yarın Gazi'ye eğitim için gideceğim",{kurum:['k6'],tur:'egitim',durum:'planlandi',plan:'2026-11-26',takip:''});
+T("Yarın Gazi'ye eğitim için gideceğim",{kurum:['k6'],kz:true,tur:'egitim',durum:'planlandi',plan:'2026-11-26',takip:''});
 T("Cerrahpaşa'da Ahmet Demir hocaya SafeLM videoskop kurulumu yaptık",{kurum:['k5'],kisi:['p4'],urunler:['SafeLM'],tur:'kurulum',durum:'gerceklesti'});
 T("Ahmet hocayla görüştüm",{kurum:[],kisi:['p3','p4'],tur:'hekim_gorusmesi'});
 T("İBNİ SİNA HASTANESİ'NDE DR. IŞIK İLE NIRS GÖRÜŞTÜK, PAZARTESİ TEKLİF GÖNDERİLECEK",{kurum:['k1'],kisi:['p1'],urunler:['Casibrain BR-100'],durum:'gerceklesti',takip:'2026-11-30',sonraki:'PAZARTESİ TEKLİF GÖNDERİLECEK'});
@@ -17,6 +17,20 @@ T("5 Aralık'ta Bilkent ihale toplantısı var, dosya gönderilecek",{kurum:['k3
 T("3 gün sonra Ege Klinik'e teslimat yapılacak",{kurum:['k2'],tur:'teslim',durum:'planlandi',plan:'2026-11-28'});
 T("Eğitim ve Araştırma hastanesinde ziyaret yaptım",{tur:'ziyaret',durum:'gerceklesti'});
 T("",{kurum:[],tur:'ziyaret',durum:'gerceklesti'});
+// İnceleme düzeltmeleri (ek kurumlar yalnızca bu yerel bağlamda)
+const c2={KU:Object.assign({},KU,{k7:{id:'k7',il:'İstanbul',ad:'Dr. Lütfi Kırdar Şehir Hastanesi',tur:'hastane'},k8:{id:'k8',il:'Aydın',ad:'Aydın Devlet Hastanesi',tur:'hastane'},k9:{id:'k9',il:'Ankara',ad:'Hacettepe Üniversitesi Hastanesi',tur:'hastane'},k10:{id:'k10',il:'Mardin',ad:'Mardin Devlet Hastanesi',tur:'hastane'}}),KI,now:c.now};
+const T2=(s,e)=>{let r;try{r=coz(s,c2)}catch(x){ok(0,'coz istisna: '+s+' '+x.message);return}const bad=Object.keys(e).filter(k=>J(r[k])!==J(e[k]));ok(!bad.length,'coz2: '+s+(bad.length?' | '+bad.map(k=>k+'='+J(r[k])+' beklenen '+J(e[k])).join(', '):''))};
+T2("15.03.2026 Bilkent demo yaptım",{kurum:['k3'],tur:'demo',durum:'gerceklesti',takip:''});
+T2("15/3 Bilkent'e gittim",{kurum:['k3'],durum:'gerceklesti',takip:''});T2("10 12 Bilkent ziyaret",{kurum:['k3'],takip:'2026-12-10'});
+T2("Mardin'de demo yapacağız",{tur:'demo',durum:'planlandi',plan:''});
+T2("Haftaya satın alma ile görüşeceğim",{tur:'satinalma_gorusmesi',durum:'planlandi',plan:'2026-12-02'});
+T2("Yarın Aydın Devlet'e gidilecek",{kurum:['k8'],kz:true,durum:'planlandi',plan:'2026-11-26'});
+T2("Salı günü Hacettepe'de demo yaptım",{kurum:['k9'],kz:false,tur:'demo',durum:'gerceklesti',takip:''});
+T2("15 Kasım'da Bilkent'e gittim",{durum:'gerceklesti',takip:''});
+T2("Dr. Lütfi Kırdar'da ziyaret yaptım",{kurum:['k7'],tur:'ziyaret',durum:'gerceklesti'});
+T2("Ortopedi ve kadın doğum servisine Bartın'da gideceğiz",{durum:'planlandi'});
+T2("Bilkent'te Ahmet Demir hocayla görüştüm",{kurum:['k3'],kisi:[],durum:'gerceklesti'});
+T2("Gazi'de Ahmet hocayla görüştüm",{kurum:['k6'],kz:true,kisi:[]});
 // UI
 ok(!tKayit.hidden,'hizli kayit dugmesi gorunur');tKayit.click();ok(!vKayit.hidden&&vMap.hidden&&location.hash==='#kayit','#kayit acildi');
 ok(yS.value==='Tuna','sorumlu varsayilan Tuna');ok(/Gecikti/.test(yTkL.textContent)&&yTkL.querySelector('.late'),'takiplerim geciken: '+yTkL.textContent);
@@ -30,6 +44,11 @@ ok(!yGeri.hidden&&yM.value==='','geri al gorunur, form sifir');const id=Object.k
 kySifir();ty(yM,'Ahmet hocayla görüştüm');await w(450);ok(!yKi.value&&yKiC.querySelectorAll('[data-ki]').length===2,'iki aday cip');yKiC.querySelector('[data-ki="p4"]').click();ok(yKi.value==='Ahmet Demir'&&yKu.value.startsWith('Cerrah'),'cip secildi kurum doldu');
 ty(yM,'yarın Gazi hastanesine gideceğim');await w(450);ok(yKi.value==='Ahmet Demir','elle secim korunuyor');ok(!yPlT.hidden&&yPla.getAttribute('aria-pressed')==='true','planla on secili');
 yKay.click();await w(80);ok(__last.r.durum==='planlandi'&&__last.r.planlanan_tarih&&!('gerceklesen_tarih' in __last.r),'planli insert');
+kySifir();ty(yM,'Gazi hastanesine yarın gideceğim');await w(450);ok(!yKu.value&&yKuC.querySelector('[data-ku="k6"]'),'zayif kurum cip, atanmadi');
+kySifir();kyKi('p4',1);ty(yM,"Bilkent'te görüştüm");await w(450);ok(yKi.value==='Ahmet Demir'&&KY.ku==='k5','elle kisi otomatik kurumla silinmedi');
+kySifir();ty(yM,'Bilkent ile demo planla');await w(450);ok(!yPlT.hidden&&yPlT.value==='','planla tarihsiz bos');yKay.click();await w(50);ok(/Planlanan tarihi/.test(yErr.textContent),'tarihsiz plan engellendi');
+kySifir();yS.value='Hakan';yS.dispatchEvent(new Event('change'));ty(yM,'Bilkent ziyaret yaptım');await w(450);yKay.click();await w(80);ok(yS.value==='Hakan','sorumlu elle secim korundu');
+ty(yM,'yeni taslak');yGeri.click();await w(50);ok(yM.value==='yeni taslak'&&/metni geri yüklenmedi/.test(yOkM.textContent),'dolu formda silinen metin bildirildi');ok(yM.maxLength===5000,'maxlength 5000');
 show('map');sel('Ankara');kuAc='k1';ilKur();ok(/Eski demo/.test(kurs.textContent)&&/Sonraki: Teklif/.test(kurs.textContent),'kurum zaman cizelgesi');
 show('board');ok(cols.querySelectorAll('.card').length>0&&vKayit.hidden,'pano bozulmadi')}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
