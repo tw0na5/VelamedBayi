@@ -7,7 +7,7 @@ rpGn=s=>new Date(s+'T00:00:00'),rpG=t=>t?ymd(new Date(t)):'',
 rpTs=f=>(f.durum==='gerceklesti'?f.gerceklesen_tarih:f.planlanan_tarih)||f.created_at||'',rpT=f=>rpG(rpTs(f)),rpMs=f=>+new Date(rpTs(f))||0,
 rpK=f=>f.kurum_id||(KI[f.kisi_id]||{}).kurum_id||'',rpKA=f=>(KU[rpK(f)]||{}).ad||'Kurum belirtilmemiş',
 rpU=f=>(f.urunler||[]).map(u=>URL_[u]||u).join(', '),rpGun=d=>d?RGN[rpGn(d).getDay()]+' '+fmt(d):'',
-rpSn=f=>f.sonraki_adim?f.sonraki_adim+(f.takip_tarihi?' ('+fmt(f.takip_tarihi)+')':''):f.takip_tarihi?'Takip: '+fmt(f.takip_tarihi):'';
+rpDr=f=>(RDR[f.durum]||f.durum||'')+(f.dogrulama_gerekli===true?' · doğrulanmadı':''),rpSn=f=>f.sonraki_adim?f.sonraki_adim+(f.takip_tarihi?' ('+fmt(f.takip_tarihi)+')':''):f.takip_tarihi?'Takip: '+fmt(f.takip_tarihi):'';
 // Saf hesap (test: rpVeri(pazartesi,sorumlu,bugun))
 function rpVeri(w,so,bg){bg=bg||bugun();const A=ymd(w),Z=ymd(rpEk(w,6)),L=Object.values(F).filter(f=>!so||f.sorumlu===so),by=(x,y)=>rpMs(x)-rpMs(y);
 const H=L.filter(f=>{const d=rpT(f);return d>=A&&d<=Z}).sort(by),G=H.filter(f=>f.durum==='gerceklesti'),tr={},sn={};
@@ -24,7 +24,7 @@ return{A,Z,bg,H,G,P:H.filter(f=>f.durum==='planlandi'),I:H.filter(f=>f.durum==='
 // ---- Ekran ----
 const rpTd=(l,v)=>`<td data-l="${l}">${esc(v||'')}</td>`,rpTb=(h,R)=>`<table class="rpt"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table>`,
 rpKu=f=>(KU[rpK(f)]||{}).ad||'',rpKi=f=>(KI[f.kisi_id]||{}).ad||'',
-rpSat=f=>`<tr>${rpTd('Tarih',rpGun(rpT(f)))}${rpTd('Tür',FTUR[f.tur]||f.tur)}${rpTd('Durum',RDR[f.durum]||f.durum)}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Kişi',rpKi(f))}${rpTd('Ürünler',rpU(f))}${rpTd('Özet',f.ozet)}${rpTd('Sonuç',RSN[f.sonuc])}${rpTd('Sonraki adım',rpSn(f))}</tr>`,
+rpSat=f=>`<tr>${rpTd('Tarih',rpGun(rpT(f)))}${rpTd('Tür',FTUR[f.tur]||f.tur)}${rpTd('Durum',rpDr(f))}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Kişi',rpKi(f))}${rpTd('Ürünler',rpU(f))}${rpTd('Özet',f.ozet)}${rpTd('Sonuç',RSN[f.sonuc])}${rpTd('Sonraki adım',rpSn(f))}</tr>`,
 rpBx=(n,l,c)=>`<div class="cbx${c?' '+c:''}"><b>${n}</b><small>${l}</small></div>`,rpPl=(M,E)=>Object.entries(M).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<span class="pill">${esc(E[k]||k)} <b>${n}</b></span>`).join('')||'<span class="stats">—</span>';
 function rpRen(){clearTimeout(RP.tm);RP.tm=setTimeout(rpCiz,30)}
 function rpCiz(){clearTimeout(RP.tm);if(FA!==null){tRapor.hidden=tKayit.hidden;if(tRapor.hidden&&!vRapor.hidden){show('map');return}if(!tRapor.hidden&&vRapor.hidden&&location.hash==='#rapor'){show('rapor');return}}
@@ -45,7 +45,7 @@ function rpAc(){vRapor.hidden=false;rpCiz()}
 rpO.onclick=()=>{RP.w=rpEk(RP.w||rpPzt(new Date()),-7);rpCiz()};rpS.onclick=()=>{RP.w=rpEk(RP.w||rpPzt(new Date()),7);rpCiz()};rpB.onclick=()=>{RP.w=rpPzt(new Date());rpCiz()};rpSo.onchange=rpCiz;
 // Excel: index.html 'Excel'e aktar' kalıbı (; ayraç, UTF-8 BOM, formül enjeksiyonu kapalı)
 const rpQ=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-rpX.onclick=()=>{if(FA!==true||!RP.w)return;const so=rpSo.value,V=rpVeri(RP.w,so),r=(b,f)=>[b,rpKu(f),(KU[rpK(f)]||{}).il,fmt(rpT(f)),FTUR[f.tur]||f.tur,RDR[f.durum]||f.durum,f.sorumlu,rpKi(f),rpU(f),f.ozet,RSN[f.sonuc],f.sonraki_adim,fmt(f.takip_tarihi||'')];
+rpX.onclick=()=>{if(FA!==true||!RP.w)return;const so=rpSo.value,V=rpVeri(RP.w,so),r=(b,f)=>[b,rpKu(f),(KU[rpK(f)]||{}).il,fmt(rpT(f)),FTUR[f.tur]||f.tur,rpDr(f),f.sorumlu,rpKi(f),rpU(f),f.ozet,RSN[f.sonuc],f.sonraki_adim,fmt(f.takip_tarihi||'')];
 const rows=[...V.gr.flatMap(g=>g.L.map(f=>r('Hafta',f))),...V.TK.map(f=>r('Takip gereken',f)),...V.GP.map(f=>r('Gerçekleşmemiş plan (önceki)',f))];
 const csv=[['Bölüm','Kurum','İl','Tarih','Tür','Durum','Sorumlu','Kişi','Ürünler','Özet','Sonuç','Sonraki adım','Takip tarihi'],...rows].map(x=>x.map(rpQ).join(';')).join('\r\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download='faaliyet-raporu-'+V.A+(so?'-'+norm(so):'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
