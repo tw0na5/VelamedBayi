@@ -1,4 +1,5 @@
 -- 008 · Trello içe aktarma altyapısı (B-104). Tekrar çalıştırılabilir; veri silmez.
+-- DURUM: UYGULANDI 2026-11-28 (Supabase CLI), doğrulandı. Not: authenticated için SELECT grant yok; trello_ham arayüzden okunamaz (bilinçli).
 -- trello_ham: kart başına ham kaynak (kişisel veri). Yalnız izinli kullanıcı OKUR; yazma politikası yok, aktarım CLI (postgres rolü) ile yapılır.
 -- Erkan sorumlu listesine eklenir (DECISIONS: "TAMAMLANDI - Erkan"). iller.sorumlu bilinçli olarak değişmez.
 -- urunler text[] check'siz (007), değişiklik gerekmez.
