@@ -138,3 +138,14 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Kullanıcı: "sorumlu düzeltildi" izi istenmedi → 260 kayıttan kaldırıldı (notlar ilk aktarım değerleriyle birebir doğrulandı). Hastane konumu gereksiz → harita işinde lat/lon ve "konumu işaretle" yapılmayacak (011 sütunları boş kalır). Gereksiz Trello kayıtlarının (kargo bırakma, banka, araç vb.) temizliği için 10 Veri ajanı aday listesi çıkarıyor.
 - Trello temizliği: 49 gereksiz kayıt silindi (DECISIONS 2026-11-29). Trello faaliyeti 1.436 → 1.387. Sınıflandırma ara dosyaları (kişisel veri) silindi.
 - Harita yakınlaştırma + hastane kartı (bölüm/hoca/işler/cihazlar), Cihazlar sadeleştirme (yalnız monitör/lot), + Cihaz ekle, Kaldır (geri al; geçmiş uyarısı) YAYINDA. İnceleme: engel yok. QA (gerçek, TEST QA): ekle/parça bağla/.in güncelle/kaldır/geri al GEÇTİ; 421 cihaz ve 1.387 faaliyet md5 aynı.
+- **Hastane → Klinik → Hoca yapısı kuruldu (2026-11-29 gece):** migration 012 (cihazlar.kisi_id) + yapı aktarımı (10 Veri ajanı; cihaz konum notları + Trello). Kurum 5→29 (13 yeni hastane, 11 klinik; birim adları hastane önekli, ör. "Bilkent KVC"), 73 hoca (rol hekim, unvan Hoca), 47 cihaz seti (346 parça) kuruma, 10 set (90 parça) hocaya bağlı, +95 faaliyet kuruma, 216 faaliyet hocaya bağlı (yalnız kesin eşleşmeler; boş alanlara). Geri alma eşleme dosyası repo dışında (scratchpad/yapi). İz notu eklenmedi.
+
+## Sabah kullanıcıya sorulacaklar (yapı)
+1. "Gazi": Gazi Üniversitesi mi, Gazi Yaşargil mi? (76 iş + 1 cihaz seti bağlanmadı)
+2. "Ankara Üniversitesi" (40 iş) ayrı kurum mu, İbn-i Sina/Cebeci'nin üstü mü?
+3. "Bayındır": Söğütözü mü Kavaklıdere mi? (32 iş)
+4. Sincan, GATA, Cebeci, tek başına "Marmara Üniversitesi", "EŞH", Abant, Medicana: tam adları.
+5. Nomed, ASZ Kimya, Zirve Medikal bayi/firma mı?
+6. "Etlik onkoloji" Etlik'in servisi mi, Ankara Onkoloji mi?
+7. "Nöroloji Ortopedi" tek birim mi? "KVC Anestezi" KVC'den ayrı mı?
+8. Aynı kişi olabilecekler (birleştirilmedi): Mürüvvet/Mürvet, Zaur/Zahur, Hija/Hira, Ali Eman/Ali Fuat.

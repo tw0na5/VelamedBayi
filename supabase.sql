@@ -762,3 +762,10 @@ alter table public.kurumlar add column if not exists lat double precision;
 alter table public.kurumlar add column if not exists lon double precision;
 alter table public.kurumlar drop constraint if exists kurumlar_konum_chk;
 alter table public.kurumlar add constraint kurumlar_konum_chk check ((lat is null and lon is null) or (lat between 35 and 43 and lon between 25 and 45.5));
+
+-- ===== Migration 012 (uygulandı 2026-11-29, yerel CLI) =====
+-- Kurum bağı zaten cihazlar.kurum_id ile var; bu sütun cihazın hangi hocanın yanında olduğunu tutar.
+-- Hoca silinirse cihaz kalır (on delete set null). Değişiklik geçmişi tetikleyicisi (cihazlar_gecmis) sütunu kendiliğinden kapsar.
+alter table public.cihazlar add column if not exists kisi_id uuid references public.kisiler(id) on delete set null;
+create index if not exists cihazlar_kisi_idx on public.cihazlar (kisi_id) where kisi_id is not null;
+comment on column public.cihazlar.kisi_id is 'Cihazın yanında bulunduğu hoca/muhatap (kaynak: konum notu); doğrulanmamış olabilir.';
