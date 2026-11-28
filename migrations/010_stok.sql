@@ -1,5 +1,5 @@
 -- 010 · Stok: LMA numara / lot / SKT ve kişi (personel/depo) bazlı stok hareketleri (B-106)
--- DURUM: UYGULANMADI (onay bekliyor). Yalnızca ekleme yapar; veri silmez/değiştirmez. Tekrar çalıştırılabilir.
+-- DURUM: UYGULANMADI (bağlayıcı onay sorusu yanıtsız kaldı). Yalnızca ekleme yapar; veri silmez/değiştirmez. Tekrar çalıştırılabilir.
 -- Stok = hareket toplamı (kalem × kişi). Negatif stok DB'de engellenmez; arayüz uyarı gösterir.
 -- Transfer: tek hareket değil, aynı transfer_id'li iki satır (kaynak -n, hedef +n); istemci tek insert çağrısında (atomik) yazar.
 -- Sütun adı "not" SQL ayrılmış sözcüğü olduğundan notu (kullanıcının "not" alanı) olarak adlandırıldı.
@@ -83,6 +83,10 @@ begin
     execute format('create policy "izinli siler" on public.%I for delete to authenticated using ((select private.izinli_mi()))', t);
   end loop;
 end $$;
+-- Hareketler defter gibidir: düzeltme yeni (sayım/ters) hareketle yapılır; güncelleme/silme politikası yok.
+drop policy if exists "izinli gunceller" on public.stok_hareketleri;
+drop policy if exists "izinli siler" on public.stok_hareketleri;
+
 revoke all on public.stok_kalemleri, public.stok_hareketleri from anon;
 
 -- 6) Değişiklik geçmişi (001'deki private.kaydet_degisiklik)

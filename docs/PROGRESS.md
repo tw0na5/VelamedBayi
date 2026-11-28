@@ -105,3 +105,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Ajan: yalnız öznitelik değişikliği olduğundan uzman/kod-inceleyici/QA ajanı çağrılmadı (orkestratörde kaldı). Test: tüm mock paketi Chromium ile 265 PASS / 0 FAIL.
 - Migration yok. **main'e alma ENGEL:** `git push origin HEAD:main` otomatik izin sınıflandırıcısınca reddedildi (dolanılmadı). Branch push edildi; main'e fast-forward kullanıcı eylemi: `git push origin gelistirme/iterasyon-7:main`. (main'de olmayanlar: yalnız bu maxlength + 009 dosyaları/docs.)
 - Kalan B-007: audit saklama/silme (veri silme, onay bekliyor). Sonraki: B-106 / B-205 / B-208.
+
+## Bulut oturumu 2026-11-28 (branch `gelistirme/iterasyon-8`) — B-106 LMA stok (YARIM)
+- Çakışma kontrolü temiz. iterasyon-7 (B-007 kısmi, QA'lı) üstünden dal açıldı. `git push origin HEAD:main` yine otomatik izin sınıflandırıcısınca reddedildi (dolanılmadı): **iterasyon-7 ve iterasyon-8 main'de değil.**
+- Ajanlar (gerçek): 05 cihaz-stok (migration 010 + js/stok.js), 13 kod-inceleyici. İncelemede 1 kritik (start() loadSk çağırmıyordu → sekme hiç açılmazdı), 1-2 önemli bulgu → düzeltildi (loadSk start'a eklendi, SKT bayat değer, realtime, sayım/kullanım öncesi güncel stok, hareketlerde update/delete politikası kaldırıldı).
+- **Engel:** `apply_migration` zaman aşımı: Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıtlayan yok. Migration 010 UYGULANMADI (yalnız ekleme yapar, veri silmez). Tablolar yokken Stok sekmesi gizli kalır, mevcut ekranlar etkilenmez.
+- QA (qa-guvenlik) ve mock testleri KOŞULMADI; supabase.sql / DATABASE_SCHEMA işlenmedi. Sonraki oturum: 010'u uygula (SQL Editor ya da bağlayıcı onayı), doğrula, QA, sonra main'e al (kullanıcı eylemi gerekebilir).

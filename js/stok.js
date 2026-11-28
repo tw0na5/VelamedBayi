@@ -33,7 +33,7 @@ skOzet();skList();skHis();skLot()}
 // Form: tür'e göre alanlar; numara+lot eşleşirse mevcut stok ve SKT gösterilir
 function skTg(){const t=skT.value;skHdW.hidden=t!=='transfer';skKuW.hidden=t!=='kullanim';skSW.hidden=t!=='giris';skMl.textContent=t==='sayim'?'Sayılan adet':'Miktar';skKl.textContent=t==='transfer'?'Nereden':'Kişi / yer';skInfo()}
 function skLot(){const u=skU.value.trim()||'LMA',n=skN.value.trim();skLd.innerHTML=Object.values(SK).filter(k=>k.urun===u&&(k.numara||'')===n).map(k=>`<option value="${esc(k.lot)}"></option>`).join('')}
-function skInfo(){const k=skBul(skU.value.trim()||'LMA',skN.value.trim(),skLt.value.trim());skS.disabled=!!(k&&k.skt);if(k&&k.skt)skS.value=k.skt;
+function skInfo(){const k=skBul(skU.value.trim()||"LMA",skN.value.trim(),skLt.value.trim());skS.disabled=!!(k&&k.skt);skS.value=k&&k.skt?k.skt:"";
 skMs.textContent=k?`Kayıtlı lot · ${skK(skKi.value)} üzerinde ${(SD[k.id]||{})[skKi.value]||0} adet, toplam ${skTo(k)}`:skLt.value.trim()?(skT.value==='giris'?'Yeni lot olarak eklenecek.':'Bu numara/lot kayıtlı değil; önce Giriş ile ekleyin.'):''}
 skT.innerHTML=Object.entries(STR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');skKi.innerHTML=SKI.map(p=>`<option value="${p}">${skK(p)}</option>`).join('');skHd.innerHTML=skKi.innerHTML;skHd.value='Tuna';
 skT.onchange=skTg;skKi.onchange=skInfo;skU.oninput=skN.oninput=()=>{skLot();skInfo()};skLt.oninput=skInfo;
@@ -41,11 +41,12 @@ combo({inp:skKu,box:skKuL,clear:()=>{skKuId=null;skKd=true},pick:id=>{skKuId=id;
 src:q=>{if(q.length<2)return{items:[],msg:'Aramak için en az 2 harf yazın.'};const L=Object.values(KU).filter(k=>norm(k.ad).includes(q)).sort(byAd);return{items:L.slice(0,10).map(k=>({id:k.id,t:k.ad,s:k.il})),msg:L.length?'':'Eşleşen kurum yok.'}}});
 skKu.addEventListener('input',()=>{skKd=true});
 skF.onsubmit=async e=>{e.preventDefault();skEr.textContent='';skOk.textContent='';const t=skT.value,u=skU.value.trim()||'LMA',no=skN.value.trim(),lot=skLt.value.trim(),ki=skKi.value,hd=skHd.value,m=Math.floor(+skM.value),nt=skNt.value.trim()||null;
-if(SA!==true){skEr.textContent='Stok verisi hazır değil.';return}if(!lot){skEr.textContent='Lot zorunlu.';return}
+if(SA!==true){skEr.textContent="Stok verisi hazır değil.';return}if(!lot){skEr.textContent='Lot zorunlu.';return}
 if(!(skM.value!==''&&Number.isFinite(m))||(t==='sayim'?m<0:m<1)||m>1e6){skEr.textContent=t==='sayim'?'Sayılan adet 0 ile 1.000.000 arasında olmalı.':'Miktar 1 ile 1.000.000 arasında olmalı.';return}
 if(t==='transfer'&&hd===ki){skEr.textContent='Kaynak ve hedef aynı olamaz.';return}
 if(t==='kullanim'&&skKd&&skKu.value.trim()&&!skKuId){skEr.textContent='Kurumu listeden seçin ya da alanı boşaltın.';return}
-let k=skBul(u,no,lot);if(!k&&t!=='giris'){skEr.textContent='Bu numara/lot kayıtlı değil; önce Giriş ile ekleyin.';return}
+if(t==="sayim"||t==="kullanim"||t==="transfer"){skBt.disabled=true;await loadSk();skBt.disabled=false}
+let k=skBul(u,no,lot);if(!k&&t!=="giris"){skEr.textContent='Bu numara/lot kayıtlı değil; önce Giriş ile ekleyin.';return}
 const cur=k?(SD[k.id]||{})[ki]||0:0;let R;
 if(t==='giris'||t==='iade')R=[{kisi:ki,miktar:m}];else if(t==='kullanim')R=[{kisi:ki,miktar:-m}];
 else if(t==='transfer'){const id=crypto.randomUUID();R=[{kisi:ki,miktar:-m,transfer_id:id},{kisi:hd,miktar:m,transfer_id:id}]}
@@ -53,7 +54,7 @@ else{if(m===cur){skEr.textContent=`Sayım mevcut stokla aynı (${cur}); hareket 
 if((t==='kullanim'||t==='transfer')&&cur-m<0&&!confirm(`${skK(ki)} üzerinde ${cur} adet var; ${m} adet düşülürse stok ${cur-m} olur (negatif). Yine de kaydedilsin mi?`))return;
 skBt.disabled=true;
 if(!k){const r=await sb.from('stok_kalemleri').insert({urun:u,numara:no||null,lot,skt:skS.value||null}).select().single();if(r.error){skBt.disabled=false;skEr.textContent='Kalem eklenemedi: '+skMsg(r.error);if(r.error.code==='23505')loadSk();return}SK[r.data.id]=r.data;k=r.data}
-else if(skS.value&&!k.skt){const r=await sb.from('stok_kalemleri').update({skt:skS.value}).eq('id',k.id).select().single();if(r.error){skBt.disabled=false;skEr.textContent='SKT güncellenemedi: '+skMsg(r.error);return}SK[k.id]=r.data}
+else if(t==="giris"&&skS.value&&!k.skt){const r=await sb.from('stok_kalemleri').update({skt:skS.value}).eq('id',k.id).select().single();if(r.error){skBt.disabled=false;skEr.textContent='SKT güncellenemedi: '+skMsg(r.error);return}SK[k.id]=r.data}
 const kid=skKuId&&t==='kullanim'?skKuId:null,{error}=await sb.from('stok_hareketleri').insert(R.map(x=>({...x,kalem_id:k.id,tur:t,kurum_id:kid,notu:nt})));skBt.disabled=false;
 if(error){skEr.textContent='Hareket kaydedilemedi: '+skMsg(error)+(SK[k.id]?' (kalem eklendi; tekrar deneyebilirsiniz.)':'');loadSk();return}
 skM.value='';skNt.value='';skKu.value='';skKuId=null;skKd=false;skOk.textContent=`Kaydedildi: ${STR[t]} · ${skNm(k)} · Lot ${k.lot} · ${t==='transfer'?skK(ki)+' → '+skK(hd):skK(ki)}.`;await loadSk();skInfo()};
@@ -68,8 +69,6 @@ tStok.hidden=yok;if(yok&&!vStok.hidden)show('map');else if(!yok&&location.hash==
 Object.keys(SK).forEach(k=>delete SK[k]);Object.keys(SD).forEach(k=>delete SD[k]);a.A.forEach(k=>SK[k.id]=k);b.A.forEach(d=>(SD[d.kalem_id]=SD[d.kalem_id]||{})[d.kisi]=d.adet);SHr=c.data||[];
 SA=true;tStok.hidden=false;if(!vStok.hidden)skRen();else if(location.hash==='#stok')show('stok')}
 // Realtime: kalem/hareket değişince (başka ekran dahil) kısa gecikmeyle yeniden yükle
-sb.channel('stok').on('postgres_changes',{event:'*',schema:'public',table:'stok_kalemleri'},()=>{if(SA!==true)return;clearTimeout(skRt);skRt=setTimeout(loadSk,300)})
-.on('postgres_changes',{event:'*',schema:'public',table:'stok_hareketleri'},()=>{if(SA!==true)return;clearTimeout(skRt);skRt=setTimeout(loadSk,300)}).subscribe();
+sb.channel('stok').on('postgres_changes',{event:'*',schema:'public',table:'stok_kalemleri'},()=>{if(SA===null)return;clearTimeout(skRt);skRt=setTimeout(loadSk,300)})
+.on('postgres_changes',{event:'*',schema:'public',table:'stok_hareketleri'},()=>{if(SA===null)return;clearTimeout(skRt);skRt=setTimeout(loadSk,300)}).subscribe();
 tStok.onclick=()=>show('stok');addEventListener('hashchange',()=>{if(location.hash==='#stok'&&vStok.hidden)show('stok')});
-// start() bu dosya yüklenmeden çalışmış olabilir
-if(me.textContent)loadSk()
