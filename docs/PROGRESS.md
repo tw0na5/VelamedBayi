@@ -117,3 +117,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - `apply_migration` yine 60 sn'de zaman aşımına uğradı (Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıt yok). Tekrar denenmedi. `execute_sql` ile doğrulandı: `stok_kalemleri` / `stok_hareketleri` YOK, yani migration uygulanmadı. 010 yalnız ekleme yapar (veri silmez).
 - Yeni geliştirme yapılmadı; 010 olmadan stok ekranı QA'ya girmez. iterasyon-7 ve iterasyon-8 de hâlâ main'de değil.
 - **Kullanıcı eylemi:** `migrations/010_stok.sql`'i SQL Editor'de ya da CLI ile (`supabase db query --remote --yes -f migrations/010_stok.sql`) çalıştırın; sonra bir sonraki oturum doğrulama + QA + supabase.sql işleme + main'e alma yapar.
+
+## Bulut oturumu 2026-11-28 (gece, branch `gelistirme/iterasyon-8`) — ENGEL: migration 010 (3. kez)
+- Çakışma kontrolü temiz. Öncelik yine UYGULANMADI notlu migration 010.
+- `apply_migration` 60 sn'de zaman aşımı: Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıt yok. `execute_sql` ile doğrulandı: `stok_*` tabloları YOK. Tekrar denenmedi, dolanılmadı.
+- Yeni geliştirme yapılmadı (010 olmadan stok QA'ya girmez). iterasyon-7 ve iterasyon-8 hâlâ main'de değil.
+- **Kullanıcı eylemi:** `supabase db query --remote --yes -f migrations/010_stok.sql` (ya da SQL Editor) ile 010'u çalıştırın; veri silmez. Sonra bulut oturumu doğrulama + QA + supabase.sql işleme + main'e alma yapar. Alternatif: bağlayıcıdaki onay isteğini yanıtlayın.
