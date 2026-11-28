@@ -23,6 +23,18 @@ Kaynak: [supabase.sql](../supabase.sql). Bekleyen değişiklikler `migrations/` 
   - `private.degisiklikler` audit log tablosu
   - `(durum, sira)` indeksi
 
+## 004_kurum_kisi.sql (B-102): **UYGULANDI** 2026-11-28
+| Tablo / alan | Amaç | RLS |
+|---|---|---|
+| `public.kurumlar` | id, il, ad, `tur` ∈ hastane/klinik/bayi/diger, `ust_id` (üst kurum; ör. hastane içindeki ameliyathane/YBÜ birimi, on delete set null), notlar, olusturan, created_at, updated_at | izinli_mi: tümü |
+| `public.kisiler` | id, `kurum_id` (on delete set null), ad, `rol` ∈ hekim/hemsire/teknisyen/satinalma/bayi_yetkilisi/yonetici/diger, unvan, tel, eposta, notlar, olusturan, zaman damgaları. **Ad için unique yok** (aynı isimli hekimler birleştirilmez) | izinli_mi: tümü |
+| `public.isler.kurum_id`, `isler.kisi_id` | Kart ↔ kurum ↔ kişi bağı, nullable, on delete set null | (mevcut) |
+
+- `public.crm_touch()`: updated_at + olusturan koruması (iki tabloya bağlı).
+- Audit: `private.kaydet_degisiklik('id')` her iki tabloda. Realtime publication'a eklenir.
+- İndeksler: kurumlar(il), kurumlar(ust_id), kisiler(kurum_id), isler(kurum_id), isler(kisi_id).
+- Hasta verisi alanı yoktur.
+
 ## Hedef model (taslak, iterasyon 2+)
 ```
 kurumlar (tur: hastane | klinik | bayi | diger, il, ad, alternatif_adlar[])
