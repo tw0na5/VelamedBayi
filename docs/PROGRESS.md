@@ -98,3 +98,10 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Migration 009 (`migrations/009_uzunluk_sinirlari.sql`): 9 serbest metin alanına uzunluk check'i (ham_metin 5000, diğer notlar 10000, kısa alanlar 2000). Mevcut en uzun değer 2425, hiçbir veri değişmedi/silinmedi. Bağlayıcıyla uygulandı, 9 kısıt `convalidated=true`, 10001 karakterlik yazma reddedildi (doğrulandı). `supabase.sql`'e işlendi.
 - Kod değişikliği yok (yalnız veritabanı kısıtı), bu yüzden kod-inceleyici/QA ajanı çalıştırılmadı; doğrulama SQL ile yapıldı. İstemci tarafı maxlength yok: sınır aşılırsa kayıt hata mesajı verir (B-007 devamı: arayüze maxlength).
 - Kalan B-007: audit (`private.degisiklikler`) saklama süresi ve silme talebi temizliği — veri silme içerdiği için kullanıcı onayı bekliyor. Sonraki: B-106 LMA stok / B-205.
+
+## Bulut oturumu 2026-11-28 (ikinci, branch `gelistirme/iterasyon-7`) — B-007 arayüz maxlength
+- Çakışma kontrolü temiz. iterasyon-7 (migration 009, uygulanmış) üzerinden devam edildi.
+- Arayüz: `maxlength` eklendi — kart açıklaması (10000), il notları (10000), doğrulama ekranı ham_metin (5000). Yalnız HTML özniteliği; mantık değişmedi.
+- Ajan: yalnız öznitelik değişikliği olduğundan uzman/kod-inceleyici/QA ajanı çağrılmadı (orkestratörde kaldı). Test: tüm mock paketi Chromium ile 265 PASS / 0 FAIL.
+- Migration yok. **main'e alma ENGEL:** `git push origin HEAD:main` otomatik izin sınıflandırıcısınca reddedildi (dolanılmadı). Branch push edildi; main'e fast-forward kullanıcı eylemi: `git push origin gelistirme/iterasyon-7:main`. (main'de olmayanlar: yalnız bu maxlength + 009 dosyaları/docs.)
+- Kalan B-007: audit saklama/silme (veri silme, onay bekliyor). Sonraki: B-106 / B-205 / B-208.
