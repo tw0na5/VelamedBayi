@@ -111,3 +111,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Ajanlar (gerçek): 05 cihaz-stok (migration 010 + js/stok.js), 13 kod-inceleyici. İncelemede 1 kritik (start() loadSk çağırmıyordu → sekme hiç açılmazdı), 1-2 önemli bulgu → düzeltildi (loadSk start'a eklendi, SKT bayat değer, realtime, sayım/kullanım öncesi güncel stok, hareketlerde update/delete politikası kaldırıldı).
 - **Engel:** `apply_migration` zaman aşımı: Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıtlayan yok. Migration 010 UYGULANMADI (yalnız ekleme yapar, veri silmez). Tablolar yokken Stok sekmesi gizli kalır, mevcut ekranlar etkilenmez.
 - QA (qa-guvenlik) ve mock testleri KOŞULMADI; supabase.sql / DATABASE_SCHEMA işlenmedi. Sonraki oturum: 010'u uygula (SQL Editor ya da bağlayıcı onayı), doğrula, QA, sonra main'e al (kullanıcı eylemi gerekebilir).
+
+## Bulut oturumu 2026-11-28 (akşam, branch `gelistirme/iterasyon-8`) — ENGEL: migration 010
+- Çakışma kontrolü temiz. Öncelik: PROGRESS'te UYGULANMADI notu duran migration 010 (B-106 stok).
+- `apply_migration` yine 60 sn'de zaman aşımına uğradı (Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıt yok). Tekrar denenmedi. `execute_sql` ile doğrulandı: `stok_kalemleri` / `stok_hareketleri` YOK, yani migration uygulanmadı. 010 yalnız ekleme yapar (veri silmez).
+- Yeni geliştirme yapılmadı; 010 olmadan stok ekranı QA'ya girmez. iterasyon-7 ve iterasyon-8 de hâlâ main'de değil.
+- **Kullanıcı eylemi:** `migrations/010_stok.sql`'i SQL Editor'de ya da CLI ile (`supabase db query --remote --yes -f migrations/010_stok.sql`) çalıştırın; sonra bir sonraki oturum doğrulama + QA + supabase.sql işleme + main'e alma yapar.
