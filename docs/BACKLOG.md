@@ -29,7 +29,8 @@
 ## P2: Verimlilik, rapor, UX
 | No | İş | Durum |
 |---|---|---|
-| B-200 | Haftalık faaliyet raporu (planlanan/gerçekleşen), PDF | ☐ |
+| B-200 | Haftalık faaliyet raporu (planlanan/gerçekleşen), PDF | ✔ iterasyon 6 (Rapor sekmesi, CSV + yazdır/PDF; main'e alma onay bekliyor) |
+| B-210 | Rapor: sunucudan haftaya göre sorgu (şu an son 2000 faaliyet), CSV `rpQ` boşlukla başlayan formül, geçmiş hafta takip durumu bugüne göre, `loadF` select('*') ham_metin'i belleğe alıyor, `ozet` ayrı alan | ☐ |
 | B-201 | Mobilde hızlı faaliyet kaydı ekranı | ☐ |
 | B-202 | Yönetici dashboard'u (ürün × kurum × aşama) | ☐ |
 | B-203 | JS'yi modüllere bölmek (`js/*.js`) | ☐ |

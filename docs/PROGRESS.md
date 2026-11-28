@@ -62,3 +62,10 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-105 Cihazlar ekranı YAYINDA (js/cihaz.js): setler, seri no/lot arama, özet kutucukları, yalnız değişen alanı yazan set düzenleme (karışık alanlar korunur), parça başına düzenleme/doğrulama (notta iz), kurum önerisi onayı (benzer kurum gösterimi), hareket geçmişi, kurum panelinde cihazlar. İnceleme 2 önemli bulgu → düzeltildi, tekrar incelendi "engel yok". QA gerçek veri (salt okuma + TEST QA seti) GEÇTİ; testler 166 PASS.
 - Küçük açıklar (backlog adayı): eşzamanlı parça düzenlemede son yazan kazanır; karışık demo tarihini boşaltmada onay yok.
 - Sıradaki: B-104 Trello içe aktarma (yerel dosyalar gerekiyor, bu bilgisayarda yapılmalı) veya B-200 otomatik haftalık rapor (faaliyetlerden).
+
+## Bulut oturumu 2026-11-28 (branch `gelistirme/iterasyon-6`) — B-200
+- Çakışma kontrolü temiz (son 90 dk commit yok). Ajanlar (gerçek): 08 frontend (2 tur), 13 kod inceleyici, 11 QA.
+- B-200 haftalık rapor: `js/rapor.js` + Rapor sekmesi (hafta seçici, sorumlu filtresi, özet kutucukları, kurum bazlı liste, takip gereken, gerçekleşmemiş planlar, CSV ve yazdır/PDF). Şema/migration yok. `ham_metin` raporda yok; KVKK uyarısı ekranda.
+- Kod incelemesi 5 bulgu → düzeltildi. QA GEÇTİ: mock 215 PASS + 1 bilinen FAIL (B-207), saldırı testi 15/15. Canlı şema SELECT ile sütunlar doğrulandı. Gerçek girişli ekran testi yapılmadı (qa-test şifresi bulutta yok).
+- **main'e alma ENGEL:** `git push origin HEAD:main` otomatik izin sınıflandırıcısı tarafından reddedildi. Branch push edildi, main'e alma kullanıcı onayı/elle yapılmalı (fast-forward mümkün).
+- Açık: B-210. Sonraki: B-007 KVKK, B-207, B-205/B-106; Trello (B-104) yerel dosya gerektirir.

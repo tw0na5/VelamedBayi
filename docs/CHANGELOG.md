@@ -22,3 +22,6 @@
 
 ### Düzeltildi
 - Yeni kartın varsayılan tarihi UTC yerine yerel gün.
+
+## 2026-11-28 (iterasyon 6)
+- B-200: Rapor sekmesi — haftalık faaliyet raporu (CSV, yazdır/PDF). Henüz main'de değil.

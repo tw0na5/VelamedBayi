@@ -129,3 +129,19 @@ Not: denetim kaydında TEST QA satırlarının eski/yeni jsonb kopyaları kalır
 - **Veri tutarsızlığı:** Set 53'te 1 kanal kablosu `bilinmiyor`, monitör `ofiste`. Set düzenlenince `.in()` güncellemesi bu parçayı da monitör durumuna çeker (tasarım gereği, ama sessiz).
 - Kontrollü yazma (qa-test, REST, yalnızca kendi "TEST QA" kayıtları + geçici "TEST QA Kurum"): 20/20 PASS. Monitör + 2 parça (ust_id bağlı, olusturan = qa-test); insert'te 3 "ilk kayıt" hareketi; `.in('id')` toplu update (durum ofiste→demoda + kurum_id) 3 satır ve 3 otomatik hareket (eski/yeni durum ve kurum doğru); yapan = qa-test; yalnız not değişince hareket yok; elle harekette sahte `yapan` ezildi; ters demo tarihi, ust_id=kendisi, geçersiz durum reddedildi (HTTP 400; PS 5.1 gövdeyi vermediği için 23514 kodu ayrıştırılmadı); anon okuma/ekleme/güncelleme 401. Temizlik: TEST QA cihazları silindi, hareketler cascade silindi, test kurumu silindi; sonrasında 421 cihaz / 421 hareket / 0 kurum (salt okuma ile doğrulandı). Not: silinen test kayıtları `private` değişiklik geçmişinde iz bırakır (beklenen).
 - Gerçek index.html + qa-test oturumuyla ekran kontrolü: **test edilmedi** (oturum token'ını dosyaya yazmadan headless Edge'e aktarmanın yolu yok).
+
+## Iterasyon 6: B-200 Haftalık rapor yayın öncesi QA (2026-11-28, branch gelistirme/iterasyon-6, commit f7186a8, QA ajanı)
+**Sonuç: GEÇTİ (koşullu: canlı şema sorgusu, gerçek veriyle ekran, yazdırma çıktısı ve gerçek 375px test edilmedi).**
+- Yöntem: bulut/Linux ortamında `tests/run.sh` ile aynı sed + `--dump-dom` yöntemi, `google-chrome --headless=new --no-sandbox` ile (geçici betik scratchpad'de, repoya eklenmedi).
+- Mock: **215 PASS, 1 FAIL**. t ok 35/35, t old 5/5, r 17/18 (FAIL yalnız bilinen B-207 aksansız `isik`), k ok 52/52, k old 4/4, c ok 57/57, c old 3/3, **p ok 39/39, p old 3/3**. Tüm koşularda `errors: []`. Regresyon yok.
+- Ek düşmanca test (scratchpad, 15/15 PASS): kurum adı/il, kişi adı, tür, ürün, sonuç alanlarında HTML enjeksiyonu kaçırıldı; `ham_metin` ve `notlar` ekranda ve CSV'de yok; `=`, `+`, `-` ile başlayan kurum/kişi/sonraki adım CSV'de `'` önekli; `gerceklesen_tarih` boş gerçekleşen kayıt `created_at` ile haftaya giriyor; tarihsiz kayıt istisna atmıyor; mobil görünümde tablo başlığı gizli, satırlar kart, yatay taşma yok.
+- Statik şema kontrolü (`supabase.sql` / `migrations/007`): rapor.js'in kullandığı sütunlar (tur, durum, planlanan_tarih, gerceklesen_tarih, kurum_id, kisi_id, urunler, ozet, sonuc, sonraki_adim, takip_tarihi, sorumlu, created_at; kurumlar.ad/il; kisiler.ad/kurum_id) ve durum/sonuc değerleri uyumlu.
+- Güvenlik: `config.js`'de yalnız publishable anahtar; repoda service_role/secret yok; diffte JSON yok.
+
+**Test edilmedi:** canlı veritabanında salt okuma şema sorgusu (QA ajanında Supabase SQL aracı yoktu); gerçek girişli oturumla rapor ekranı; Yazdır/PDF çıktısının görsel kontrolü (yalnız `print()` çağrısı ve `rpPr` sınıfı test edildi); gerçek 375px (headless Chrome pencereyi en az 500px yapıyor, mobil kural ≤640px olduğu için uygulandı); gerçek mobil cihaz.
+
+**Bulgular (önem sırasıyla):**
+1. Orta (KVKK): Rapor `ozet`, `sonraki_adim`, kişi (hekim) adlarını CSV/PDF ile sistem dışına çıkarır; dışa aktarılan dosya RLS kapsamından çıkar. Ekranda uyarı var (`index.html:164` `#rpKv`), teknik engel yok. `loadF` `select('*')` ile `ham_metin`'i de tarayıcı belleğine alıyor (rapor göstermiyor; önceki iterasyondan).
+2. Düşük (CSV): `rpQ` yalnız ilk karakteri kontrol eder; boşlukla başlayan ` =1+1` öneksiz kalır (Excel çoğunlukla metin sayar, LibreOffice'te seçeneğe bağlı).
+3. Düşük (mantık): Geçmiş hafta görünümünde "Takip gereken", o haftadan sonra oluşturulmuş ama takip tarihi pencere içinde kalan kayıtları da listeler (geriye dönük rapor o günkü durumu birebir yansıtmaz).
+4. Bilgi: r.js aksansız arama FAIL'i (B-207) değişmedi.
