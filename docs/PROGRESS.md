@@ -136,3 +136,4 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Veri düzeltmesi (kullanıcı isteği 2026-11-29): Tuna panosundaki 10.07.2026 öncesi 260 Trello kaydı (15 kart + 245 gün planı maddesi) sorumlu Tuna→Erkan; dogrulama_notu'na iz. Trello sorumlu dağılımı: Erkan 777, Hakan 573, Tuna 86. "TAMAMLANDI - Erkan" (511) zaten Erkan'daydı.
 - Migration 011: kurumlar.lat/lon (nullable, Türkiye sınırı check) — harita yakınlaştırma için. Uygulandı.
 - Kullanıcı: "sorumlu düzeltildi" izi istenmedi → 260 kayıttan kaldırıldı (notlar ilk aktarım değerleriyle birebir doğrulandı). Hastane konumu gereksiz → harita işinde lat/lon ve "konumu işaretle" yapılmayacak (011 sütunları boş kalır). Gereksiz Trello kayıtlarının (kargo bırakma, banka, araç vb.) temizliği için 10 Veri ajanı aday listesi çıkarıyor.
+- Trello temizliği: 49 gereksiz kayıt silindi (DECISIONS 2026-11-29). Trello faaliyeti 1.436 → 1.387. Sınıflandırma ara dosyaları (kişisel veri) silindi.
