@@ -1,0 +1,106 @@
+// B-105 Cihazlar: set = kök parça (monitör/büyük cihaz) + ust_id ile bağlı parçalar. Özet, filtre, seri no arama, düzenleme, hareket geçmişi.
+// CA: null yükleniyor, true hazır, false hata (tablo yoksa sekme gizli). CH: cihaz önbelleği (id→satır).
+const CH={},CDR={ofiste:'Ofiste',demoda:'Demoda',sahada_kullanimda:'Sahada',satildi:'Satıldı',serviste:'Serviste',bilinmiyor:'Bilinmiyor'},
+CPT={monitor:'Monitör',modul:'Modül',kanal_kablosu:'Kanal kablosu',guc_kablosu:'Güç kablosu',modul_kablosu:'Modül kablosu',parmak_probu:'Parmak probu',buyuk_cihaz:'Ana cihaz',kucuk_cihaz:'Küçük cihaz',kamera_kolu:'Kamera kolu',diger:'Diğer'},
+CPO=Object.keys(CPT),CF={u:'',d:'',q:'',dg:false,dw:false},cAc=new Set(),cKp=new Set();
+let CA=null,caErr='',cS=null,cEd=null,cKu=null,cKd=false,cHq=0,cRt=0,cQt=0;
+const sNo=s=>norm(String(s||'')).replace(/[^a-z0-9]/g,''),cE=s=>esc(String(s??'')),cInv=()=>{cS=null},
+cPo=(a,b)=>CPO.indexOf(a.parca_tipi)-CPO.indexOf(b.parca_tipi)||String(a.seri_no||'').localeCompare(String(b.seri_no||''),'tr',{numeric:true}),
+cKok=c=>{let x=c,i=0;while(x.ust_id&&CH[x.ust_id]&&i++<10)x=CH[x.ust_id];return x},
+cKuA=id=>{const k=id&&KU[id];return k?k.ad+' ('+k.il+')':''},
+cDw=h=>!!h.demo_bitis&&!['ofiste','satildi'].includes(h.durum)&&h.demo_bitis<=ymd(czD7()),czD7=()=>{const d=new Date();d.setDate(d.getDate()+7);return d},
+cBas=s=>(s.set&&s.h.set_no?'Set '+s.h.set_no:CPT[s.h.parca_tipi]||s.h.parca_tipi)+' · '+(s.h.seri_no||'seri no yok'),
+cMsg=e=>e.code==='23514'?'Geçersiz değer (demo bitişi başlangıçtan önce olamaz).':e.message;
+// Setler (önbellekli; CH değişince cInv)
+function cSets(){if(cS)return cS;const M={};Object.values(CH).forEach(c=>{const k=cKok(c);(M[k.id]=M[k.id]||[]).push(c)});
+cS=Object.keys(M).map(id=>{const h=CH[id],p=[h,...M[id].filter(c=>c!==h).sort(cPo)];return{h,p,set:['monitor','buyuk_cihaz'].includes(h.parca_tipi)||p.length>1,dg:p.some(x=>x.dogrulama_gerekli)}})
+.sort((a,b)=>a.h.urun.localeCompare(b.h.urun,'tr')||(b.set-a.set)||String(a.h.set_no||'').localeCompare(String(b.h.set_no||''),'tr',{numeric:true})||String(a.h.seri_no||'').localeCompare(String(b.h.seri_no||''),'tr',{numeric:true}));
+cS.by={};cS.forEach(s=>cS.by[s.h.id]=s);return cS}
+// Filtre: metin kurum/konum/set no'da; seri no/lot (≥2 karakter, normalize, kısmi) TÜM parçalarda → bulunan parçanın seti açılır
+function cFil(){const q=CF.q.trim(),qn=q?norm(q):'',qs=sNo(q),H=new Set();
+const L=cSets().filter(s=>{const h=s.h;if(CF.u&&h.urun!==CF.u||CF.d&&h.durum!==CF.d||CF.dg&&!s.dg||CF.dw&&!cDw(h))return false;if(!q)return true;
+let m=false;if(qs.length>=2)s.p.forEach(x=>{if(sNo(x.seri_no).includes(qs)||sNo(x.lot).includes(qs)){H.add(x.id);m=true}});
+return m||norm([cKuA(h.kurum_id),h.konum_notu,h.set_no&&'set '+h.set_no,h.urun].filter(Boolean).join(' ')).includes(qn)});return{L,H}}
+function cOzet(){const S=cSets(),U={},D={},su=S.filter(s=>s.set&&(!CF.u||s.h.urun===CF.u));S.forEach(s=>{const u=U[s.h.urun]=U[s.h.urun]||[0,0];u[s.set?0:1]++});su.forEach(s=>D[s.h.durum]=(D[s.h.durum]||0)+1);
+const dg=Object.values(CH).filter(c=>c.dogrulama_gerekli).length,dw=S.filter(s=>cDw(s.h)).length,
+bx=(a,p,n,t)=>`<button type="button" class="cbx${a.includes('data-dw')&&n?' late':''}" ${a} aria-pressed="${p}"><b>${n}</b><small>${cE(t)}</small></button>`;
+cOz.innerHTML=Object.keys(U).sort((a,b)=>a.localeCompare(b,'tr')).map(u=>bx(`data-u="${cE(u)}"`,CF.u===u,U[u][0],u+' seti'+(U[u][1]?` (+${U[u][1]} tekil parça)`:''))).join('')
++Object.keys(CDR).filter(d=>D[d]).map(d=>bx(`data-d="${d}"`,CF.d===d,D[d],CDR[d]+' (set)')).join('')+bx('data-dg="1"',CF.dg,dg,'Doğrulama bekleyen parça')+(dw||CF.dw?bx('data-dw="1"',CF.dw,dw,'Demo bitişi yakın/geçmiş'):'')}
+function cRen(){if(vCihaz.hidden)return;cYok.hidden=CA!==false;if(CA===false){cYok.innerHTML=`${cE(caErr)} <button class="b" type="button" id="cRe">Tekrar dene</button>`;cRe.onclick=()=>{CA=null;cRen();loadCh()};cOz.innerHTML=cL.innerHTML='';cSt.textContent='';return}
+if(CA===null){cOz.innerHTML='';cL.innerHTML='<span class="stats">Cihazlar yükleniyor…</span>';cSt.textContent='';return}
+const us=[...new Set(Object.values(CH).map(c=>c.urun))].sort((a,b)=>a.localeCompare(b,'tr'));if(CF.u&&!us.includes(CF.u))CF.u='';
+cU.innerHTML='<option value="">Tüm ürünler</option>'+us.map(u=>`<option value="${cE(u)}">${cE(u)}</option>`).join('');cU.value=CF.u;
+cD.innerHTML='<option value="">Tüm durumlar</option>'+Object.entries(CDR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');cD.value=CF.d;cDg.checked=CF.dg;cOzet();
+const {L,H}=cFil();cSt.textContent=L.length+' kayıt'+(CF.dw?' · demo uyarısı filtresi':'');
+if(!Object.keys(CH).length){cL.innerHTML='<span class="stats">Henüz cihaz kaydı yok.</span>';return}if(!L.length){cL.innerHTML='<span class="stats">Filtreyle eşleşen cihaz yok.</span>';return}
+let g='',o='';L.forEach(s=>{const h=s.h,ac=cAc.has(h.id)||!cKp.has(h.id)&&s.p.some(x=>H.has(x.id)),ku=cKuA(h.kurum_id);
+if(h.urun!==g){g=h.urun;o+=`<h3>${cE(g)} <small class="stats">${L.filter(x=>x.h.urun===g).length}</small></h3>`}
+o+=`<div class="cr" data-id="${cE(h.id)}"><button type="button" class="crh" data-o="${cE(h.id)}" aria-expanded="${ac}"><span class="crt"><b>${cE(cBas(s))}</b> · ${ku?cE(ku):h.kurum_id?'<span class="cmu">kayıtlı olmayan kurum</span>':`<span class="cmu">${cE(h.konum_notu||'konum yok')}</span>`}</span><span class="meta">${s.dg?'<span class="pill late">Doğrulama gerekli</span>':''}${cDw(h)?`<span class="pill late">Demo bitişi ${fmt(h.demo_bitis)}</span>`:''}<span>${s.p.length} parça</span><span class="badge cd-${cE(h.durum)}">${cE(CDR[h.durum]||h.durum)}</span></span></button>`;
+if(ac)o+=`<div class="cpl">${s.p.map(x=>`<div class="cp${H.has(x.id)?' hit':''}"><span>${cE(CPT[x.parca_tipi]||x.parca_tipi)}${x.alt_tip?' <small class="stats">'+cE(x.alt_tip)+'</small>':''}</span><span class="mono">${cE(x.seri_no||'—')}</span><span class="stats">${x.lot?'Lot '+cE(x.lot):''}${x!==h&&x.durum!==h.durum?' · '+cE(CDR[x.durum]||x.durum):''}</span><span>${x.dogrulama_gerekli?`<span class="pill late" title="${cE(x.dogrulama_notu)}">Doğrula</span>`:''}</span></div>`).join('')}<div class="row"><button type="button" class="b" data-e="${cE(h.id)}">Düzenle · geçmiş</button></div></div>`;
+o+='</div>'});cL.innerHTML=o}
+cOz.onclick=e=>{const b=e.target.closest('.cbx');if(!b)return;const d=b.dataset;if(d.u!=null)CF.u=CF.u===d.u?'':d.u;else if(d.d)CF.d=CF.d===d.d?'':d.d;else if(d.dg)CF.dg=!CF.dg;else if(d.dw)CF.dw=!CF.dw;cRen()};
+cL.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){cOpen(b.dataset.e);return}const id=b.dataset.o;if(!id)return;
+if(b.getAttribute('aria-expanded')==='true'){cAc.delete(id);cKp.add(id)}else{cAc.add(id);cKp.delete(id)}cRen()};
+cU.onchange=()=>{CF.u=cU.value;cRen()};cD.onchange=()=>{CF.d=cD.value;cRen()};cDg.onchange=()=>{CF.dg=cDg.checked;cRen()};
+cQ.oninput=()=>{clearTimeout(cQt);cQt=setTimeout(()=>{CF.q=cQ.value;cKp.clear();cRen()},150)};
+function chAc(){vCihaz.hidden=false;cRen()}
+// Kurum panelinden: filtreleri temizle, seti aç, göster
+function cGit(id){CF.u=CF.d=CF.q='';CF.dg=CF.dw=false;cQ.value='';cAc.add(id);show('cihaz');const r=cL.querySelector(`.cr[data-id="${CSS.escape(id)}"]`);if(r&&r.scrollIntoView)r.scrollIntoView({block:'start'})}
+function chKur(kid){const x=document.createElement('div');x.className='ftl';if(CA!==true){if(CA===null)x.innerHTML='<span class="stats">Cihazlar yükleniyor…</span>';return x}
+const L=cSets().filter(s=>s.p.some(p=>p.kurum_id===kid));x.innerHTML='<div class="stats">Bu kurumdaki cihazlar</div>'+(L.length?'':'<span class="stats">Bu kuruma bağlı cihaz yok.</span>');
+L.forEach(s=>{const r=document.createElement('div');r.className='krow';r.tabIndex=0;r.setAttribute('role','button');r.innerHTML=`<span></span><span class="badge cd-${cE(s.h.durum)}">${cE(CDR[s.h.durum]||s.h.durum)}</span>`;
+r.firstChild.textContent=s.h.urun+' · '+cBas(s)+' · '+s.p.length+' parça';r.onclick=()=>cGit(s.h.id);r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};x.appendChild(r)});return x}
+// Düzenleme
+cfD.innerHTML=Object.entries(CDR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+const cOner=s=>{for(const x of s.p){const m=/[öo]neri kurum\s*:\s*([^\n;()]+?)\s*\(([^()\n]+)\)/i.exec(x.dogrulama_notu||'');if(m)return{ad:m[1].trim(),il:m[2].trim()}}return null},
+cTur=a=>/klini/i.test(norm(a))?'klinik':/hastane|tip|universite|sehir|devlet|hast\b/.test(norm(a))?'hastane':'diger';
+function cDgD(s){const n=s.p.filter(x=>x.dogrulama_gerekli||x.dogrulama_notu),o=cOner(s);cfDg.hidden=!n.length;
+cfDn.textContent=n.map(x=>(CPT[x.parca_tipi]||x.parca_tipi)+' '+(x.seri_no||'')+(x.dogrulama_gerekli?' [doğrulama gerekli]':'')+(x.dogrulama_notu?': '+x.dogrulama_notu:'')).join('\n');
+cfOn.hidden=!o||CRM!==true||!!(cKu&&o&&KU[cKu]&&norm(KU[cKu].ad)===norm(o.ad));cfOn.textContent=o?`Öneriyi onayla: ${o.ad} (${o.il})`:'';cfOk.hidden=!s.dg}
+function cOpen(id){const s=cSets().by[id];if(!s)return;cEd=id;const h=s.h;cTi.textContent=h.urun+' · '+cBas(s);
+cPs.textContent=s.p.length+' parça'+(h.konum_notu?' · Kaynak konum: '+h.konum_notu:'')+(h.kaynak?' · Kaynak: '+h.kaynak:'');
+cfD.value=h.durum;cfS.value=h.sorumlu||'';cKu=h.kurum_id||null;cKd=false;cfK.value=cKuA(cKu)?KU[cKu].ad:'';
+cfK.disabled=CRM!==true;cfK.placeholder=CRM===true?(cKu&&!KU[cKu]?'Bağlı kurum listede yok':'Kurum ara (en az 2 harf)'):CRM===null?'Kurumlar yükleniyor…':kuErr;
+cfB.value=h.demo_baslangic||'';cfE.value=h.demo_bitis||'';cfN.value=h.notlar||'';cfKL.hidden=true;cfErr.textContent=cfIn.textContent='';cDgD(s);
+if(!cDlg.open)cDlg.showModal();cHis(h.id)}
+combo({inp:cfK,box:cfKL,clear:()=>{cKu=null;cKd=true},pick:id=>{cKu=id;cKd=true;cfK.value=KU[id].ad},
+src:q=>{if(q.length<2)return{items:[],msg:'Aramak için en az 2 harf yazın.'};const L=Object.values(KU).filter(k=>norm(k.ad).includes(q)).sort(byAd);
+return{items:L.slice(0,10).map(k=>({id:k.id,t:k.ad,s:k.il})),msg:L.length?'':'Eşleşen kurum yok. Yeni kurum il panelinden ya da kart formundan eklenir.'}}});
+async function cUpd(ids,row){const {data,error}=await sb.from('cihazlar').update(row).in('id',ids).select();if(error)return cMsg(error);
+if(!data||!data.length)return'Kayıt güncellenmedi (yetki ya da kayıt silinmiş olabilir).';data.forEach(c=>CH[c.id]=c);cInv();cRen();ilKart();return''}
+cfX.onclick=()=>cDlg.close();cDlg.addEventListener('close',()=>{if(!cDlg.open){cEd=null;cHq++}});
+cf.onsubmit=async e=>{e.preventDefault();const s=cSets().by[cEd];if(!s){cfErr.textContent='Set bulunamadı (silinmiş olabilir).';return}
+if(cKd&&cfK.value.trim()&&!cKu){cfErr.textContent='Kurumu listeden seçin ya da alanı boşaltın.';return}if(cfB.value&&cfE.value&&cfE.value<cfB.value){cfErr.textContent='Demo bitişi başlangıçtan önce olamaz.';return}
+const row={durum:cfD.value,sorumlu:cfS.value||null,demo_baslangic:cfB.value||null,demo_bitis:cfE.value||null};if(cKd)row.kurum_id=cKu;
+cfSv.disabled=true;cfErr.textContent='';let er=await cUpd(s.p.map(x=>x.id),row);
+const n=cfN.value.trim()||null;if(!er&&n!==(s.h.notlar||null)){const r=await sb.from('cihazlar').update({notlar:n}).eq('id',s.h.id).select().single();if(r.error)er='Notlar kaydedilemedi: '+cMsg(r.error);else if(r.data){CH[r.data.id]=r.data;cInv();cRen()}}
+cfSv.disabled=false;if(er){cfErr.textContent='Kaydedilemedi: '+er;return}cDlg.close()};
+cfOn.onclick=async()=>{const s=cSets().by[cEd],o=s&&cOner(s);if(!o)return;if(CRM!==true){cfErr.textContent='Kurum listesi hazır değil.';return}
+const il=ILLER.find(n=>norm(n)===norm(o.il));if(!il){cfErr.textContent='Önerideki il tanınmadı: '+o.il;return}
+let k=Object.values(KU).find(x=>x.il===il&&norm(x.ad)===norm(o.ad));cfErr.textContent='';
+if(!k){if(!confirm(`"${o.ad}" (${il}) kurum listesinde yok. Oluşturulup bu sete bağlansın mı?`))return;cfOn.disabled=true;
+const r=await sb.from('kurumlar').insert({il,ad:o.ad,tur:cTur(o.ad)}).select().single();
+if(r.error&&r.error.code==='23505'){const q=await sb.from('kurumlar').select('*').eq('il',il);if(q.data)q.data.forEach(x=>KU[x.id]=x);k=Object.values(KU).find(x=>x.il===il&&norm(x.ad)===norm(o.ad))}
+else if(r.error){cfOn.disabled=false;cfErr.textContent='Kurum eklenemedi: '+r.error.message;return}else{KU[r.data.id]=r.data;k=r.data}
+if(!k){cfOn.disabled=false;cfErr.textContent='Bu ilde aynı adlı kurum var ama okunamadı; tekrar deneyin.';return}}
+cfOn.disabled=true;const er=await cUpd(s.p.map(x=>x.id),{kurum_id:k.id});cfOn.disabled=false;if(er){cfErr.textContent='Bağlanamadı: '+er;return}
+cKu=k.id;cKd=false;cfK.value=k.ad;cfIn.textContent='Set "'+k.ad+'" kurumuna bağlandı. Seri no doğrulaması ayrıca "Doğrulandı" ile kapatılır.';const t=cSets().by[cEd];if(t)cDgD(t);cHis(cEd)};
+cfOk.onclick=async()=>{const s=cSets().by[cEd];if(!s)return;const ids=s.p.filter(x=>x.dogrulama_gerekli).map(x=>x.id);if(!ids.length||!confirm(ids.length+' parçanın doğrulama işareti kaldırılsın mı? (Notlar silinmez.)'))return;
+cfOk.disabled=true;const er=await cUpd(ids,{dogrulama_gerekli:false});cfOk.disabled=false;if(er){cfErr.textContent='Güncellenemedi: '+er;return}cfIn.textContent='Doğrulandı olarak işaretlendi.';const t=cSets().by[cEd];if(t)cDgD(t)};
+// Hareket geçmişi: kök parçanın kayıtları; toplu aktarımın "ilk kayıt" satırları tek satır
+async function cHis(id){const q=++cHq;cfH.innerHTML='<span class="stats">Geçmiş yükleniyor…</span>';
+const {data,error}=await sb.from('cihaz_hareketleri').select('*').eq('cihaz_id',id).order('tarih',{ascending:false}).limit(200);if(q!==cHq)return;
+if(error){cfH.innerHTML=`<span class="err">Geçmiş alınamadı: ${cE(error.message)}</span>`;return}
+const A=data||[],I=A.filter(h=>h.aciklama==='ilk kayıt'),L=A.filter(h=>h.aciklama!=='ilk kayıt').concat(I.slice(-1));
+const ku=k=>k?cKuA(k)||'kayıtlı olmayan kurum':'kurum yok',du=d=>CDR[d]||d||'—';
+cfH.innerHTML=L.length?L.map(h=>`<div class="fti"><div class="meta"><span>${h.tarih?new Date(h.tarih).toLocaleString('tr-TR'):''}</span>${h.aciklama?`<span class="pill">${cE(h.aciklama)}</span>`:''}</div><div class="ftx">${h.eski_durum!=null&&h.eski_durum!==h.yeni_durum?cE(du(h.eski_durum))+' → ':''}${cE(du(h.yeni_durum))}${h.eski_kurum_id!==h.yeni_kurum_id&&h.eski_durum!=null?' · '+cE(ku(h.eski_kurum_id))+' → '+cE(ku(h.yeni_kurum_id)):' · '+cE(ku(h.yeni_kurum_id))}</div>${h.konum_notu?`<div class="stats ftx">${cE(h.konum_notu)}</div>`:''}</div>`).join('')+(A.length>=200?'<span class="stats">Son 200 hareket gösteriliyor.</span>':''):'<span class="stats">Hareket kaydı yok.</span>'}
+// Yükleme: 1000 satır sınırı nedeniyle sayfalı (range), en çok 20 sayfa
+async function loadCh(){const A=[];let e=null;for(let i=0;i<20;i++){const {data,error}=await sb.from('cihazlar').select('*').order('id').range(i*1000,i*1000+999);if(error){e=error;break}A.push(...data);if(data.length<1000)break}
+if(e){CA=false;const yok=e.code==='PGRST205'||e.code==='42P01'||/schema cache|does not exist/i.test(e.message||'');caErr=yok?'Cihaz kayıtları bu veritabanında yok.':'Cihazlar alınamadı: '+e.message;
+tCihaz.hidden=yok;if(yok&&!vCihaz.hidden)show('map');else if(!yok&&location.hash==='#cihaz'&&vCihaz.hidden)show('cihaz');else cRen();ilKart();return}
+Object.keys(CH).forEach(k=>delete CH[k]);A.forEach(c=>CH[c.id]=c);cInv();CA=true;tCihaz.hidden=false;if(!vCihaz.hidden)cRen();else if(location.hash==='#cihaz')show('cihaz');ilKart()}
+sb.channel('cihazlar').on('postgres_changes',{event:'*',schema:'public',table:'cihazlar'},p=>{if(CA!==true)return;const x=p.new&&p.new.id?p.new:p.old;
+if(p.eventType==='DELETE')delete CH[p.old.id];else CH[p.new.id]=p.new;cInv();clearTimeout(cRt);cRt=setTimeout(()=>{cRen();ilKart();if(cDlg.open&&cEd){const s=cSets().by[cEd];if(!s){cfErr.textContent='Bu set başka bir ekranda silindi ya da başka sete bağlandı.';return}cDgD(s);if(s.p.some(c=>c.id===x.id))cHis(cEd)}},200)}).subscribe();
+tCihaz.onclick=()=>show('cihaz');addEventListener('hashchange',()=>{if(location.hash==='#cihaz'&&vCihaz.hidden)show('cihaz')});
+// start() bu dosya yüklenmeden çalışmış olabilir
+if(me.textContent)loadCh()
