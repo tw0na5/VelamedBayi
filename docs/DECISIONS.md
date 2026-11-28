@@ -25,3 +25,11 @@
 - Ürün listesine **Ağrı monitörü** eklenir (Timpel ve Virtus/IPV eklenmez).
 - "Onkoloji" **ayrı hastanedir** (Etlik/Bilkent birimi değil).
 - Ham Trello verisi `trello_ham` tablosunda (RLS'li) tutulur; JSON dosyaları ve üretilen SQL repoya girmez.
+
+## 2026-11-28 · Sadeleştirme: Pano merkezli uygulama (kullanıcı kararı)
+Kullanıcı: "İşimi kolaylaştıracak bir uygulama istiyordum, bu hâlâ karışık. Trello benzeri ama daha gelişmiş." Karışık bulunanlar: çok fazla sekme, açılışta harita, Doğrula listesi, kart açmanın zahmetli olması.
+- **Ana ekran = Pano.** Sütunlar **kişiye göre**: Yıldırım · Tuna · Hakan · Erkan (Trello'daki kişi panoları gibi).
+- **Kart = faaliyet** (`faaliyetler` tablosu). Eski `isler` tablosu boş; kullanılmaz (silinmez).
+- Hızlı kayıt ayrı sekme olmaktan çıkar → panonun üstünde "yazıp ekle" kutusu (mevcut coz() çözümleyicisi).
+- Doğrula ayrı sekme olmaktan çıkar → kartta küçük "kontrol" işareti, kart detayında tek dokunuşla öneri onayı.
+- Harita, Cihazlar, Rapor → ☰ menü (ikincil).
