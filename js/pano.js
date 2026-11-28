@@ -40,9 +40,12 @@ if(pAc(f)){C[s].a.push(f);na++;if(pGr(f)==='gec')ng++}else if(q||pB(f)>=s30)C[s]
 const fr=document.createDocumentFragment();
 [...S,...(C['']?['']:[])].forEach(s=>{if(PN.bn&&b&&s!==b)return;const c=C[s],e=document.createElement('section'),ad=s||'Atanmamış';e.className='col pcol';e.dataset.s=s;e.setAttribute('aria-label',ad);
 e.innerHTML=`<h3><span class="pch">${s?`<span class="dot" style="background:var(${R[s]})"></span>`:''}<span></span></span><small title="Açık iş">${c.a.length} açık</small></h3>`;e.querySelector('.pch span:last-child').textContent=ad+(s&&s===b?' (ben)':'');
-const G={};c.a.forEach(f=>{const g=pGr(f);(G[g]=G[g]||[]).push(f)});
+const G={},s90=ymd(czD(new Date(),-90));c.a.forEach(f=>{let g=pGr(f);if(g==='gec'&&pT(f)<s90)g='esk';(G[g]=G[g]||[]).push(f)});
 PNG.forEach(([g,l])=>{const L=G[g];if(!L)return;L.sort((x,y)=>g==='yok'?(y.created_at||'').localeCompare(x.created_at||''):pT(x).localeCompare(pT(y)));
 const h=document.createElement('h4');h.className='pgh '+g;h.innerHTML=`${l} <small>${L.length}</small>`;e.appendChild(h);L.forEach(f=>e.appendChild(pnKart(f)))});
+// 90 günden eski gecikmiş açık kartlar (ör. Trello'dan gelen eski planlar) ayrı, katlanmış grupta; veri değişmez
+if(G.esk){const ek='e:'+s,ac=q?!PN.kq[ek]:!!PN.ac[ek],t=document.createElement('button');t.type='button';t.className='ptam pesk';t.dataset.t=ek;t.setAttribute('aria-expanded',ac);t.textContent=(ac?'▾ ':'▸ ')+'Eski açık (90 günden eski) · '+G.esk.length;
+t.onclick=()=>{if(q)PN.kq[ek]=!PN.kq[ek];else PN.ac[ek]=!PN.ac[ek];pnCiz()};e.appendChild(t);if(ac)G.esk.sort((x,y)=>pT(y).localeCompare(pT(x))).forEach(f=>e.appendChild(pnKart(f)))}
 if(!c.a.length)e.insertAdjacentHTML('beforeend',`<div class="stats pbos">${q?'Eşleşen açık iş yok.':'Açık iş yok.'}</div>`);
 if(c.k.length){const ac=q?!PN.kq[s]:!!PN.ac[s],t=document.createElement('button');t.type='button';t.className='ptam';t.dataset.t=s;t.setAttribute('aria-expanded',ac);
 t.textContent=(ac?'▾ ':'▸ ')+(q?'Tamamlanan · eşleşen ':'Tamamlanan (son 30 gün) · ')+c.k.length;t.onclick=()=>{if(q)PN.kq[s]=!PN.kq[s];else PN.ac[s]=!PN.ac[s];pnCiz()};e.appendChild(t);

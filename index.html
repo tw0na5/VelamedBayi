@@ -149,6 +149,11 @@ dialog.drw{margin:0 0 0 auto;height:100%;max-height:none;width:min(480px,100vw);
 .pdtm{background:var(--h)!important;color:#fff!important;border-color:var(--h)!important;min-height:48px;font-size:1.05rem;flex:1 1 200px}.pdhm{white-space:pre-line;font-size:.88rem;padding:6px 0}.pdg{margin:8px 0 2px;font-size:.95rem}
 .pdo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pdo>span{overflow-wrap:anywhere}.pdo .b{min-height:36px}.pdn{font-size:.82rem;color:var(--mut);overflow-wrap:anywhere}#pdGc .fti{cursor:pointer}#pdGc .fti:hover{background:var(--bg)}
 .skf{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0}.skf>label,.skf>.lab{display:flex;flex-direction:column;min-width:0}#vStok{padding:12px;max-width:1100px;margin:0 auto}@media(max-width:640px){.skf>label,.skf>.lab{flex:1 1 45%}.skf input,.skf select{width:100%!important}}
+.map{position:relative;overflow:hidden}#svg{overflow:hidden}#hmB{position:absolute;top:12px;left:12px;z-index:2;min-height:36px}svg.hz path{vector-effect:non-scaling-stroke}svg.hz path.uz{opacity:.15}svg.hz .lbl{display:none}#svg{transition:none}
+.hpin{cursor:pointer}.hpin circle{stroke:var(--panel);stroke-width:2px;vector-effect:non-scaling-stroke}.hpin text{fill:var(--fg);stroke:var(--panel);paint-order:stroke;stroke-linejoin:round;text-anchor:middle;font-weight:600;pointer-events:none}.hpin.on circle{stroke:var(--fg);stroke-width:3px}.hpin:focus{outline:none}.hpin:focus circle{stroke:var(--fg)}
+.hp3 circle,.hd.hp3{fill:#16a34a;background:#16a34a}.hp2 circle,.hd.hp2{fill:#f59e0b;background:#f59e0b}.hp1 circle,.hd.hp1{fill:#64748b;background:#64748b}.hp0 circle,.hd.hp0{fill:#cbd5e1;background:#cbd5e1}.hd{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px 0 8px;vertical-align:middle}#hmL{padding:4px}
+#hK{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}.hkh{display:flex;justify-content:space-between;align-items:center;gap:8px}.hkh h2{margin:0;overflow-wrap:anywhere}.hbl h3{font-size:.95rem;margin:12px 0 4px}.hho{margin:0 0 6px 8px}.hho h4{font-size:.85rem;margin:6px 0 2px}.hho.aday h4{opacity:.55;font-style:italic}.hfr{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:6px;border-radius:6px;cursor:pointer;font-size:.85rem}.hfr:hover,.hfr:focus{background:var(--bg)}.hfr.plan{border-left:3px solid var(--line)}.hft{color:var(--mut)}.hfo{flex:1 1 100%;overflow-wrap:anywhere}
+@media(max-width:860px){#hK:not([hidden]){position:fixed;left:0;right:0;bottom:0;max-height:50vh;overflow:auto;overflow-x:hidden;z-index:40;background:var(--panel);border-top:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -4px 16px #0003;padding:12px;margin:0}}
 </style>
 </head><body>
 <div class="login" id="login"><form id="lf"><h1>Bayi Sorumluluk Haritası</h1>
@@ -262,7 +267,7 @@ const lg=document.createElementNS(NS,'g');svg.appendChild(lg);
 P.forEach(p=>{const c=center(p.d);if(!c)return;const tx=document.createElementNS(NS,'text');tx.setAttribute('class','lbl');tx.setAttribute('x',c[0].toFixed(1));tx.setAttribute('y',c[1].toFixed(1));tx.textContent=p.n;lg.appendChild(tx);LB[p.n]=tx});
 function paint(){const c={Yıldırım:0,Tuna:0,Hakan:0};svg.querySelectorAll('path').forEach(e=>{const r=D[e.dataset.n];const s=r&&r.s;if(s)c[s]++;
 e.style.fill=s?`var(${R[s]})`:'var(--empty)';e.classList.toggle('dim',!!s&&hide.has(s));e.classList.toggle('sel',e.dataset.n===cur);const l=LB[e.dataset.n];if(l)l.classList.toggle('dim',!!s&&hide.has(s))});
-leg.innerHTML='';Object.keys(R).forEach(s=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',!hide.has(s));
+leg.innerHTML='';Object.keys(c).forEach(s=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',!hide.has(s));
 b.innerHTML=`<span class="dot" style="background:var(${R[s]})"></span>${s} <small>${c[s]} il</small>`;b.onclick=()=>{hide.has(s)?hide.delete(s):hide.add(s);paint()};leg.appendChild(b)});
 if(typeof board==='function'&&!vBoard.hidden)board();stats.textContent=`Atanmamış il: ${81-c.Yıldırım-c.Tuna-c.Hakan}`}
 const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -341,7 +346,7 @@ async function moveCard(id,d,prev,next){const c=K[id];if(!c)return;
 let s=prev&&next?(prev.sira+next.sira)/2:prev?prev.sira+1:next?next.sira-1:Date.now()/1000;
 if(c.durum===d&&c.sira===s)return;const old={durum:c.durum,sira:c.sira};K[id]={...c,durum:d,sira:s};board();ilKart();
 const {error}=await sb.from('isler').update({durum:d,sira:s}).eq('id',id);if(error){K[id]={...K[id],...old};board();ilKart();bstat.textContent='Taşınamadı: '+error.message}}
-function ilKart(){if(typeof pnRen==='function')pnRen();if(typeof ilKur==='function')ilKur();if(typeof rpRen==='function')rpRen();const j=document.getElementById('jobs');if(!j||!cur)return;
+function ilKart(){if(typeof pnRen==='function')pnRen();if(typeof hmRen==='function')hmRen();if(typeof ilKur==='function')ilKur();if(typeof rpRen==='function')rpRen();const j=document.getElementById('jobs');if(!j||!cur)return;
 const ord={yapilacak:0,devam:1,tamam:2};const items=Object.values(K).filter(c=>c.il===cur).sort((a,b)=>ord[a.durum]-ord[b.durum]||a.sira-b.sira);
 j.innerHTML=items.length?'':'<span class="stats">Bu ilde henüz kart yok.</span>';
 items.forEach(c=>{const r=document.createElement('div');r.className='krow';r.innerHTML=`<span></span><span class="badge d-${c.durum}">${DN[c.durum]}</span>`;r.firstChild.textContent=c.baslik;r.onclick=()=>openCard(c.id);j.appendChild(r)})}
@@ -450,5 +455,5 @@ paint();sb.auth.getSession().then(({data})=>start(data.session));
 <script src="js/kayit.js"></script>
 <script src="js/cihaz.js"></script><script src="js/stok.js"></script>
 <script src="js/rapor.js"></script>
-<script src="js/pano.js"></script>
+<script src="js/pano.js"></script><script src="js/harita.js"></script>
 </body></html>

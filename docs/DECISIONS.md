@@ -38,3 +38,7 @@ Kullanıcı: "İşimi kolaylaştıracak bir uygulama istiyordum, bu hâlâ karı
 - Silinen (49): ofis içi rutin, kişisel alışveriş, izin/tatil, banka/vergi, PTT kargo bırakma, trafik şubesi (26) + kullanıcı seçimiyle kişi karşılama/bırakma (7), kişisel/idari ve ikram (9), resmi evrak/tercüme (4), müşteri ödeme/tahsilat (3).
 - Tutulan sınırdakiler: seyahat başlıkları (18), tek kelimelik başlıklar (10), ofis içerikli işler (cihaz sayımı, envanter, ekip toplantısı; 14), müşterisiz tek kargo kaydı (1).
 - Silinenlerin ham kopyası `trello_ham`'da duruyor (faaliyet_id null kalır); gerekirse geri alınabilir.
+
+## 2026-11-29 · Harita: şehir yakınlaştırma (kullanıcı isteği)
+- İl tıklanınca harita o ile yaklaşır; hastaneler il içinde pin (sekme değil). Pin → yan panelde hastane kartı: bölüm → hoca → yapılan işler, cihazlar.
+- Hastanelerin gerçek konumu KULLANILMAZ (kullanıcı: önemli değil); pinler il şeklinin içinde ızgarada. Migration 011'deki lat/lon sütunları boş kalır.
