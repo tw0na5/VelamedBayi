@@ -198,3 +198,31 @@ Geri yükleme: audit'teki ilk `eski` değerlerden (kurum_id, dogrulama_gerekli, 
 Not: ilk canlı koşudaki 3 FAIL test betiği hatasıydı (PowerShell dizi açma); düzeltilip tekrarlandı, uygulama kaynaklı değil. Gerçek tarayıcıda (CDN, canlı oturum) yükleme yarışı **test edilmedi**.
 
 **Sonuç: KALDI** (stok otomatik yükleme hatası düzeltilmeden yayın önerilmez). Diğer tüm stok ve pano akışları GEÇTİ.
+
+## Iterasyon 6: harita yakınlaştırma + hastane kartı, cihaz sadeleştirme / + Cihaz ekle / Kaldır-Geri al QA (2026-11-29, gelistirme/iterasyon-6, commit 3691ff8, QA ajanı)
+**Yöntem:** `timeout 900 sh tests/run.sh <boş klasör>` (Edge headless, mock). Canlı: qa-test ile REST (PowerShell). Her UPDATE/DELETE `id=eq.`/`id=in.(` + yalnız bu testte oluşan id (betik dışı id'yi reddeden koruma) + yazmadan önce aynı filtreyle SELECT sayımı + `Prefer: return=representation` sayım kontrolü. Önce/sonra özet `supabase db query --remote --read-only`.
+
+**Mock: 353 PASS, 0 FAIL** (12 bölüm: pano 93/4, k 61/4, c 64/4, p 39/3, s 42/5, h 28/6; ok/old). Konsol hatası yok.
+
+**Canlı Supabase (qa-test):**
+| Test | Sonuç |
+|---|---|
+| Cihaz ekle (TEST QA Cihaz, monitor, TESTQA-1) → 201, `olusturan` = qa-test | GEÇTİ |
+| 2 parça `ust_id` ile (tek dizi insert) | GEÇTİ |
+| Set durumu `.in(id 3'lü)` → 200, tam 3 satır `demoda`; hareket kaydı oluştu | GEÇTİ |
+| Kaldır: önce parçalar sonra monitör, `id=eq.` → her biri 1 satır; hareketler cascade ile silindi | GEÇTİ |
+| Geri al: aynı id ve tüm sütunlarla (id, created_at, updated_at, olusturan, ust_id) insert → 201, reddedilen sütun yok; id/created_at/olusturan/ust_id/durum/seri/lot 3/3 aynı | GEÇTİ |
+| `olusturan` sahteciliği: başka uuid gönderildi → kabul edilmedi (auth.uid yazıldı) | GEÇTİ |
+| `created_at` istemciden yazılabiliyor (2020-01-01 kabul edildi) | Bilgi (geri al için gerekli; düşük risk) |
+| Anon okuma → 401 | GEÇTİ |
+| Temizlik: TEST QA 4 satır silindi, kalan 0 | GEÇTİ |
+| Önce/sonra: cihazlar 421 → 421, md5(id‖durum‖kurum_id‖ust_id) `1921f1d1…` aynı, son 1 saatte güncellenen gerçek cihaz 0; cihaz_hareketleri 421 → 421; faaliyetler 1.387 (trello 1.387) → aynı, md5(id‖durum‖sorumlu) aynı | GEÇTİ |
+
+Not: ilk iki koşu test betiği hatasıyla durdu (dizi insert'te farklı anahtarlar → 400; PS5 `ConvertFrom-Json` dizi açma → sayım 1). SELECT-sayım koruması her ikisinde yazmayı durdurdu; oluşan 1 + 3 TEST QA satırı (olusturan=qa-test doğrulanarak) id ile silindi. Gerçek veriye yazma olmadı.
+
+**Harita ekran görüntüsü (mock, Ankara zoom + Ankara Şehir pin → kart):**
+- Masaüstü 1366: il yakın, pinler etiketli, seçili pin yeşil, aday/ikincil pin soluk; sağda kart: özet, "Bu kurumdaki cihazlar", bölüm → kişi → faaliyet grupları, aday "doğrulanmadı" soluk, XSS metin olarak. İyi.
+- Dar: Edge headless pencereyi en az ~492 px yapıyor (375 istendi; innerWidth 492, scrollWidth 477 = clientWidth, taşma yok). Kart alttan panel olarak açılıyor. **Gerçek 375 px genişlik test edilmedi**; görüntüdeki sağ kırpılma araç kaynaklı.
+- Kozmetik: cihaz satırında sonda fazladan " · " (`js/cihaz.js:52`, `s.h.urun+' · '+cBas(s)+' · '`).
+
+**Sonuç: GEÇTİ** (kozmetik 1 bulgu, yayına engel değil).

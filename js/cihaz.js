@@ -49,7 +49,7 @@ function cGit(id){CF.u=CF.d=CF.q='';CF.dg=CF.dw=false;cQ.value='';cAc.add(id);sh
 function chKur(kid){const x=document.createElement('div');x.className='ftl';if(CA!==true){if(CA===null)x.innerHTML='<span class="stats">Cihazlar yükleniyor…</span>';return x}
 const L=cSets().filter(s=>s.h.kurum_id===kid);x.innerHTML='<div class="stats">Bu kurumdaki cihazlar</div>'+(L.length?'':'<span class="stats">Bu kuruma bağlı cihaz yok.</span>');
 L.forEach(s=>{const r=document.createElement('div');r.className='krow';r.tabIndex=0;r.setAttribute('role','button');r.innerHTML=`<span></span><span class="badge cd-${cE(s.h.durum)}">${cE(CDR[s.h.durum]||s.h.durum)}</span>`;
-r.firstChild.textContent=s.h.urun+' · '+cBas(s)+' · ';r.onclick=()=>cGit(s.h.id);r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};x.appendChild(r)});return x}
+r.firstChild.textContent=s.h.urun+' · '+cBas(s)+' ';r.onclick=()=>cGit(s.h.id);r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};x.appendChild(r)});return x}
 // Düzenleme (değişen alanlar bağlı parçalara da yazılır, kullanıcı parçaları görmez). Set formu yalnızca kullanıcının DEĞİŞTİRDİĞİ alanları yazar; parçalar arasında farklı alan "Karışık" gösterilir ve dokunulmaz.
 cfD.innerHTML=Object.entries(CDR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');cpD.innerHTML=cfD.innerHTML;
 const CFL={durum:'Durum',sorumlu:'Sorumlu',kurum_id:'Kurum',demo_baslangic:'Demo başlangıç',demo_bitis:'Demo bitiş'},CDO=cfD.innerHTML,CST=new Set('hastane hastanesi hast tip merkez merkezi universite universitesi fakulte fakultesi klinik klinigi poliklinik devlet sehir egitim arastirma ozel saglik ve'.split(' '));
