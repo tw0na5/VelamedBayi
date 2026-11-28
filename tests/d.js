@@ -1,0 +1,40 @@
+// Doğrulama kuyruğu (B-104): gruplama, kurum uygulama (yalnız boş kurum, hariç tutma), geri al, il varsayımı, KVKK düzenleme, tek doğrulama, filtre, sayfalama, XSS, eski şema.
+(async()=>{const L=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>L.push((c?'PASS ':'FAIL ')+m),$=s=>dgL.querySelector(s),G=t=>DG.G.findIndex(g=>g.t===t),bt=(t,a)=>$(`.dgg[data-g="${G(t)}"] [data-a="${a}"]`);
+window.confirm=()=>true;
+try{await w(300);
+if(MODE==='old'){ok(tDogrula.hidden,'eski sema: dogrula sekmesi gizli');show('dogrula');ok(vDogrula.hidden&&!vMap.hidden,'eski sema: ekran acilmaz')}
+else{const D=(id,o)=>DB.faaliyetler.push(Object.assign({id,tur:'ziyaret',durum:'gerceklesti',sorumlu:'Tuna',created_at:'2025-03-01T10:00:00Z',dogrulama_gerekli:true},o));
+D('d1',{dogrulama_notu:'planlanan tarih: kart oluşturma günü (yaklaşık); kurum adayı: Gazi; il adayı: Ankara',ozet:'Gazi ziyaret'});
+D('d2',{dogrulama_notu:'kurum adayı: Gazi; kişi adayı: Ali hoca',ozet:'Gazi demo',tur:'demo'});
+D('d3',{dogrulama_notu:'kurum adayı: Gazi',kurum_id:'k1',ozet:'zaten kurumlu'});
+D('d4',{dogrulama_notu:'kurum adayı: <img src=x onerror="window.__x=1">',ozet:'<b>x</b>'});
+D('d5',{dogrulama_notu:'gün kartı maddesi: yapılıp yapılmadığı bilinmiyor | il varsayımı',sorumlu:'Hakan',created_at:'2024-05-01T10:00:00Z'});
+D('d6',{dogrulama_notu:'KVKK: içerik kontrol edilmeli',ham_metin:'Hasta Ayşe Y. ile',ozet:'hasta'});
+D('d7',{dogrulama_notu:'tamam işareti yok',dogrulama_gerekli:false});
+for(let i=0;i<60;i++)D('z'+i,{dogrulama_notu:'not '+i});
+await dgYk();ok(!tDogrula.hidden&&tDogrula.textContent==='Doğrula (66)','sekme rozeti: '+tDogrula.textContent);
+show('dogrula');ok(!vDogrula.hidden&&vMap.hidden&&location.hash==='#dogrula','ekran acildi');
+const g=DG.G[G('Gazi')];ok(g&&g.L.length===3,'Gazi grubu 3 kayit');ok(!window.__x&&!dgL.querySelector('img'),'XSS aday metni kacirildi');
+bt('Gazi','ac').click();ok(dgL.querySelectorAll('.dgg [data-x]').length===3,'grup acildi 3 satir');
+const cb=$('[data-x="d2"]');cb.checked=false;cb.dispatchEvent(new Event('change',{bubbles:true}));await w(250);
+bt('Gazi','ku').click();ok(!dgE.hidden&&dgIl.value==='Ankara','editor acildi, il adayi Ankara');ok(!!dgOn.querySelector('[data-k="k6"]'),'benzer kurum onerisi Gazi Universitesi');
+dgOn.querySelector('[data-k="k6"]').click();ok(!dgAp.disabled&&/\(1\)/.test(dgAp.textContent),'uygula 1 kayit (kurumlu+haric atlandi): '+dgAp.textContent);
+dgAp.click();await w(100);const f1=DB.faaliyetler.find(f=>f.id==='d1');
+ok(__in.ids.join()==='d1'&&f1.kurum_id==='k6'&&/\[kurum onaylandı: tuna, \d{4}-\d\d-\d\d\]$/.test(f1.dogrulama_notu),'kurum yazildi + iz');
+ok(DB.faaliyetler.find(f=>f.id==='d3').kurum_id==='k1'&&!DB.faaliyetler.find(f=>f.id==='d2').kurum_id,'kurumlu ve haric tutulan degismedi');
+ok(G('Gazi')>=0&&DG.G[G('Gazi')].L.length===2,'onaylanan kayit kurum gorunumunden dustu');
+ok(!!document.getElementById('dgGa'),'geri al dugmesi');dgGa.click();await w(100);
+ok(!f1.kurum_id&&!/kurum onaylandı/.test(f1.dogrulama_notu)&&DG.G[G('Gazi')].L.length===3,'geri al eski degerleri yazdi');
+bt('Gazi','ok').click();await w(100);ok(DB.faaliyetler.filter(f=>['d1','d3'].includes(f.id)&&f.dogrulama_gerekli===false&&/\[doğrulandı:/.test(f.dogrulama_notu)).length===2&&DB.faaliyetler.find(f=>f.id==='d2').dogrulama_gerekli===true,'toplu dogrulandi (haric tutulan kaldi)');
+ok(tDogrula.textContent==='Doğrula (64)','rozet azaldi');
+dgV.value='il';dgV.onchange();ok(DG.G.length===1&&DG.G[0].L[0].id==='d5','il varsayimi gorunumu');bt('İl varsayımı','il').click();await w(100);
+ok(/il varsayımı onaylandı/.test(DB.faaliyetler.find(f=>f.id==='d5').dogrulama_notu)&&DB.faaliyetler.find(f=>f.id==='d5').dogrulama_gerekli===true&&!DG.G.length,'il varsayimi onaylandi, kuyrukta kaldi');
+dgV.value='kvkk';dgV.onchange();const ta=$('.dgkv textarea[data-f="ham_metin"]');ok(ta&&ta.value==='Hasta Ayşe Y. ile','KVKK ham metin gosterildi');ta.value='Hasta ile';$('[data-a="kv"]').click();await w(100);
+const f6=DB.faaliyetler.find(f=>f.id==='d6');ok(f6.ham_metin==='Hasta ile'&&!('ozet' in __last.r)&&/KVKK kontrol edildi/.test(f6.dogrulama_notu),'KVKK duzenle+onay');
+dgV.value='diger';dgV.onchange();ok(!dgMo.hidden&&dgL.querySelectorAll('.dgg').length===50,'sayfalama ilk 50');dgMo.click();ok(dgL.querySelectorAll('.dgg').length>50&&dgMo.hidden,'daha fazla');
+dgS.value='Hakan';dgS.onchange();ok(DG.G.length===1,'sorumlu filtresi');dgS.value='';dgY.value='2024';dgY.onchange();ok(DG.G.length===1,'yil filtresi');dgY.value='';
+dgQ.value='not 59';dgQ.oninput();await w(250);ok(DG.G.length===1,'arama');dgQ.value='';dgQ.oninput();await w(250);
+$('.dgg [data-a="ac"]').click();const id=$('[data-a="t1"]').dataset.id;$('[data-a="t1"]').click();await w(100);ok(DB.faaliyetler.find(f=>f.id===id).dogrulama_gerekli===false&&!DG.R[id],'tek kayit dogrulandi');
+dgV.value='kisi';dgV.onchange();ok(DG.G.length===1&&DG.G[0].t==='Ali hoca','kisi adayi gorunumu');
+}}catch(e){L.push('EXC '+e.message)}
+L.push('ERR: '+JSON.stringify(__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();
