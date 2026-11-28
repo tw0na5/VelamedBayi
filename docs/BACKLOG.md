@@ -11,7 +11,7 @@
 | B-004 | `iller_touch` search_path (migration 001) | 09 | ✔ iterasyon 3 |
 | B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ☐ panelden kontrol |
 | B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ✔ iterasyon 4 |
-| B-007 | KVKK: değişiklik geçmişinde kişi tel/eposta/not kopyası kalıyor; saklama süresi ve silme talebinde temizleme yöntemi. Notlar alanlarına uzunluk sınırı. . Ek: faaliyetler.ham_metin uzunluk check (istemcide 5000) ve TC no/hasta uyarısı. | 09/11 | ☐ |
+| B-007 | KVKK: değişiklik geçmişinde kişi tel/eposta/not kopyası kalıyor; saklama süresi ve silme talebinde temizleme yöntemi. Notlar alanlarına uzunluk sınırı. . Ek: faaliyetler.ham_metin uzunluk check (istemcide 5000) ve TC no/hasta uyarısı. | 09/11 | ◐ uzunluk sınırları bitti (009, bulut 2026-11-28); kalan: audit saklama/silme (veri silme, onay ister) |
 
 ## P1: Günlük saha, CRM, stok
 | No | İş | Ajan | Durum |
@@ -22,7 +22,7 @@
 | B-103 | Faaliyet türü ve sonuç alanları (ziyaret, demo, eğitim, kurulum, teslim, servis) | 03 | ✔ iterasyon 5 |
 | B-104 | Trello ham içe aktarma ve doğrulama kuyruğu. Kaynak kart URL'si korunur. | 10 | ✔ 2026-11-28 (1.436 faaliyet, 1.061 doğrulama bekliyor) |
 | B-105 | Demo cihaz ve seri no takibi | 05 | ✔ iterasyon 5 (Casibrain/SafeLM envanteri aktarıldı) |
-| B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ☐ |
+| B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ◐ kod + migration 010 hazır, branch iterasyon-8; migration UYGULANMADI, QA bekliyor |
 | B-107 | Oturum süresi dolunca kullanıcıyı girişe döndürmek (`onAuthStateChange`) | 08 | ✔ iterasyon 2 (yayın bekliyor) |
 | B-209 | Telefondan sesli/hızlı faaliyet kaydı (Web Speech API dikte, ücretsiz) — ana hedef | 03/08/16 | ✔ iterasyon 5 (yazarak) |
 

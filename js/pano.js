@@ -81,7 +81,7 @@ const er=await pnYaz(u.id,u.o);let e2=null,d2='';if(!er&&u.tk&&F[u.tk]){if(F[u.t
 pnGa.disabled=false;if(er){pnMsg('Geri alınamadı: '+er.message,u);return}pnMsg(e2?'Geri alındı; takip kartı silinemedi: '+e2.message:'Geri alındı.'+d2);if(!er&&PN.id===u.id&&pnDlg.open&&!PN.dt)pdDol(F[u.id])};
 // ---- Başlık: arama, ☰ menü, ← Pano ----
 pnQ.oninput=()=>{clearTimeout(PN.qt);PN.qt=setTimeout(()=>{PN.q=norm(pnQ.value);PN.kq={};if(vPano.hidden)show('pano');else pnCiz()},150)};
-const mnK=f=>{mnL.hidden=!f;mnB.setAttribute('aria-expanded',!!f);if(f){mCihaz.hidden=tCihaz.hidden;mRapor.hidden=tRapor.hidden;const x=mnL.querySelector('button:not([hidden])');if(x)x.focus()}};
+const mnK=f=>{mnL.hidden=!f;mnB.setAttribute('aria-expanded',!!f);if(f){mCihaz.hidden=tCihaz.hidden;mRapor.hidden=tRapor.hidden;mStok.hidden=tStok.hidden;const x=mnL.querySelector('button:not([hidden])');if(x)x.focus()}};
 mnB.onclick=()=>mnK(mnL.hidden);mnL.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;mnK(0);show(b.dataset.v)};
 mnL.onkeydown=e=>{const B=[...mnL.querySelectorAll('button:not([hidden])')],i=B.indexOf(document.activeElement);if(e.key==='Escape'){mnK(0);mnB.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();B[(i+(e.key==='ArrowDown'?1:B.length-1))%B.length].focus()}};
 document.addEventListener('click',e=>{if(!mnL.hidden&&!e.target.closest('.mnw'))mnK(0)});pGeri.onclick=()=>show('pano');

@@ -92,3 +92,40 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Not: plan tahmini "208 madde" yanlıştı, gerçek 245.
 - Sıradaki: faaliyet doğrulama kuyruğu ekranı (1.061 kayıt; kurum adayını toplu onaylama), çünkü raporlar ve kurum geçmişi buna bağlı.
 - Faaliyet doğrulama ekranı (js/dogrula.js): inceleme 2 önemli bulgu → düzeltildi (692f0d3). QA işlevsel testleri GEÇTİ. QA sırasında test betiği hatası 835 gerçek kaydı değiştirdi → geri yüklendi ve bağımsız doğrulandı (KNOWN_ISSUES). YAYINA ALINDI.
+
+## Bulut oturumu 2026-11-28 (branch `gelistirme/iterasyon-7`) — B-007 kısmi
+- Çakışma kontrolü temiz. main'den (71b0d2f) dal açıldı.
+- Migration 009 (`migrations/009_uzunluk_sinirlari.sql`): 9 serbest metin alanına uzunluk check'i (ham_metin 5000, diğer notlar 10000, kısa alanlar 2000). Mevcut en uzun değer 2425, hiçbir veri değişmedi/silinmedi. Bağlayıcıyla uygulandı, 9 kısıt `convalidated=true`, 10001 karakterlik yazma reddedildi (doğrulandı). `supabase.sql`'e işlendi.
+- Kod değişikliği yok (yalnız veritabanı kısıtı), bu yüzden kod-inceleyici/QA ajanı çalıştırılmadı; doğrulama SQL ile yapıldı. İstemci tarafı maxlength yok: sınır aşılırsa kayıt hata mesajı verir (B-007 devamı: arayüze maxlength).
+- Kalan B-007: audit (`private.degisiklikler`) saklama süresi ve silme talebi temizliği — veri silme içerdiği için kullanıcı onayı bekliyor. Sonraki: B-106 LMA stok / B-205.
+
+## Bulut oturumu 2026-11-28 (ikinci, branch `gelistirme/iterasyon-7`) — B-007 arayüz maxlength
+- Çakışma kontrolü temiz. iterasyon-7 (migration 009, uygulanmış) üzerinden devam edildi.
+- Arayüz: `maxlength` eklendi — kart açıklaması (10000), il notları (10000), doğrulama ekranı ham_metin (5000). Yalnız HTML özniteliği; mantık değişmedi.
+- Ajan: yalnız öznitelik değişikliği olduğundan uzman/kod-inceleyici/QA ajanı çağrılmadı (orkestratörde kaldı). Test: tüm mock paketi Chromium ile 265 PASS / 0 FAIL.
+- Migration yok. **main'e alma ENGEL:** `git push origin HEAD:main` otomatik izin sınıflandırıcısınca reddedildi (dolanılmadı). Branch push edildi; main'e fast-forward kullanıcı eylemi: `git push origin gelistirme/iterasyon-7:main`. (main'de olmayanlar: yalnız bu maxlength + 009 dosyaları/docs.)
+- Kalan B-007: audit saklama/silme (veri silme, onay bekliyor). Sonraki: B-106 / B-205 / B-208.
+
+## Bulut oturumu 2026-11-28 (branch `gelistirme/iterasyon-8`) — B-106 LMA stok (YARIM)
+- Çakışma kontrolü temiz. iterasyon-7 (B-007 kısmi, QA'lı) üstünden dal açıldı. `git push origin HEAD:main` yine otomatik izin sınıflandırıcısınca reddedildi (dolanılmadı): **iterasyon-7 ve iterasyon-8 main'de değil.**
+- Ajanlar (gerçek): 05 cihaz-stok (migration 010 + js/stok.js), 13 kod-inceleyici. İncelemede 1 kritik (start() loadSk çağırmıyordu → sekme hiç açılmazdı), 1-2 önemli bulgu → düzeltildi (loadSk start'a eklendi, SKT bayat değer, realtime, sayım/kullanım öncesi güncel stok, hareketlerde update/delete politikası kaldırıldı).
+- **Engel:** `apply_migration` zaman aşımı: Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıtlayan yok. Migration 010 UYGULANMADI (yalnız ekleme yapar, veri silmez). Tablolar yokken Stok sekmesi gizli kalır, mevcut ekranlar etkilenmez.
+- QA (qa-guvenlik) ve mock testleri KOŞULMADI; supabase.sql / DATABASE_SCHEMA işlenmedi. Sonraki oturum: 010'u uygula (SQL Editor ya da bağlayıcı onayı), doğrula, QA, sonra main'e al (kullanıcı eylemi gerekebilir).
+
+## Bulut oturumu 2026-11-28 (akşam, branch `gelistirme/iterasyon-8`) — ENGEL: migration 010
+- Çakışma kontrolü temiz. Öncelik: PROGRESS'te UYGULANMADI notu duran migration 010 (B-106 stok).
+- `apply_migration` yine 60 sn'de zaman aşımına uğradı (Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıt yok). Tekrar denenmedi. `execute_sql` ile doğrulandı: `stok_kalemleri` / `stok_hareketleri` YOK, yani migration uygulanmadı. 010 yalnız ekleme yapar (veri silmez).
+- Yeni geliştirme yapılmadı; 010 olmadan stok ekranı QA'ya girmez. iterasyon-7 ve iterasyon-8 de hâlâ main'de değil.
+- **Kullanıcı eylemi:** `migrations/010_stok.sql`'i SQL Editor'de ya da CLI ile (`supabase db query --remote --yes -f migrations/010_stok.sql`) çalıştırın; sonra bir sonraki oturum doğrulama + QA + supabase.sql işleme + main'e alma yapar.
+
+## Bulut oturumu 2026-11-28 (gece, branch `gelistirme/iterasyon-8`) — ENGEL: migration 010 (3. kez)
+- Çakışma kontrolü temiz. Öncelik yine UYGULANMADI notlu migration 010.
+- `apply_migration` 60 sn'de zaman aşımı: Supabase bağlayıcısı kullanıcıya onay sorusu sordu, yanıt yok. `execute_sql` ile doğrulandı: `stok_*` tabloları YOK. Tekrar denenmedi, dolanılmadı.
+- Yeni geliştirme yapılmadı (010 olmadan stok QA'ya girmez). iterasyon-7 ve iterasyon-8 hâlâ main'de değil.
+- **Kullanıcı eylemi:** `supabase db query --remote --yes -f migrations/010_stok.sql` (ya da SQL Editor) ile 010'u çalıştırın; veri silmez. Sonra bulut oturumu doğrulama + QA + supabase.sql işleme + main'e alma yapar. Alternatif: bağlayıcıdaki onay isteğini yanıtlayın.
+
+## Yerel oturum 2026-11-29 gece
+- Bulut 4 oturum çalışmış: iterasyon-7 (B-007 uzunluk sınırları, migration 009 uygulanmış) ve iterasyon-8 (B-106 LMA stok ekranı; migration 010 bağlayıcı onayı yanıtsız kaldığı için uygulanamamış). İki dal da eski main üzerine kurulu, yeni Pano tasarımını içermiyordu; main'e alma bulutta izin sınıflandırıcısınca engelli.
+- 010 incelendi (veri silmez) ve yerelde CLI ile uygulandı; stok_durum view'ı security_invoker=true (RLS'e uyuyor).
+- iterasyon-8, iterasyon-6'ya (yeni Pano) birleştirildi: Stok ayrı sekme değil ☰ menüde. Bulutun js/stok.js'inde tırnak hatası vardı (dosya hiç yüklenmiyordu) → düzeltildi.
+- Pano inceleme düzeltmeleri (sayfalı yükleme: 1.436 kartın hepsi, sil koruması + geri al, çakışma uyarısı, il varsayımı) commit'lendi; testler 264 PASS.
