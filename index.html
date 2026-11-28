@@ -110,7 +110,7 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 .crh{font:inherit;color:inherit;background:none;border:0;text-align:left;width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;align-items:center;padding:8px 10px;cursor:pointer;min-height:44px}
 .crt{min-width:0;overflow-wrap:anywhere}.cmu{color:var(--mut);font-style:italic}
 .cpl{display:flex;flex-direction:column;border-top:1px solid var(--line);padding:6px 10px;gap:4px;font-size:.85rem}
-.cp{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.3fr) auto auto;gap:6px;align-items:center;padding:2px 4px;border-radius:4px}.cp.hit{background:var(--overbg);outline:1px solid var(--t)}
+.cp{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.3fr) auto auto;gap:6px;align-items:center;padding:2px 4px;border-radius:4px}#cfP .cp{grid-template-columns:minmax(80px,1fr) minmax(0,1fr) minmax(0,1.2fr) auto}#cfP .row{gap:4px;flex-wrap:wrap}#cfSm{flex-wrap:wrap;gap:6px}.cp.hit{background:var(--overbg);outline:1px solid var(--t)}
 .mono{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 @media(max-width:480px){.cp{grid-template-columns:1fr 1fr}}
 .cd-ofiste{background:var(--h);color:#fff}.cd-demoda{background:var(--t);color:#fff}.cd-sahada_kullanimda{background:#7a4fd1;color:#fff}.cd-satildi{background:var(--fg);color:var(--panel)}.cd-serviste{background:var(--y);color:#fff}.cd-bilinmiyor{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
@@ -157,8 +157,9 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <div class="two"><label>Durum<select id="cfD"></select></label><label>Sorumlu<select id="cfS"><option value="">Yok</option><option>Yıldırım</option><option>Tuna</option><option>Hakan</option></select></label></div>
 <div class="lab">Kurum<input id="cfK" autocomplete="off" maxlength="200" placeholder="Kurum ara (en az 2 harf)" aria-label="Kurum"><div class="cbl" id="cfKL" hidden></div></div>
 <div class="two"><label>Demo başlangıç<input type="date" id="cfB"></label><label>Demo bitiş<input type="date" id="cfE"></label></div>
-<label>Notlar<textarea id="cfN" rows="3" maxlength="2000"></textarea></label>
-<div class="cdg" id="cfDg" hidden><div class="stats" id="cfDn"></div><div class="row"><button class="b" type="button" id="cfOn" hidden>Öneriyi onayla</button><button class="b" type="button" id="cfOk" hidden>Doğrulandı</button></div></div>
+<div class="stats" id="cfMx" hidden></div><label>Notlar <small class="stats">(setin ana parçası)</small><textarea id="cfN" rows="3" maxlength="2000"></textarea></label>
+<div class="ftl" id="cfP"></div><div class="cdg" id="cpE" hidden><b id="cpT"></b><div class="two"><label>Durum<select id="cpD"></select></label><div class="lab">Kurum<input id="cpK" autocomplete="off" maxlength="200" placeholder="Kurum ara (en az 2 harf)" aria-label="Parça kurumu"><div class="cbl" id="cpKL" hidden></div></div></div><label>Parça notu<textarea id="cpN" rows="2" maxlength="2000"></textarea></label><div class="err" id="cpErr"></div><div class="row"><span class="sp"></span><button class="b" type="button" id="cpX">Vazgeç</button><button class="b p" type="button" id="cpSv">Parçayı kaydet</button></div></div>
+<div class="cdg" id="cfDg" hidden><div class="stats" id="cfDn"></div><select id="cfOs" hidden aria-label="Kurum önerisi seçimi"></select><div class="row"><button class="b" type="button" id="cfOn" hidden>Öneriyi onayla</button><button class="b" type="button" id="cfOk" hidden>Tümünü doğrula</button></div><div class="row" id="cfSm" hidden></div></div>
 <div class="stats" id="cfIn"></div><div class="err" id="cfErr"></div>
 <div class="row"><span class="sp"></span><button class="b" type="button" id="cfX">Kapat</button><button class="b p" type="submit" id="cfSv">Kaydet</button></div>
 <h3 style="margin:4px 0 0">Hareket geçmişi</h3><div class="ftl" id="cfH"></div></form></dialog>
