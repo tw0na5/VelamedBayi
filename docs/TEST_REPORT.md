@@ -35,3 +35,33 @@ Testin tekrarlanması: `tests/` klasörü iterasyon 2'de eklenecek (KI-006).
 - pg_trigger: isler_sahip, isler_gecmis, iller_gecmis ✔ · private.degisiklikler ✔ · indeksler ✔ · search_path="" (3 fn) ✔
 - Migration 002: `isler.atanan` + `isler_atanan_chk` ✔
 - B-101 sayfa yükleme (Edge headless, girişsiz): JS hatası 0, 81 il, `atOf`/`kSo` tanımlı, `#kS` select ✔. Girişli kart kaydı testi yapılmadı.
+
+## Iterasyon 5: B-102 kurum/kişi QA (2026-11-28, branch `gelistirme/iterasyon-5`, QA ajanı)
+**Karar: GEÇTİ** (engelleyici bulgu yok; aşağıdaki düşük/orta riskler açık).
+
+**Yöntem** (Git Bash): `sh tests/run.sh <bos_klasor>`. Betik `index.html`'den CDN ve `config.js` satırlarını çıkarıp `tests/mock.js` (sahte supabase, `MODE=ok|old`) ve test betiğini ekler; Edge `--headless=new --virtual-time-budget=5000 --window-size=375,812 --dump-dom` ile çalıştırır, `#RES` çıktısını basar.
+Canlı CDN ile yükleme: `index.html`'e `onerror` yakalayıcı eklenmiş kopya, Edge headless `--dump-dom`.
+DB: `supabase db query --remote --read-only "<katalog sorgusu>"` (pg_class, pg_policies, pg_trigger, pg_proc, pg_publication_tables, pg_constraint, relacl).
+
+| Test | Sonuç |
+|---|---|
+| Gerçek sayfa (CDN supabase-js, girişsiz) | PASS: JS hatası 0, 81 il, giriş ekranı, `#kCrm` var |
+| `tests/t.js` MODE=ok (frontend ajanının 19 kontrolü, bağımsız tekrar) | PASS 19/19, JS hatası 0 |
+| `tests/t.js` MODE=old (tablo yok/eski şema) | PASS 5/5: alanlar gizli, `kurum_id` gönderilmiyor |
+| `tests/r.js` regresyon: pano, il/sorumlu/tarih filtreleri, atanan, arama, Excel CSV (BOM bayt, 10 kolon, kurum/kişi), XSS kurum adı, eski kart kaydı | PASS 17/18 |
+| Aramada aksansız yazım (`isik` → `Işık`) | FAIL (bilgi): `visible()` `norm` kullanmıyor; kombo kutusu kullanıyor. Önceden de böyleydi, engelleyici değil |
+| DB: RLS `kurumlar`/`kisiler` | PASS: açık, 4 politika `authenticated` + `private.izinli_mi()` |
+| DB: anon yetkisi | PASS: relacl'de anon yok |
+| DB: tetikleyiciler | PASS: `*_touch` (search_path='') ve `*_gecmis` etkin; FK'ler `on delete set null` |
+| DB: realtime yayını | PASS: kurumlar, kisiler eklendi |
+| DB kayıt sayısı | 0 kurum, 0 kişi, 0 kurumlu kart (canlı veri yok) |
+
+**Test edilmedi:** gerçek hesapla girişli kurum/kişi ekleme ve realtime yansıması (iki ekran); izin listesinde olmayan hesapla RLS reddinin canlı denenmesi; gerçek mobil cihazda dokunmatik kombo kutusu (yalnızca 375px headless); sürükle-bırak.
+
+**Bulgular (önem sırasıyla):**
+1. Orta (KVKK): `private.degisiklikler` kişi satırının tam JSON kopyasını (tel, eposta, notlar) saklar; kişi silinince geçmişte kalır. Saklama süresi / silme talebinde temizleme prosedürü yok.
+2. Orta (KVKK): `kisiler.notlar` ve `kurumlar.notlar` serbest metin; hasta bilgisi yazılmasına teknik engel yok, uzunluk sınırı yok. Arayüz şu an yalnız ad + unvan alıyor (minimizasyon iyi); notlar alanı açılırsa uyarı metni gerekir.
+3. Düşük: CSV dışa aktarımda `=`,`+`,`-`,`@` ile başlayan hücreler kaçırılmıyor (formül enjeksiyonu); kurum/kişi adı artık kullanıcı girdisi.
+4. Düşük: `isler.kisi_id` kişinin `isler.kurum_id` kurumuna ait olduğunu DB zorlamıyor (yalnız istemci).
+5. Düşük: `authenticated` rolünde TRUNCATE yetkisi var (Supabase varsayılanı; RLS'yi atlar ama PostgREST üzerinden çağrılamaz).
+6. Bilgi: tüm izinli kullanıcılar tüm kişileri görür/siler (rol bazlı ayrım yok; mevcut model ile tutarlı).

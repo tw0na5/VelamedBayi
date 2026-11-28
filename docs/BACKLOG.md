@@ -11,6 +11,7 @@
 | B-004 | `iller_touch` search_path (migration 001) | 09 | ✔ iterasyon 3 |
 | B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ☐ panelden kontrol |
 | B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ✔ iterasyon 4 |
+| B-007 | KVKK: değişiklik geçmişinde kişi tel/eposta/not kopyası kalıyor; saklama süresi ve silme talebinde temizleme yöntemi. Notlar alanlarına uzunluk sınırı. | 09/11 | ☐ |
 
 ## P1: Günlük saha, CRM, stok
 | No | İş | Ajan | Durum |
@@ -34,6 +35,8 @@
 | B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ☐ kullanıcı kararı |
 | B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ☐ |
 | B-206 | PWA: ana ekrana ekleme, çevrimdışı okuma, zayıf bağlantıda kayıt (16 PWA/Mobil) | ☐ |
+| B-207 | Pano aramasında aksansız arama (`isik` → `Işık`): visible() norm kullanmıyor | ☐ |
+| B-208 | Kart kişisinin kartın kurumuna ait olduğunu veritabanında zorlamak | ☐ |
 
 ## P3: AI ve analitik
 | No | İş | Durum |

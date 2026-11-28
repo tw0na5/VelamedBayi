@@ -344,3 +344,8 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ===== Migration 005 (uygulandı 2026-11-28, Supabase CLI) =====
+create unique index if not exists kurumlar_il_ad_tekil on public.kurumlar (il, lower(trim(ad)));
+alter table public.kurumlar drop constraint if exists kurumlar_ad_uzunluk_chk;
+alter table public.kurumlar add constraint kurumlar_ad_uzunluk_chk check (length(ad) <= 200);
