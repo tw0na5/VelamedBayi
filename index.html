@@ -83,6 +83,14 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 .login form:not([hidden]){background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
 .err{color:var(--y);font-size:.85rem;min-height:1.1em}
 .who{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--mut)}
+/* Aramalı seçim (kurum/kişi): liste akış içinde açılır, mobilde dialog dışına taşmaz */
+.lab{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);display:flex;flex-direction:column;gap:4px;min-width:0}
+.cbl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;background:var(--panel);max-height:240px;overflow:auto;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--fg)}
+.cbo{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;padding:9px 10px;cursor:pointer;min-height:40px;overflow-wrap:anywhere}
+.cbo:hover,.cbo:focus-visible{background:var(--bg)}.cbo small,.cbm{color:var(--mut)}.cbm{padding:8px 10px;font-size:.82rem}
+.cba{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.cba input,.cba select{flex:1 1 120px;min-width:0}.cba .cbn{flex:1 1 100%;text-align:left;overflow-wrap:anywhere}.cbe{padding:0 10px 6px}
+.pill.ku{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kac{display:flex;flex-direction:column;gap:4px;margin:0 0 4px 12px}.kac .krow{font-size:.85rem}
 </style>
 </head><body>
 <div class="login" id="login"><form id="lf"><h1>Bayi Sorumluluk Haritası</h1>
@@ -110,6 +118,7 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <label>Başlık<input id="kB" required></label>
 <div class="two"><label>İl<select id="kIl" required></select></label><label>Durum<select id="kD"></select></label></div>
 <div class="two"><label>Tarih<input type="date" id="kT"></label><label>Atanan<select id="kS"></select></label></div>
+<div class="two" id="kCrm" hidden><div class="lab">Kurum<input id="kKu" autocomplete="off" placeholder="Kurum ara (en az 2 harf)" aria-label="Kurum"><div class="cbl" id="kKuL" hidden></div></div><div class="lab">Kişi<input id="kKi" autocomplete="off" aria-label="Kişi"><div class="cbl" id="kKiL" hidden></div></div></div>
 <label>Açıklama<textarea id="kA" rows="5"></textarea></label>
 <div class="stats" id="kMeta"></div><div class="err" id="kErr"></div>
 <div class="row"><button class="b" type="button" id="kDel">Sil</button><span class="sp"></span><button class="b" type="button" id="kCancel">İptal</button><button class="b p" type="submit" id="kSave">Kaydet</button></div>
@@ -153,6 +162,7 @@ side.innerHTML=`<h2>${n}</h2>
 <label>Telefon<input id="f_tel" value="${esc(r.tel)}"></label>
 <label>Notlar<textarea id="f_not">${esc(r.not)}</textarea></label>
 <div><label>İşler</label><div class="jobs" id="jobs"></div></div>
+<div><label>Kurumlar</label><div class="jobs" id="kurs"></div></div>
 <div class="row"><button class="b p" id="j_add">+ Bu ile kart ekle</button><button class="b" id="j_pano">Panoda göster</button></div>`;
 ['s','bayi','yetkili','tel','not'].forEach(k=>{const el=document.getElementById('f_'+k);el.oninput=()=>{r[k]=el.value;save();paint()}});
 j_add.onclick=()=>openCard(null,{il:n});j_pano.onclick=()=>{fIl.value=n;show('board')};
@@ -173,7 +183,7 @@ kIl.innerHTML='<option value="">İl seçin</option>'+ILLER.map(n=>`<option>${n}<
 kD.innerHTML=DUR.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const kSo=()=>{const v=kS.value,s=sorOf(kIl.value);kS.innerHTML=`<option value="">İlin sorumlusu (${s||'yok'})</option>`+['Yıldırım','Tuna','Hakan'].map(n=>`<option>${n}</option>`).join('');kS.value=v};
 const atOf=c=>c.atanan||sorOf(c.il);
-kIl.onchange=kSo;
+kIl.onchange=()=>{kSo();if(selKu&&KU[selKu]&&KU[selKu].il!==kIl.value)kuSec(null)};
 function show(v){const b=v==='board';vMap.hidden=b;vBoard.hidden=!b;tMap.setAttribute('aria-selected',!b);tBoard.setAttribute('aria-selected',b);if(b)board();try{history.replaceState(null,'',b?'#pano':'#')}catch(e){}}
 tMap.onclick=()=>show('map');tBoard.onclick=()=>show('board');
 [fIl,fSor,fZ].forEach(x=>x.onchange=board);fQ.oninput=board;
@@ -181,15 +191,15 @@ const sorted=d=>Object.values(K).filter(c=>c.durum===d).sort((a,b)=>a.sira-b.sir
 function tarihOk(c){const z=fZ.value,t=c.tarih,b=bugun();
 return !z||(z==='gec'?gecik(c):z==='bugun'?t===b:z==='hafta'?!!t&&t>=b&&t<=haftaSonu()&&c.durum!=='tamam':!t)}
 function visible(c){const q=fQ.value.trim().toLocaleLowerCase('tr');
-return(!fIl.value||c.il===fIl.value)&&(!fSor.value||atOf(c)===fSor.value)&&tarihOk(c)&&(!q||(c.baslik+' '+(c.aciklama||'')+' '+c.il).toLocaleLowerCase('tr').includes(q))}
+return(!fIl.value||c.il===fIl.value)&&(!fSor.value||atOf(c)===fSor.value)&&tarihOk(c)&&(!q||(c.baslik+' '+(c.aciklama||'')+' '+c.il+' '+kuAd(c)).toLocaleLowerCase('tr').includes(q))}
 // Görünen kartları Excel'in Türkçe ayarlarıyla açılan CSV olarak indir (; ayraç, UTF-8 BOM)
 xls.onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-const rows=DUR.flatMap(([d])=>sorted(d).filter(visible)).map(c=>[c.baslik,c.il,atOf(c),DN[c.durum],fmt(c.tarih),gecik(c)?'Evet':'',c.aciklama,new Date(c.created_at).toLocaleString('tr-TR')]);
-const csv=[['Başlık','İl','Sorumlu','Durum','Tarih','Gecikmiş','Açıklama','Oluşturulma'],...rows].map(r=>r.map(q).join(';')).join('\r\n');
+const rows=DUR.flatMap(([d])=>sorted(d).filter(visible)).map(c=>[c.baslik,c.il,atOf(c),DN[c.durum],fmt(c.tarih),gecik(c)?'Evet':'',c.aciklama,new Date(c.created_at).toLocaleString('tr-TR'),(c.kurum_id&&KU[c.kurum_id]||{}).ad,(c.kisi_id&&KI[c.kisi_id]||{}).ad]);
+const csv=[['Başlık','İl','Sorumlu','Durum','Tarih','Gecikmiş','Açıklama','Oluşturulma','Kurum','Kişi'],...rows].map(r=>r.map(q).join(';')).join('\r\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download='is-panosu-'+bugun()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
 function cardEl(c){const s=atOf(c);const e=document.createElement('div');e.className='card';e.draggable=true;e.dataset.id=c.id;e.tabIndex=0;
 if(s)e.style.borderLeftColor=`var(${R[s]})`;
-e.innerHTML=`<div class="tt"></div><div class="meta"><span class="pill">${s?`<span class="dot" style="background:var(${R[s]})"></span>`:''}${esc(c.il)}</span>${c.tarih?(gecik(c)?`<span class="pill late" title="Takip tarihi geçti">Gecikti · ${fmt(c.tarih)}</span>`:c.durum!=='tamam'&&c.tarih===bugun()?`<span class="pill today">Bugün</span>`:`<span>${fmt(c.tarih)}</span>`):''}${c.aciklama?'<span title="Açıklama var">☰</span>':''}</div>`;
+e.innerHTML=`<div class="tt"></div><div class="meta"><span class="pill">${s?`<span class="dot" style="background:var(${R[s]})"></span>`:''}${esc(c.il)}</span>${kuAd(c)?`<span class="pill ku" title="${esc(kuAd(c))}">${esc(kuAd(c))}</span>`:''}${c.tarih?(gecik(c)?`<span class="pill late" title="Takip tarihi geçti">Gecikti · ${fmt(c.tarih)}</span>`:c.durum!=='tamam'&&c.tarih===bugun()?`<span class="pill today">Bugün</span>`:`<span>${fmt(c.tarih)}</span>`):''}${c.aciklama?'<span title="Açıklama var">☰</span>':''}</div>`;
 e.querySelector('.tt').textContent=c.baslik;
 e.onclick=()=>openCard(c.id);e.onkeydown=k=>{if(k.key==='Enter')openCard(c.id)};
 e.ondragstart=ev=>{dragId=c.id;e.classList.add('drag');ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',c.id)}catch(_){}};
@@ -220,13 +230,69 @@ async function moveCard(id,d,prev,next){const c=K[id];if(!c)return;
 let s=prev&&next?(prev.sira+next.sira)/2:prev?prev.sira+1:next?next.sira-1:Date.now()/1000;
 if(c.durum===d&&c.sira===s)return;const old={durum:c.durum,sira:c.sira};K[id]={...c,durum:d,sira:s};board();ilKart();
 const {error}=await sb.from('isler').update({durum:d,sira:s}).eq('id',id);if(error){K[id]={...K[id],...old};board();ilKart();bstat.textContent='Taşınamadı: '+error.message}}
-function ilKart(){const j=document.getElementById('jobs');if(!j||!cur)return;
+function ilKart(){if(typeof ilKur==='function')ilKur();const j=document.getElementById('jobs');if(!j||!cur)return;
 const ord={yapilacak:0,devam:1,tamam:2};const items=Object.values(K).filter(c=>c.il===cur).sort((a,b)=>ord[a.durum]-ord[b.durum]||a.sira-b.sira);
 j.innerHTML=items.length?'':'<span class="stats">Bu ilde henüz kart yok.</span>';
 items.forEach(c=>{const r=document.createElement('div');r.className='krow';r.innerHTML=`<span></span><span class="badge d-${c.durum}">${DN[c.durum]}</span>`;r.firstChild.textContent=c.baslik;r.onclick=()=>openCard(c.id);j.appendChild(r)})}
+// B-102 kurum/kişi. CRM: null yükleniyor, true hazır, false tablo yok/hata (eski şema: alanlar gizlenir, kurum_id/kisi_id gönderilmez)
+const KU={},KI={},TUR={hastane:'Hastane',klinik:'Klinik',bayi:'Bayi',diger:'Diğer'},ROL={hekim:'Hekim',hemsire:'Hemşire',teknisyen:'Teknisyen',satinalma:'Satın alma',bayi_yetkilisi:'Bayi yetkilisi',yonetici:'Yönetici',diger:'Diğer'};
+let CRM=null,kuErr='',selKu=null,selKi=null,kuAc=null;
+const byAd=(a,b)=>a.ad.localeCompare(b.ad,'tr');
+const kuAd=c=>{const k=c.kurum_id&&KU[c.kurum_id],p=c.kisi_id&&KI[c.kisi_id];return[k&&k.ad,p&&p.ad].filter(Boolean).join(' · ')};
+// Yeniden kullanılabilir aramalı seçim: o={inp,box,src(q,v)=>{items:[{id,t,s}],msg,add},pick(id),clear(),extra,add(v,box)=>hata metni|undefined}
+function combo(o){const {inp,box}=o,w=inp.parentNode;
+const draw=()=>{const v=inp.value.trim(),r=o.src(norm(v),v);
+box.innerHTML=r.items.map(x=>`<button type="button" class="cbo" data-id="${x.id}">${esc(x.t)}${x.s?` <small>${esc(x.s)}</small>`:''}</button>`).join('')+(r.msg?`<div class="cbm">${esc(r.msg)}</div>`:'')+(r.add?`<div class="cba">${o.extra||''}<button type="button" class="b cbn">+ Yeni ekle: «${esc(v)}»</button></div><div class="err cbe"></div>`:'');
+box.hidden=!box.innerHTML};
+box.onpointerdown=e=>{if(e.target.closest('button'))e.preventDefault()};
+box.onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.id){o.pick(b.dataset.id);box.hidden=true;return}
+const t=b.textContent;b.disabled=true;b.textContent='Ekleniyor…';const er=await o.add(inp.value.trim(),box);
+if(er){b.disabled=false;b.textContent=t;const x=box.querySelector('.cbe');if(x)x.textContent=er}else box.hidden=true};
+box.onkeydown=k=>{if(k.key==='Enter'&&k.target.tagName==='INPUT'){k.preventDefault();const b=box.querySelector('.cbn');if(b)b.click()}};
+inp.oninput=()=>{o.clear();draw()};inp.onfocus=draw;
+inp.onkeydown=k=>{if(box.hidden)return;if(k.key==='Escape'){k.preventDefault();box.hidden=true}else if(k.key==='Enter'){k.preventDefault();const b=box.querySelector('.cbo,.cbn');if(b)b.click()}};
+w.addEventListener('focusout',e=>{if(!w.contains(e.relatedTarget))box.hidden=true});return draw}
+const kiYer=()=>{kKi.disabled=!selKu;kKi.placeholder=selKu?'Kişi ara ya da ekle':'Önce kurum seçin'};
+function kuSec(id){const k=id&&KU[id];selKu=k?id:null;kKu.value=k?k.ad:'';
+if(k&&kIl.value!==k.il){kIl.value=k.il;kSo()}
+if(!k||(selKi&&(!KI[selKi]||KI[selKi].kurum_id!==id))){selKi=null;kKi.value=''}kiYer()}
+function kiSec(id){const p=id&&KI[id];selKi=p?id:null;kKi.value=p?p.ad:''}
+combo({inp:kKu,box:kKuL,clear:()=>{selKu=null;selKi=null;kKi.value='';kiYer()},pick:kuSec,
+extra:`<select aria-label="Kurum türü">${Object.entries(TUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`,
+src:q=>{const il=kIl.value,it=k=>({id:k.id,t:k.ad,s:k.il+' · '+(TUR[k.tur]||k.tur)});let L=Object.values(KU);
+if(q.length<2){L=L.filter(k=>k.il===il).sort(byAd);return{items:L.slice(0,8).map(it),msg:(il&&!L.length?il+' ilinde kayıtlı kurum yok. ':'')+'Aramak için en az 2 harf yazın.'}}
+L=L.filter(k=>norm(k.ad).includes(q)).sort((a,b)=>(b.il===il)-(a.il===il)||byAd(a,b));const ay=L.find(k=>k.il===il&&norm(k.ad)===q);
+return{items:L.slice(0,8).map(it),msg:ay?`${il} ilinde bu adla kurum zaten var; listeden seçin.`:L.length?'':'Eşleşen kurum yok.',add:!ay}},
+add:async(v,box)=>{const il=kIl.value;if(!il)return'Önce kartın ilini seçin.';
+const d=Object.values(KU).find(k=>k.il===il&&norm(k.ad)===norm(v));if(d){kuSec(d.id);return}
+const {data,error}=await sb.from('kurumlar').insert({il,ad:v,tur:box.querySelector('select').value}).select().single();
+if(error)return'Eklenemedi: '+error.message;KU[data.id]=data;kuSec(data.id);ilKart()}});
+combo({inp:kKi,box:kKiL,clear:()=>{selKi=null},pick:kiSec,extra:'<input placeholder="Unvan / bölüm (isteğe bağlı)" aria-label="Unvan">',
+src:q=>{if(!selKu)return{items:[]};let L=Object.values(KI).filter(p=>p.kurum_id===selKu);const n=L.length;if(q.length>=2)L=L.filter(p=>norm(p.ad).includes(q));
+return{items:L.sort(byAd).slice(0,12).map(p=>({id:p.id,t:p.ad,s:p.unvan||ROL[p.rol]||''})),msg:!n?'Bu kurumda kayıtlı kişi yok.'+(q.length<2?' Eklemek için adını yazın.':''):!L.length?'Eşleşen kişi yok.':'',add:q.length>=2&&!L.some(p=>norm(p.ad)===q)}},
+add:async(v,box)=>{if(!selKu)return'Önce kurum seçin.';const u=box.querySelector('input').value.trim();
+const {data,error}=await sb.from('kisiler').insert({kurum_id:selKu,ad:v,unvan:u||null}).select().single();
+if(error)return'Eklenemedi: '+error.message;KI[data.id]=data;kiSec(data.id);board()}});
+// İl panelindeki kurum listesi; tıklanınca açık (yapilacak+devam) işler açılır
+function ilKur(){const j=document.getElementById('kurs');if(!j||!cur)return;
+if(CRM!==true){j.innerHTML=`<span class="stats">${esc(CRM===null?'Kurumlar yükleniyor…':kuErr)}</span>`;return}
+const L=Object.values(KU).filter(k=>k.il===cur).sort(byAd);j.innerHTML=L.length?'':'<span class="stats">Bu ilde kayıtlı kurum yok. Kart formundan eklenebilir.</span>';
+L.forEach(k=>{const a=Object.values(K).filter(c=>c.kurum_id===k.id&&c.durum!=='tamam').sort((x,y)=>(x.durum==='devam'?0:1)-(y.durum==='devam'?0:1)||x.sira-y.sira);
+const r=document.createElement('div');r.className='krow';r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-expanded',kuAc===k.id);
+r.innerHTML=`<span></span><span class="badge d-${a.length?'devam':'yapilacak'}">${a.length} açık</span>`;r.firstChild.innerHTML=`${esc(k.ad)} <small class="stats">${esc(TUR[k.tur]||k.tur)}</small>`;
+r.onclick=()=>{kuAc=kuAc===k.id?null:k.id;ilKur()};r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};j.appendChild(r);
+if(kuAc!==k.id)return;const x=document.createElement('div');x.className='kac';x.innerHTML=a.length?'':'<span class="stats">Açık iş yok.</span>';
+a.forEach(c=>{const q=document.createElement('div');q.className='krow';q.tabIndex=0;q.innerHTML=`<span></span><span class="badge d-${c.durum}">${DN[c.durum]}</span>`;
+q.firstChild.textContent=c.baslik+(atOf(c)?' · '+atOf(c):'')+(c.kisi_id&&KI[c.kisi_id]?' · '+KI[c.kisi_id].ad:'');q.onclick=()=>openCard(c.id);q.onkeydown=e=>{if(e.key==='Enter')openCard(c.id)};x.appendChild(q)});j.appendChild(x)})}
+async function loadC(){const [a,b]=await Promise.all([sb.from('kurumlar').select('*'),sb.from('kisiler').select('*')]);const e=a.error||b.error;
+if(e){CRM=false;kuErr=/kurumlar|kisiler|schema cache|does not exist/i.test(e.message||'')?'Kurum/kişi kayıtları bu veritabanında yok.':'Kurumlar alınamadı: '+e.message;ilKart();return}
+[KU,KI].forEach(M=>Object.keys(M).forEach(k=>delete M[k]));a.data.forEach(k=>KU[k.id]=k);b.data.forEach(p=>KI[p.id]=p);CRM=true;board();ilKart()}
+[['kurumlar',KU],['kisiler',KI]].forEach(([t,M])=>sb.channel(t).on('postgres_changes',{event:'*',schema:'public',table:t},p=>{
+if(p.eventType==='DELETE')delete M[p.old.id];else M[p.new.id]=p.new;board();ilKart()}).subscribe());
 let delArm=false;
 function openCard(id,pre={}){editId=id;const c=id?K[id]:{baslik:'',il:pre.il||fIl.value||cur||'',durum:'yapilacak',tarih:bugun(),aciklama:''};
 kTitle.textContent=id?'Kartı düzenle':'Yeni kart';kB.value=c.baslik;kIl.value=c.il;kD.value=c.durum;kT.value=c.tarih||'';kA.value=c.aciklama||'';kSo();kS.value=c.atanan||'';
+kCrm.hidden=CRM!==true;kKuL.hidden=kKiL.hidden=true;selKi=null;kuSec(c.kurum_id||null);kiSec(c.kurum_id&&c.kisi_id||null);
 kMeta.textContent=id?'Oluşturulma: '+new Date(c.created_at).toLocaleString('tr-TR')+(c.updated_at!==c.created_at?' · Son değişiklik: '+new Date(c.updated_at).toLocaleString('tr-TR'):''):'';
 kErr.textContent='';kDel.hidden=!id;delArm=false;kDel.textContent='Sil';kDel.classList.remove('danger');dlg.showModal();kB.focus()}
 kCancel.onclick=()=>dlg.close();
@@ -234,6 +300,7 @@ kDel.onclick=async()=>{if(!delArm){delArm=true;kDel.textContent='Silmek için te
 const {error}=await sb.from('isler').delete().eq('id',editId);if(error){kErr.textContent='Silinemedi: '+error.message;return}delete K[editId];dlg.close();board();ilKart()};
 kf.onsubmit=async e=>{e.preventDefault();if(!kB.value.trim()||!kIl.value){kErr.textContent='Başlık ve il gerekli.';return}
 const row={baslik:kB.value.trim(),il:kIl.value,durum:kD.value,tarih:kT.value||null,aciklama:kA.value.trim()||null,atanan:kS.value||null};
+if(CRM===true){if(kKu.value.trim()&&!selKu||kKi.value.trim()&&!selKi){kErr.textContent='Kurum/kişiyi listeden seçin, "+ Yeni ekle" ile ekleyin ya da alanı boşaltın.';return}row.kurum_id=selKu;row.kisi_id=selKi}
 kSave.disabled=true;let res;
 if(editId){const c=K[editId];if(c.durum!==row.durum){const l=sorted(row.durum).pop();row.sira=l?l.sira+1:Date.now()/1000}res=await sb.from('isler').update(row).eq('id',editId).select().single()}
 else{const l=sorted(row.durum).pop();row.sira=l?l.sira+1:Date.now()/1000;res=await sb.from('isler').insert(row).select().single()}
@@ -247,7 +314,7 @@ sb.channel('iller').on('postgres_changes',{event:'*',schema:'public',table:'ille
 const x=p.new&&p.new.il?p.new:p.old;const editing=cur===x.il&&side.contains(document.activeElement);
 if(p.eventType==='DELETE')delete D[x.il];else if(!editing)D[x.il]=fromRow(p.new);
 paint();if(cur===x.il&&!editing)sel(cur)}).subscribe();
-async function start(sess){if(!sess){login.hidden=false;return}login.hidden=true;me.textContent=sess.user.email.replace(DOMAIN,'');await load();await loadK();if(location.hash==='#pano')show('board')}
+async function start(sess){if(!sess){login.hidden=false;return}login.hidden=true;me.textContent=sess.user.email.replace(DOMAIN,'');await load();await Promise.all([loadK(),loadC()]);if(location.hash==='#pano')show('board')}
 const norm=v=>v.trim().toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/i̇/g,'i');
 toReg.onclick=()=>{lf.hidden=true;rf.hidden=false;ru.focus()};
 toLog.onclick=()=>{rf.hidden=true;lf.hidden=false;lu.focus()};
