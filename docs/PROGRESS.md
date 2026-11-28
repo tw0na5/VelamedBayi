@@ -149,3 +149,4 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 6. "Etlik onkoloji" Etlik'in servisi mi, Ankara Onkoloji mi?
 7. "Nöroloji Ortopedi" tek birim mi? "KVC Anestezi" KVC'den ayrı mı?
 8. Aynı kişi olabilecekler (birleştirilmedi): Mürüvvet/Mürvet, Zaur/Zahur, Hija/Hira, Ali Eman/Ali Fuat.
+- B-211 'Bu hafta' öneri şeridi + cihazda hoca adı + hastane kartında birim→hoca YAYINDA. İnceleme: engel yok; küçük düzeltmeler (hoca önerisi FK yüklenince yenilenir, oKk bağımlılığı korumalı) orkestratörde. Testler 405 PASS. Yazma yolu yok (Ekle yalnız formu doldurur) → gerçek DB QA gerekmedi.
