@@ -84,3 +84,39 @@ Yöntem: PowerShell `Invoke-RestMethod`; URL/publishable anahtar `config.js`'ten
 | Temizlik (kart → kişi → kurum, id + `TEST QA*` filtresiyle) | GEÇTİ: her biri 1 satır silindi; sonra `TEST QA*` sorgusu 3 tabloda 0 |
 
 Not: denetim kaydında TEST QA satırlarının eski/yeni jsonb kopyaları kalır (kişisel veri içermez).
+
+## Iterasyon 5: B-103/B-209 hızlı kayıt QA (2026-11-28, commit e387692, QA ajanı)
+**Karar: GEÇTİ** (engelleyici bulgu yok).
+
+**Test düzeni:** `tests/mockK.js` `tests/mock.js` ile birleştirildi (order/limit/delete, faaliyetler, k3-k6 kurumları, p2-p4 kişileri; `old` modunda faaliyetler de yok sayılır), `mockK.js` silindi. `tests/run.sh` artık `js/*.js`'i `<çıktı>/js/`'e kopyalıyor ve `ok k.js`, `old k.js`'i de koşuyor.
+
+| Test | Sonuç |
+|---|---|
+| `t.js` ok | GEÇTİ 35/35 (tek değişiklik: `.krow` ilk satır yerine İbni Sina satırı seçiliyor; yeni fikstürde Ankara'da 4 kurum var) |
+| `t.js` old | GEÇTİ 5/5 |
+| `r.js` ok | 17/18; tek KALDI bilinen bilgi bulgusu (aksansız `isik` araması) |
+| `k.js` ok (13 `coz` örneği + UI: #kayit, Takiplerim, boş kayıt engeli, öneri, ürün çipi, insert, geri al, aday çipleri, planlı insert, kurum zaman çizelgesi, pano) | GEÇTİ 33/33, JS hatası 0 |
+| `k.js` old (faaliyetler yok) | GEÇTİ 4/4: düğme gizli, #kayit açılmaz, il paneli çalışıyor |
+
+**r.js başarısızlıklarının ayrımı (7 KALDI → 1):** hepsi test/fikstür uyumsuzluğuydu, gerçek hata değil. `r.js` 2 kartlık eski fikstürle yazılmıştı. 224a1d1'de mock'a c3/c4 eklendi: pano 4, İzmir 1, tarihsiz 4, kişi araması 2, CSV 4 satır beklentileri güncellendi. "Eski kart kaydında kurum/kişi null" beklentisi 224a1d1'deki bağ koruma (`kDirty`, index.html:324) ile geçersiz kaldı. Artık alan hiç gönderilmiyor, test buna göre düzeltildi. Eski mock (order yok) ayrıca `sb.from(...).select(...).order is not a function` reddi üretiyordu.
+
+**Gerçek Supabase** (qa-test, REST; şifre ortam değişkeninden, yazdırılmadı/dosyaya konmadı):
+| Test | Sonuç |
+|---|---|
+| TEST QA Kurum + Kişi ekle | GEÇTİ 201; sahte `olusturan` → qa-test uid |
+| Faaliyet `durum=gerceklesti`, tarih yok | GEÇTİ: `gerceklesen_tarih` tetikleyiciyle doldu; sahte `olusturan` ezildi |
+| `planlandi` faaliyet | GEÇTİ: `gerceklesen_tarih` boş |
+| PATCH planlandi→gerceklesti + sahte olusturan | GEÇTİ: tarih doldu, `olusturan` korundu |
+| Geçersiz `tur` / `sorumlu` | GEÇTİ: 400 / 23514 |
+| `faaliyet_kisileri` ekle / mükerrer | GEÇTİ: 201 / 409 23505 |
+| Anon faaliyetler, faaliyet_kisileri okuma; faaliyet ekleme | GEÇTİ: 401 / 42501 |
+| `private.degisiklikler` (read-only CLI) | GEÇTİ: 4 tabloda INSERT/DELETE, faaliyetler UPDATE 1, `kim`=qa-test |
+| Temizlik (yalnız kendi id + `TEST QA*` filtresi) | GEÇTİ: fk 1, faaliyet 2, kişi 1, kurum 1 silindi; tekrar sorguda 4 tabloda 0 |
+
+**Test edilmedi:** gerçek girişli arayüzde hızlı kayıt + realtime (iki ekran); Web Speech dikte (`kaynak=dikte`); gerçek mobil cihaz (yalnız 375px headless); izinli olmayan girişli hesapla RLS reddi.
+
+**Bulgular (önem sırasıyla):**
+1. Orta (KVKK): `ham_metin` serbest metin; hasta adı/tanı yazılmasına teknik engel ve uzunluk sınırı yok. Ekranda uyarı VAR (index.html:126 `.kvkk` "Hasta adı/kimlik bilgisi yazmayın"), sütun yorumlarında da belirtilmiş. Öneri: uzunluk `check` (ör. 2000), TC kimlik no (11 hane) / "hasta" kelimesi için istemci uyarısı.
+2. Orta (KVKK): `private.degisiklikler` faaliyet satırının tam kopyasını (`ham_metin`, `notlar` dahil) saklar; silinen faaliyetin metni geçmişte kalır. Saklama/temizleme prosedürü yok (önceki bulgu 1'in genişlemesi). Testteki TEST QA kopyaları da orada (kişisel veri yok).
+3. Düşük: `faaliyetler.kisi_id`'nin `kurum_id`'ye ait olduğunu DB zorlamıyor (isler ile aynı durum).
+4. Bilgi: `r.js` aksansız arama (`visible()` `norm` kullanmıyor), değişmedi.

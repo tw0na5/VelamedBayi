@@ -5,7 +5,7 @@ if(MODE==='old'){ok(CRM===false,'eski sema CRM=false');sel('Ankara');ok(/yok/.te
 else{ok(CRM===true,'CRM yuklendi');show('board');ok(/İbni Sina Hastanesi · Dr\. Işık/.test(cols.textContent),'kart etiketi');ok(cols.querySelectorAll('.card').length===4,'4 kart');
 fQ.value='ibni';board();ok(cols.querySelectorAll('.card').length===2,'aramada kurum adi');fQ.value='';board();show('map');
 sel('Ankara');ok(/İbni Sina Hastanesi/.test(kurs.textContent)&&/2 açık/.test(kurs.textContent),'il kurum listesi: '+kurs.textContent);
-kurs.querySelector('.krow').click();ok(/Kurumlu kart/.test(kurs.textContent),'acik isler acildi');
+[...kurs.querySelectorAll('.krow')].find(e=>/İbni/.test(e.textContent)).click();ok(/Kurumlu kart/.test(kurs.textContent),'acik isler acildi');
 openCard(null,{il:'İzmir'});kKu.focus();ok(/Ege Klinik/.test(kKuL.textContent),'bos odakta ilin kurumlari');
 ty(kKu,'IBNI');ok(/İbni Sina/.test(kKuL.textContent),'IBNI -> İbni (norm)');ty(kKu,'ibni sina hastanesi');kIl.value='Ankara';ty(kKu,'ibni sina hastanesi');ok(!kKuL.querySelector('.cbn')&&/zaten var/.test(kKuL.textContent),'mukerrer uyari, ekle yok');
 kKuL.querySelector('.cbo').click();ok(selKu==='k1'&&kIl.value==='Ankara'&&!kKi.disabled,'kurum secildi, il doldu');
