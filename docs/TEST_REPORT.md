@@ -170,3 +170,31 @@ Not: denetim kaydında TEST QA satırlarının eski/yeni jsonb kopyaları kalır
 Geri yükleme: audit'teki ilk `eski` değerlerden (kurum_id, dogrulama_gerekli, dogrulama_notu) REST ile, `kaynak=trello and kurum_id=TEST kurum` koruması ile 835/835 satır. Doğrulama: sayımlar önceki değerlere döndü (1.436 / 601 / 370 / gerekli 1.061); 835 kaydın `to_jsonb(satır)-updated_at` değeri audit `eski` ile birebir aynı (fark 0). **Kalan iz:** bu 835 kaydın `updated_at` alanı test zamanına değişti (touch tetikleyicisi; REST ile geri alınamaz) ve audit'te ~1.700 ek UPDATE satırı var. Ders: test betiklerinde filtre her istekte açıkça yazılmalı, yazmadan önce URL'de `id=in.(` doğrulanmalı.
 
 **Sonuç: dogrula.js işlevleri GEÇTİ.** Veri bütünlüğü maddesi test betiği yüzünden KALDI, veri geri yüklendi (updated_at hariç).
+
+## Iterasyon 6: B-106 Stok + yeni Pano yayın öncesi QA (2026-11-29, gelistirme/iterasyon-6, commit 31115ee, QA ajanı)
+**Yöntem:** `sh tests/run.sh <boş klasör>` (Edge headless, mock). Yeni: `tests/s.js` (ok/old), `tests/mock.js`'e `stok_kalemleri`, `stok_hareketleri`, `stok_durum` (hareket toplamı) ve dizi insert desteği. Canlı test: qa-test hesabı ile REST (PowerShell); her UPDATE/DELETE `id=eq./id=in.` + yalnız bu testte oluşturulan id + önce SELECT sayımı + `Prefer: return=representation` sayım kontrolü (betik bir kez yabancı/çoklu filtreyi kendisi reddetti, yazma yapılmadı).
+
+**Mock (300 PASS, 2 FAIL):** pano, k, c, p tamamı GEÇTİ. s.js: menüden Stok aç / ← Pano dön, özet (negatif, SKT ≤90 gün, kritik), giriş mevcut lot (büyük/küçük harf) ve yeni lot (kalem+SKT), kullanım, transfer çift satır aynı `transfer_id` tek insert, negatif stokta onay (iptal → yazılmaz), miktar 0 / >1e6 / aynı kaynak-hedef / kayıtsız lot reddi, sayım farkı, XSS, arama (lot, numara, sonuçsuz), eski şemada menüde Stok gizli: GEÇTİ.
+| Test | Sonuç |
+|---|---|
+| Açılışta stok otomatik yükleniyor (ok ve old) | **KALDI**: `start()` `js/stok.js` yüklenmeden çalışınca `loadSk` hiç çağrılmıyor (SA=null, skRq=0). cihaz.js:145'teki `if(me.textContent)loadCh()` benzeri satır stok.js'de yok. Sonuç: Stok menüsü gizli kalır, realtime da `SA===null` ise atlar. Test, `loadSk()` elle çağrılarak devam ettirildi. |
+
+**Canlı Supabase (qa-test):**
+| Test | Sonuç |
+|---|---|
+| Faaliyet ekle → sorumlu Hakan → tamamla → takip kartı → geri al (durum/gerceklesen geri, takip kartı updated_at aynı → silindi) | GEÇTİ |
+| Sil → geri al: aynı id ile insert izinli; olusturan, created_at, sorumlu, sonraki_adim, takip_tarihi korundu | GEÇTİ |
+| Faaliyet ve stok hareketinde `olusturan` sahteciliği engelli (auth.uid) | GEÇTİ |
+| TEST QA kalemi; aynı urun/numara/lot (lot küçük harf) → 409 | GEÇTİ |
+| Giriş +10, transfer 3 (2 satır aynı transfer_id), kullanım 2 → `stok_durum` depo 7, Hakan 1 (ikinci koşuda kümülatif 14/2) | GEÇTİ |
+| CHECK: kullanımda + miktar (23514), giriş+transfer_id, geçersiz kişi → 400 | GEÇTİ |
+| Anon okuma (3 kaynak) ve yazma → 401 | GEÇTİ |
+| `stok_hareketleri` UPDATE/DELETE: 200, 0 satır (politika yok, değer değişmedi) | GEÇTİ |
+| Hareketi olan kalem silinemez (23503, FK restrict) | GEÇTİ |
+| Temizlik: TEST QA faaliyetleri silindi (0 kaldı) | GEÇTİ |
+| Temizlik: TEST QA stok kalemi + 10 hareketi | **SİLİNEMEDİ** (tasarım gereği). Net stok sayım hareketiyle 0'a çekildi; kalem özet tablosunda "TEST QA 99" olarak görünür. Silme postgres yetkisi ister (orkestratör). |
+| Önce/sonra: Trello ilk-INSERT eşleşmesi 1436 → 1436, faaliyet 1436 → 1436, faaliyet id+durum+sorumlu md5 aynı, isler/kurumlar aynı | GEÇTİ |
+
+Not: ilk canlı koşudaki 3 FAIL test betiği hatasıydı (PowerShell dizi açma); düzeltilip tekrarlandı, uygulama kaynaklı değil. Gerçek tarayıcıda (CDN, canlı oturum) yükleme yarışı **test edilmedi**.
+
+**Sonuç: KALDI** (stok otomatik yükleme hatası düzeltilmeden yayın önerilmez). Diğer tüm stok ve pano akışları GEÇTİ.

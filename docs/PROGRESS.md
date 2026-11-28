@@ -129,3 +129,6 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - 010 incelendi (veri silmez) ve yerelde CLI ile uygulandı; stok_durum view'ı security_invoker=true (RLS'e uyuyor).
 - iterasyon-8, iterasyon-6'ya (yeni Pano) birleştirildi: Stok ayrı sekme değil ☰ menüde. Bulutun js/stok.js'inde tırnak hatası vardı (dosya hiç yüklenmiyordu) → düzeltildi.
 - Pano inceleme düzeltmeleri (sayfalı yükleme: 1.436 kartın hepsi, sil koruması + geri al, çakışma uyarısı, il varsayımı) commit'lendi; testler 264 PASS.
+- QA (31115ee): stok testleri yazıldı (tests/s.js). Bulgu: stok.js açılışta loadSk çağırmıyordu → `if(me.textContent)loadSk()` eklendi; testler 0 FAIL. Canlı: pano akışı (ekle/sorumlu/tamamla/takip/geri al/sil/geri al) ve stok akışı (giriş/transfer/kullanım, stok_durum doğru, anon reddi, hareketlerde update/delete yok) GEÇTİ; 1.436 Trello kaydı değişmedi. QA'nın silinemeyen TEST stok kaydı (1 kalem + 10 hareket) orkestratör tarafından id ile silindi; stok tabloları boş.
+- **YENİ PANO YAYINDA (2026-11-29):** açılış = kişi sütunlu pano, yazıp ekle, detay paneli, kart içi doğrulama; Harita/Cihazlar/Rapor/Stok ☰ menüde.
+- Backlog adayı: stokta SKT lot'tan önce girilirse siliniyor; stok kalemi 0 iken "kritik" rozeti; js/dogrula.js artık yüklenmiyor (kaldırılabilir).

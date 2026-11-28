@@ -72,3 +72,4 @@ SA=true;tStok.hidden=false;if(!vStok.hidden)skRen();else if(location.hash==='#st
 sb.channel('stok').on('postgres_changes',{event:'*',schema:'public',table:'stok_kalemleri'},()=>{if(SA===null)return;clearTimeout(skRt);skRt=setTimeout(loadSk,300)})
 .on('postgres_changes',{event:'*',schema:'public',table:'stok_hareketleri'},()=>{if(SA===null)return;clearTimeout(skRt);skRt=setTimeout(loadSk,300)}).subscribe();
 tStok.onclick=()=>show('stok');addEventListener('hashchange',()=>{if(location.hash==='#stok'&&vStok.hidden)show('stok')});
+if(me.textContent)loadSk()
