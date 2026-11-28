@@ -139,7 +139,7 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <label>Referans kodu<input id="rk" autocomplete="off" required></label>
 <button class="b p" type="submit">Kayıt ol</button><div class="err" id="rerr"></div>
 <button class="b" type="button" id="toLog">Girişe dön</button></form></div>
-<header><h1>Bayi Sorumluluk Haritası</h1><nav class="tabs" role="tablist"><button role="tab" id="tMap" aria-selected="true">Harita</button><button role="tab" id="tBoard" aria-selected="false">İş Panosu</button><button role="tab" id="tCihaz" aria-selected="false" hidden>Cihazlar</button><button role="tab" id="tRapor" aria-selected="false" hidden>Rapor</button><button role="tab" id="tDogrula" aria-selected="false" hidden>Doğrula</button></nav><button role="tab" class="kyb" id="tKayit" aria-selected="false" hidden>+ Hızlı kayıt</button><div class="leg" id="leg"></div><div class="who"><span id="me"></span><button class="b" id="out">Çıkış</button></div></header>
+<header><h1>Bayi Sorumluluk Haritası</h1><nav class="tabs" role="tablist"><button role="tab" id="tMap" aria-selected="true">Harita</button><button role="tab" id="tBoard" aria-selected="false">İş Panosu</button><button role="tab" id="tCihaz" aria-selected="false" hidden>Cihazlar</button><button role="tab" id="tStok" aria-selected="false" hidden>Stok</button><button role="tab" id="tRapor" aria-selected="false" hidden>Rapor</button><button role="tab" id="tDogrula" aria-selected="false" hidden>Doğrula</button></nav><button role="tab" class="kyb" id="tKayit" aria-selected="false" hidden>+ Hızlı kayıt</button><div class="leg" id="leg"></div><div class="who"><span id="me"></span><button class="b" id="out">Çıkış</button></div></header>
 <div class="wrap" id="vMap">
 <div class="map"><svg viewBox="0 0 1000 428" id="svg" role="img" aria-label="Türkiye il haritası"></svg><div id="tip">Bir ile tıklayın.</div><div class="stats" id="stats"></div><div class="stats" id="sync"></div></div>
 <aside id="side"><p style="color:var(--mut)">Haritadan bir il seçin. Sorumluyu, bayi bilgilerini ve yapılan işleri buradan girebilirsiniz.</p></aside>
@@ -159,6 +159,12 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <div id="yOk" hidden><span class="stats" id="yOkM"></span><button class="b" type="button" id="yGeri" hidden>Geri al</button></div></div>
 <div><h3 style="margin:8px 0 4px">Takiplerim <small class="stats">(7 gün)</small></h3><div class="jobs" id="yTkL"></div></div>
 </section>
+<section id="vStok" hidden><h2 style="margin:0">Stok</h2><div class="err" id="skYok" hidden></div>
+<div id="skOz" style="overflow-x:auto"></div>
+<form id="skF" class="skf"><label>İşlem<select id="skT"></select></label><label>Ürün<input id="skU" value="LMA" maxlength="100" size="6"></label><label>Numara<input id="skN" maxlength="50" size="5" placeholder="4"></label><label>Lot<input id="skLt" list="skLd" maxlength="100" required></label><datalist id="skLd"></datalist><label id="skSW">SKT<input id="skS" type="date"></label><label><span id="skKl">Kişi / yer</span><select id="skKi"></select></label><label id="skHdW">Nereye<select id="skHd"></select></label><label><span id="skMl">Miktar</span><input id="skM" type="number" min="0" max="1000000" step="1" required style="width:90px"></label><div class="lab" id="skKuW">Kurum (isteğe bağlı)<input id="skKu" autocomplete="off" maxlength="200" placeholder="Kurum ara"><div class="cbl" id="skKuL" hidden></div></div><label>Not<input id="skNt" maxlength="2000"></label><button class="b p" id="skBt" type="submit">Kaydet</button></form>
+<div class="stats" id="skMs"></div><div class="err" id="skEr"></div><div class="stats" id="skOk"></div>
+<div class="btool"><input id="skQ" type="search" placeholder="Numara veya lot ara" aria-label="Numara veya lot ara"><label class="cdk"><input type="checkbox" id="skZ">Stoku bitenleri göster</label><span class="sp"></span><span class="stats" id="skSt"></span></div>
+<div class="cl" id="skL"></div><h3>Hareket geçmişi</h3><div class="ftl" id="skH"></div></section>
 <section id="vCihaz" hidden><h2 style="margin:0">Cihazlar</h2><div class="err" id="cYok" hidden></div>
 <div class="coz" id="cOz"></div>
 <div class="btool"><input id="cQ" type="search" placeholder="Seri no, kurum veya konum ara" aria-label="Seri no, kurum veya konum ara"><select id="cU" aria-label="Ürün filtresi"></select><select id="cD" aria-label="Durum filtresi"></select><label class="cdk"><input type="checkbox" id="cDg">Doğrulama gerekli</label><span class="sp"></span><span class="stats" id="cSt"></span></div>
@@ -248,7 +254,7 @@ kD.innerHTML=DUR.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const kSo=()=>{const v=kS.value,s=sorOf(kIl.value);kS.innerHTML=`<option value="">İlin sorumlusu (${s||'yok'})</option>`+['Yıldırım','Tuna','Hakan','Erkan'].map(n=>`<option>${n}</option>`).join('');kS.value=v};
 const atOf=c=>c.atanan||sorOf(c.il);
 kIl.onchange=()=>{kSo();if(selKu&&KU[selKu]&&KU[selKu].il!==kIl.value)kuSec(null)};
-function show(v){const b=v==='board',k=v==='kayit'&&!tKayit.hidden,c=v==='cihaz'&&!tCihaz.hidden,r=v==='rapor'&&!tRapor.hidden,d=v==='dogrula'&&!tDogrula.hidden;vMap.hidden=b||k||c||r||d;vDogrula.hidden=!d;tDogrula.setAttribute('aria-selected',d);if(d&&typeof dgAc==='function')dgAc();vBoard.hidden=!b;vKayit.hidden=!k;vCihaz.hidden=!c;vRapor.hidden=!r;tMap.setAttribute('aria-selected',!b&&!k&&!c&&!r&&!d);tBoard.setAttribute('aria-selected',b);tKayit.setAttribute('aria-selected',k);tCihaz.setAttribute('aria-selected',c);tRapor.setAttribute('aria-selected',r);if(b)board();if(k&&typeof kyAc==='function')kyAc();if(c&&typeof chAc==='function')chAc();if(r&&typeof rpAc==='function')rpAc();try{history.replaceState(null,'',b?'#pano':k?'#kayit':c?'#cihaz':r?'#rapor':d?'#dogrula':'#')}catch(e){}}
+function show(v){const b=v==='board',k=v==='kayit'&&!tKayit.hidden,c=v==='cihaz'&&!tCihaz.hidden,r=v==='rapor'&&!tRapor.hidden,d=v==='dogrula'&&!tDogrula.hidden,s=v==='stok'&&!tStok.hidden;vMap.hidden=b||k||c||r||d||s;vStok.hidden=!s;tStok.setAttribute('aria-selected',s);if(s&&typeof skAc==='function')skAc();vDogrula.hidden=!d;tDogrula.setAttribute('aria-selected',d);if(d&&typeof dgAc==='function')dgAc();vBoard.hidden=!b;vKayit.hidden=!k;vCihaz.hidden=!c;vRapor.hidden=!r;tMap.setAttribute('aria-selected',!b&&!k&&!c&&!r&&!d&&!s);tBoard.setAttribute('aria-selected',b);tKayit.setAttribute('aria-selected',k);tCihaz.setAttribute('aria-selected',c);tRapor.setAttribute('aria-selected',r);if(b)board();if(k&&typeof kyAc==='function')kyAc();if(c&&typeof chAc==='function')chAc();if(r&&typeof rpAc==='function')rpAc();try{history.replaceState(null,'',b?'#pano':k?'#kayit':c?'#cihaz':r?'#rapor':d?'#dogrula':s?'#stok':'#')}catch(e){}}
 tMap.onclick=()=>show('map');tBoard.onclick=()=>show('board');
 [fIl,fSor,fZ].forEach(x=>x.onchange=board);fQ.oninput=board;
 const sorted=d=>Object.values(K).filter(c=>c.durum===d).sort((a,b)=>a.sira-b.sira);
@@ -401,7 +407,7 @@ sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
 paint();sb.auth.getSession().then(({data})=>start(data.session));
 </script>
 <script src="js/kayit.js"></script>
-<script src="js/cihaz.js"></script>
+<script src="js/cihaz.js"></script><script src="js/stok.js"></script>
 <script src="js/rapor.js"></script>
 <script src="js/dogrula.js"></script>
 </body></html>
