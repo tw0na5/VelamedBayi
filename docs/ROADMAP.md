@@ -1,22 +1,24 @@
 # Yol Haritası
 
-## Kısa vade (1–2 iterasyon): Sağlam zemin
-- P0 kapanışı:
-  - `kayit_ol` tanımını repoya almak
-  - Migration 001: audit log, sahip koruması
-  - Yedekleme doğrulaması
-  - Kayıt denemelerine sınır
-- Kartı kişiye atama, oturum süresi dolunca girişe dönüş
-- Kurum ve kişi veri modeli (migration 002), kart ↔ kurum bağlantısı
+## Ana hedef (kullanıcı, 2026-11-28)
+Uygulama personele **ekstra veri girişi çıkarmamalı**. Hastaneden çıkınca telefona konuşarak görüşme kaydı oluşturulabilmeli; sistem bunu ilgili hekim, hastane, ürün, stok ve satış fırsatıyla ilişkilendirmeli; hafta sonunda rapor otomatik hazırlanmalı. Her iş bu hedefe katkısına göre önceliklendirilir.
 
-## Orta vade (3–6 iterasyon): Trello'nun yerini alma
-- Trello içe aktarma: ham kayıt + doğrulama kuyruğu, kurum adı eşleştirme sözlüğü
-- Faaliyet kaydı (planlanan/gerçekleşen, tür, sonuç, sonraki adım), mobil hızlı kayıt
-- Demo cihaz ve seri no, LMA stok
-- Haftalık rapor (Excel/PDF), yönetici paneli
-- JS'nin modüllere bölünmesi, test kapsamının genişletilmesi
+## Kullanıcının belirlediği aşamalar
+| # | Aşama | Durum (2026-11-28) |
+|---|---|---|
+| 1 | Mevcut uygulamanın kapsamlı denetimi | ✔ iterasyon 1 |
+| 2 | Veritabanı ve veri güvenliği | ✔ büyük ölçüde (audit, olusturan koruması, kayıt deneme sınırı). Açık: B-005 yedekleme, B-007 KVKK saklama |
+| 3 | Trello verilerinin eksiksiz entegrasyonu | ☐ B-104 (B-102 bitti, artık başlayabilir) |
+| 4 | Hastane ve hekim CRM | ◐ B-102 kurum/kişi yayında. Sırada: görüşme geçmişi, ürün tercihleri, rakip cihaz |
+| 5 | Saha ziyaretleri ve görev yönetimi | ☐ B-103 faaliyet modeli + B-209 sesli/hızlı kayıt |
+| 6 | Demo, cihaz ve stok yönetimi | ◐ B-105 şema canlıda (006), Casibrain/SafeLM envanteri aktarılıyor; LMA stok B-106 |
+| 7 | Bayi, satış ve ihale yönetimi | ☐ B-205 |
+| 8 | Yönetici paneli ve raporlama | ☐ B-200/B-202 (otomatik haftalık rapor) |
+| 9 | Velamed AI asistanı | ☐ B-300 (ücretli API, onay gerekir) |
+| 10 | İleri seviye otomasyon ve optimizasyon | ☐ B-302/B-303 |
 
-## Uzun vade: Akıllı platform
-- Satış fırsatı pipeline'ı, ihale ve şartname, bayi performansı
-- AI asistan: RLS'e bağlı, kaynak gösteren, öneri ile kayıt ayrı
-- Ziyaret sıklığı ve rota önerileri, sesli not, tahminleme
+## Ana hedefe giden en kısa yol
+1. **B-103 faaliyet kaydı:** tür (ziyaret, demo, eğitim, kurulum, servis, teslim, satın alma, bayi), planlanan/gerçekleşen, kurum, kişi, ürün, cihaz, sonuç, sonraki adım + takip tarihi.
+2. **B-209 telefondan hızlı kayıt:** tarayıcının ücretsiz konuşma tanıma özelliği (Web Speech API, Android Chrome/iOS Safari) ile dikte; kurum/kişi/ürün önerileri mevcut kayıtlardan basit eşleştirmeyle. Ücretsiz, onay gerektirmez.
+3. **B-200 otomatik haftalık rapor:** faaliyetlerden üretilir, Excel/PDF.
+4. **B-301 doğal dilden yapılandırılmış kayıt (LLM):** dikte metninden hekim/hastane/ürün/sonraki adımı otomatik çıkarma. Ücretli API → kullanıcı onayı gerekir. Öneri olarak gösterilir, kullanıcı onaylar.

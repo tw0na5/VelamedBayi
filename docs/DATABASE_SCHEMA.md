@@ -35,6 +35,18 @@ Kaynak: [supabase.sql](../supabase.sql). Bekleyen değişiklikler `migrations/` 
 - İndeksler: kurumlar(il), kurumlar(ust_id), kisiler(kurum_id), isler(kurum_id), isler(kisi_id).
 - Hasta verisi alanı yoktur.
 
+## 006_cihazlar.sql (B-105): **UYGULANDI** 2026-11-28
+| Tablo | Amaç | RLS |
+|---|---|---|
+| `public.cihazlar` | Her satır bir fiziksel parça. `urun`, `parca_tipi` ∈ monitor/modul/kanal_kablosu/guc_kablosu/modul_kablosu/parmak_probu/buyuk_cihaz/kucuk_cihaz/kamera_kolu/diger, `alt_tip` (ör. B8, MGL-SP-6, yetişkin/pediatrik), `seri_no` (nullable), `lot`, `ust_id` (parça → monitör/ana cihaz), `set_no` (kaynaktaki set etiketi), `durum` ∈ ofiste/demoda/sahada_kullanimda/satildi/serviste/bilinmiyor, `kurum_id` (on delete set null), `konum_notu` (kaynaktaki ham metin), `sorumlu` ∈ Yıldırım/Tuna/Hakan (nullable), `demo_baslangic`/`demo_bitis`, `dogrulama_gerekli` + `dogrulama_notu`, `kaynak`, notlar, olusturan, zaman damgaları | izinli_mi: tümü |
+| `public.cihaz_hareketleri` | Zimmet/konum geçmişi: `cihaz_id` (cascade), `tarih`, eski/yeni durum, eski/yeni `kurum_id`, `konum_notu`, `aciklama`, `yapan` (tetikleyiciyle auth.uid()'e zorlanır) | izinli_mi: tümü |
+
+- **Seri no unique değildir**: kaynakta tekrar eden seriler var. `(urun, lower(seri_no))` normal indeks; şüpheli satırlar `dogrulama_gerekli=true` ile kuyruğa alınır.
+- Tetikleyici `cihaz_hareket_yaz`: insert'te ilk kayıt; update'te `durum`/`kurum_id`/`konum_notu` değişirse otomatik hareket satırı.
+- `public.crm_touch()` (cihazlar), audit `private.kaydet_degisiklik('id')` (iki tablo), realtime.
+- Hekim geri bildirimi şimdilik `notlar`; faaliyet modeli (B-103) sonrası ilişkilendirilecek.
+- Hasta verisi alanı yoktur.
+
 ## Hedef model (taslak, iterasyon 2+)
 ```
 kurumlar (tur: hastane | klinik | bayi | diger, il, ad, alternatif_adlar[])

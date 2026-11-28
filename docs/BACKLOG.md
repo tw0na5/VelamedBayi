@@ -24,6 +24,7 @@
 | B-105 | Demo cihaz ve seri no takibi | 05 | ☐ |
 | B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ☐ |
 | B-107 | Oturum süresi dolunca kullanıcıyı girişe döndürmek (`onAuthStateChange`) | 08 | ✔ iterasyon 2 (yayın bekliyor) |
+| B-209 | Telefondan sesli/hızlı faaliyet kaydı (Web Speech API dikte, ücretsiz) — ana hedef | 03/08/16 | ☐ B-103'e bağlı |
 
 ## P2: Verimlilik, rapor, UX
 | No | İş | Durum |

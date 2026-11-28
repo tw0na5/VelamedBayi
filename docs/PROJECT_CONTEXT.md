@@ -58,3 +58,6 @@ Anahtar kelimelerin geçtiği kart sayıları (iki pano toplamı, 1.357 kart):
 - Dışa aktarımlarda `actions` alanı 1.000 kayıtla sınırlı (Trello sınırı), yani tam hareket geçmişi bu dosyalarda yok.
 
 Bu nedenlerle Trello'dan içe aktarma "ham kayıt + doğrulama kuyruğu" olarak tasarlanacak. Otomatik eşleşmeler doğrulanmış veri sayılmayacak (bkz. [DECISIONS.md](DECISIONS.md) K-004).
+
+## Ana hedef (kullanıcı, 2026-11-28)
+Ekstra veri girişi yok: sahada konuşarak kayıt → hekim/hastane/ürün/stok/fırsat ile otomatik ilişki → hafta sonunda otomatik rapor. Yol haritası: docs/ROADMAP.md.
