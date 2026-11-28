@@ -47,3 +47,10 @@
 | B-301 | Sesli not ve doğal dilden faaliyet kaydı | ☐ |
 | B-302 | Ziyaret sıklığı uyarıları ve rota önerisi | ☐ |
 | B-303 | Demo → satış dönüşüm analizi | ☐ |
+
+## Kullanıcı istekleri 2026-11-29 gece (öncelikli)
+| No | İş | Durum |
+|---|---|---|
+| B-211 | **"Bu hafta" önerileri** panonun üstünde (sekme değil): kurala dayalı, ücretsiz. Uzun süredir gidilmeyen hastane/hoca (cihazı olan kurumlar öncelikli), geciken takipler, demo bitişi yaklaşan cihazlar, açık işi olup son ziyareti eski kurumlar, sık gidilen ama bu ay gidilmeyen yerler. Her öneri tek dokunuşla karta dönüşür ("Ekle") ya da gizlenir. AI değil; öneri ile kayıt ayrı gösterilir. | ☐ |
+| B-212 | **Profesyonel görünüm ve akıcılık**: tasarım tutarlılığı (07 UI/UX denetimi), boş/yükleniyor durumları, mobil, klavye kısayolları, hız. | ☐ |
+| B-213 | **Kayıt analizi ve düzenleme**: tekrar eden kartları birleştirme önerisi (kullanıcı onaylı), kurum/hoca adı tutarlılığı, belirsiz kayıtların düzeltilmesi. | ☐ |
