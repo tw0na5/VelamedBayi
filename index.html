@@ -91,6 +91,14 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 .cba{display:flex;flex-wrap:wrap;gap:6px;padding:8px}.cba input,.cba select{flex:1 1 120px;min-width:0}.cba .cbn{flex:1 1 100%;text-align:left;overflow-wrap:anywhere}.cbe{padding:0 10px 6px}
 .pill.ku{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kac{display:flex;flex-direction:column;gap:4px;margin:0 0 4px 12px}.kac .krow{font-size:.85rem}
+.kyb{font:600 .95rem var(--body);border:0;border-radius:8px;padding:9px 16px;background:var(--t);color:#fff;cursor:pointer;min-height:44px}.kyb[aria-selected="true"]{outline:2px solid var(--fg);outline-offset:2px}
+#vKayit{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}#vKayit[hidden]{display:none}#yForm{display:flex;flex-direction:column;gap:10px}
+#yM{font:1.05rem/1.45 var(--body);min-height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);resize:vertical;text-transform:none;letter-spacing:0}
+.kvkk{font-size:.8rem;color:var(--y)}.ycip{display:flex;flex-wrap:wrap;gap:6px}.ycip .chip{min-height:36px}.ycip .chip[aria-pressed="false"]{opacity:1}.ycip .chip[aria-pressed="true"]{border-color:var(--t);background:var(--overbg)}
+.oner{border-style:dashed!important;border-color:var(--t)!important;background:var(--overbg)!important}.ytg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border:1px solid transparent;border-radius:8px;padding:2px}
+.ytg button.b{min-height:44px;flex:1}.ytg button[aria-pressed="true"]{background:var(--t);color:#fff;border-color:var(--t)}#yKay{min-height:52px;font-size:1.05rem}
+.ftl{display:flex;flex-direction:column;gap:6px;margin:6px 0}.fti{border-left:3px solid var(--line);padding:2px 0 2px 8px;font-size:.85rem}.ftx{overflow-wrap:anywhere}
+#yOk{display:flex;gap:8px;align-items:center;justify-content:space-between}
 </style>
 </head><body>
 <div class="login" id="login"><form id="lf"><h1>Bayi Sorumluluk Haritası</h1>
@@ -105,7 +113,7 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <label>Referans kodu<input id="rk" autocomplete="off" required></label>
 <button class="b p" type="submit">Kayıt ol</button><div class="err" id="rerr"></div>
 <button class="b" type="button" id="toLog">Girişe dön</button></form></div>
-<header><h1>Bayi Sorumluluk Haritası</h1><nav class="tabs" role="tablist"><button role="tab" id="tMap" aria-selected="true">Harita</button><button role="tab" id="tBoard" aria-selected="false">İş Panosu</button></nav><div class="leg" id="leg"></div><div class="who"><span id="me"></span><button class="b" id="out">Çıkış</button></div></header>
+<header><h1>Bayi Sorumluluk Haritası</h1><nav class="tabs" role="tablist"><button role="tab" id="tMap" aria-selected="true">Harita</button><button role="tab" id="tBoard" aria-selected="false">İş Panosu</button></nav><button role="tab" class="kyb" id="tKayit" aria-selected="false" hidden>+ Hızlı kayıt</button><div class="leg" id="leg"></div><div class="who"><span id="me"></span><button class="b" id="out">Çıkış</button></div></header>
 <div class="wrap" id="vMap">
 <div class="map"><svg viewBox="0 0 1000 428" id="svg" role="img" aria-label="Türkiye il haritası"></svg><div id="tip">Bir ile tıklayın.</div><div class="stats" id="stats"></div><div class="stats" id="sync"></div></div>
 <aside id="side"><p style="color:var(--mut)">Haritadan bir il seçin. Sorumluyu, bayi bilgilerini ve yapılan işleri buradan girebilirsiniz.</p></aside>
@@ -113,6 +121,17 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <section id="vBoard" hidden>
 <div class="btool"><select id="fIl" aria-label="İl filtresi"></select><select id="fSor" aria-label="Sorumlu filtresi"><option value="">Tüm sorumlular</option><option>Yıldırım</option><option>Tuna</option><option>Hakan</option></select><select id="fZ" aria-label="Tarih filtresi"><option value="">Tüm tarihler</option><option value="gec">Gecikmiş</option><option value="bugun">Bugün</option><option value="hafta">Bu hafta</option><option value="yok">Tarihsiz</option></select><input id="fQ" placeholder="Kartlarda ara" aria-label="Kartlarda ara"><span class="sp"></span><span class="stats" id="bstat"></span><button class="b" id="xls">Excel'e aktar</button></div>
 <div class="board" id="cols"></div>
+</section>
+<section id="vKayit" hidden><h2 style="margin:0">Hızlı kayıt</h2><div class="err" id="yYok" hidden></div>
+<div id="yForm"><textarea id="yM" aria-label="Ne yaptınız?" placeholder="Örn: Bilkent KVC'de Hija hocayla görüştüm, Casibrain demo istiyor, haftaya ara"></textarea><div class="kvkk">Hasta adı/kimlik bilgisi yazmayın. Kesik çizgili alanlar metinden önerildi; kaydetmeden önce kontrol edin.</div>
+<div class="two"><div class="lab">Kurum<input id="yKu" autocomplete="off" maxlength="200" placeholder="Kurum ara" aria-label="Kurum"><div class="cbl" id="yKuL" hidden></div><div class="ycip" id="yKuC" hidden></div></div><div class="lab">Kişi<input id="yKi" autocomplete="off" placeholder="Kişi ara" aria-label="Kişi"><div class="cbl" id="yKiL" hidden></div><div class="ycip" id="yKiC" hidden></div></div></div>
+<div class="lab">Ürünler<div class="ycip" id="yUr"></div></div>
+<div class="two"><label>Tür<select id="yTur"></select></label><label>Sorumlu<select id="yS"></select></label></div>
+<div class="ytg" id="yDurW" role="group" aria-label="Durum"><button type="button" class="b" id="yYap" aria-pressed="true">Yaptım</button><button type="button" class="b" id="yPla" aria-pressed="false">Planla</button><input type="date" id="yPlT" aria-label="Planlanan tarih" hidden></div>
+<div class="two"><label>Sonraki adım<input id="ySon" maxlength="300" placeholder="İsteğe bağlı"></label><label>Takip tarihi<input type="date" id="yTk"></label></div>
+<div class="err" id="yErr"></div><button class="b p" type="button" id="yKay">Kaydet</button>
+<div id="yOk" hidden><span class="stats" id="yOkM"></span><button class="b" type="button" id="yGeri" hidden>Geri al</button></div></div>
+<div><h3 style="margin:8px 0 4px">Takiplerim <small class="stats">(7 gün)</small></h3><div class="jobs" id="yTkL"></div></div>
 </section>
 <dialog id="dlg"><form id="kf" method="dialog"><h2 id="kTitle">Kart</h2>
 <label>Başlık<input id="kB" required></label>
@@ -184,7 +203,7 @@ kD.innerHTML=DUR.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const kSo=()=>{const v=kS.value,s=sorOf(kIl.value);kS.innerHTML=`<option value="">İlin sorumlusu (${s||'yok'})</option>`+['Yıldırım','Tuna','Hakan'].map(n=>`<option>${n}</option>`).join('');kS.value=v};
 const atOf=c=>c.atanan||sorOf(c.il);
 kIl.onchange=()=>{kSo();if(selKu&&KU[selKu]&&KU[selKu].il!==kIl.value)kuSec(null)};
-function show(v){const b=v==='board';vMap.hidden=b;vBoard.hidden=!b;tMap.setAttribute('aria-selected',!b);tBoard.setAttribute('aria-selected',b);if(b)board();try{history.replaceState(null,'',b?'#pano':'#')}catch(e){}}
+function show(v){const b=v==='board',k=v==='kayit'&&!tKayit.hidden;vMap.hidden=b||k;vBoard.hidden=!b;vKayit.hidden=!k;tMap.setAttribute('aria-selected',!b&&!k);tBoard.setAttribute('aria-selected',b);tKayit.setAttribute('aria-selected',k);if(b)board();if(k&&typeof kyAc==='function')kyAc();try{history.replaceState(null,'',b?'#pano':k?'#kayit':'#')}catch(e){}}
 tMap.onclick=()=>show('map');tBoard.onclick=()=>show('board');
 [fIl,fSor,fZ].forEach(x=>x.onchange=board);fQ.oninput=board;
 const sorted=d=>Object.values(K).filter(c=>c.durum===d).sort((a,b)=>a.sira-b.sira);
@@ -285,7 +304,7 @@ r.innerHTML=`<span></span><span class="badge d-${a.length?'devam':'yapilacak'}">
 r.onclick=()=>{kuAc=kuAc===k.id?null:k.id;ilKur()};r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};j.appendChild(r);
 if(kuAc!==k.id)return;const x=document.createElement('div');x.className='kac';x.innerHTML=a.length?'':'<span class="stats">Açık iş yok.</span>';
 a.forEach(c=>{const q=document.createElement('div');q.className='krow';q.tabIndex=0;q.innerHTML=`<span></span><span class="badge d-${c.durum}">${DN[c.durum]}</span>`;
-q.firstChild.textContent=c.baslik+(atOf(c)?' · '+atOf(c):'')+(c.kisi_id&&KI[c.kisi_id]?' · '+KI[c.kisi_id].ad:'');q.onclick=()=>openCard(c.id);q.onkeydown=e=>{if(e.key==='Enter')openCard(c.id)};x.appendChild(q)});j.appendChild(x)})}
+q.firstChild.textContent=c.baslik+(atOf(c)?' · '+atOf(c):'')+(c.kisi_id&&KI[c.kisi_id]?' · '+KI[c.kisi_id].ad:'');q.onclick=()=>openCard(c.id);q.onkeydown=e=>{if(e.key==='Enter')openCard(c.id)};x.appendChild(q)});if(typeof faTl==='function')x.appendChild(faTl(k.id));j.appendChild(x)})}
 async function loadC(){const [a,b]=await Promise.all([sb.from('kurumlar').select('*'),sb.from('kisiler').select('*')]);const e=a.error||b.error;
 if(e){CRM=false;kuErr=/kurumlar|kisiler|schema cache|does not exist/i.test(e.message||'')?'Kurum/kişi kayıtları bu veritabanında yok.':'Kurumlar alınamadı: '+e.message;ilKart();return}
 [KU,KI].forEach(M=>Object.keys(M).forEach(k=>delete M[k]));a.data.forEach(k=>KU[k.id]=k);b.data.forEach(p=>KI[p.id]=p);CRM=true;board();ilKart()}
@@ -316,7 +335,7 @@ sb.channel('iller').on('postgres_changes',{event:'*',schema:'public',table:'ille
 const x=p.new&&p.new.il?p.new:p.old;const editing=cur===x.il&&side.contains(document.activeElement);
 if(p.eventType==='DELETE')delete D[x.il];else if(!editing)D[x.il]=fromRow(p.new);
 paint();if(cur===x.il&&!editing)sel(cur)}).subscribe();
-async function start(sess){if(!sess){login.hidden=false;return}login.hidden=true;me.textContent=sess.user.email.replace(DOMAIN,'');await load();await Promise.all([loadK(),loadC()]);if(location.hash==='#pano')show('board')}
+async function start(sess){if(!sess){login.hidden=false;return}login.hidden=true;me.textContent=sess.user.email.replace(DOMAIN,'');await load();await Promise.all([loadK(),loadC(),typeof loadF==='function'&&loadF()]);if(location.hash==='#pano')show('board');else if(location.hash==='#kayit'&&!tKayit.hidden)show('kayit')}
 const norm=v=>v.trim().toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/i̇/g,'i');
 toReg.onclick=()=>{lf.hidden=true;rf.hidden=false;ru.focus()};
 toLog.onclick=()=>{rf.hidden=true;lf.hidden=false;lu.focus()};
@@ -336,4 +355,5 @@ out.onclick=async()=>{await sb.auth.signOut();location.reload()};
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
 paint();sb.auth.getSession().then(({data})=>start(data.session));
 </script>
+<script src="js/kayit.js"></script>
 </body></html>

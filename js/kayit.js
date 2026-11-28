@@ -1,0 +1,128 @@
+// B-103/B-209 Hızlı kayıt: serbest yazılan metinden faaliyet alanları önerilir (coz), kullanıcı görür/düzeltir, Kaydet.
+// FA: null yükleniyor, true hazır, false tablo yok/hata (eski şema: düğme ve ekran gizlenir). F: faaliyet önbelleği.
+const F={},URN=['Casibrain BR-100','Narcotrend','SafeLM','LMA','Nutrivent','diger'],URL_={diger:'Diğer'},
+FTUR={ziyaret:'Ziyaret',hekim_gorusmesi:'Hekim görüşmesi',demo:'Demo',egitim:'Eğitim',kurulum:'Kurulum',teknik_servis:'Teknik servis',teslim:'Teslim',satinalma_gorusmesi:'Satın alma görüşmesi',bayi_gorusmesi:'Bayi görüşmesi',ihale:'İhale',kongre:'Kongre',diger:'Diğer'};
+let FA=null,faErr='';
+// ---- Çözümleme (saf fonksiyon; test: coz(metin,{KU,KI,now})) ----
+const CZ={gen:new Set('hastanesi hastane hast universitesi universite fakultesi tip egitim arastirma merkezi merkez ve devlet ozel klinik klinigi klinikleri saglik bilimleri ile the of dr prof doc uzm op hoca hocam bey hanim'.split(' ')),
+ay:'ocak subat mart nisan mayis haziran temmuz agustos eylul ekim kasim aralik'.split(' '),gun:['pazar','pazartesi','sali','carsamba','persembe','cuma','cumartesi'],
+say:{bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10},
+ur:[['Casibrain BR-100',/\b(casibrain\w*|nirs\w*|br ?100)\b/],['Narcotrend',/\b(narcotrend\w*|narkotrend\w*|eeg\w*)\b/],['SafeLM',/\b(safe ?lm\w*|videoskop\w*|video ?laringoskop\w*)\b/],['LMA',/\blma\w*\b/],['Nutrivent',/\bnutrivent\w*\b/]],
+tur:[['teknik_servis',/\b(servis|ariza|tamir|bakim)\w*/],['demo',/\bdemo\w*/],['kurulum',/\b(kurulum\w*|kuruldu\w*|montaj\w*)/],['egitim',/\begitim(?!\w*( ve)? arastirma)\w*/],['teslim',/\bteslim\w*/],['satinalma_gorusmesi',/\bsatin ?alma\w*/],['ihale',/\bihale\w*/],['kongre',/\b(kongre|sempozyum)\w*/],['bayi_gorusmesi',/\bbayi\w*/],['hekim_gorusmesi',/\b(hoca|doktor|hekim|prof|doc|dr)\w*/]],
+gec:/\b(?!egitim)\w+(d|t)(i|u)(m|k|n|niz|nuz)?\b/,plan:/\b(\w+(ecek|acak|eceg|acag)\w*|plan\w*|gidilecek|randevu\w*)\b/,
+son:/\b(ara(yacag\w*|nacak|sin|yalim|yin|yiniz)?|teklif\w*|gonder\w*|numune\w*|demo kur\w*|tekrar\w*|randevu\w*|toplanti\w*|takip\w*|hatirlat\w*|bilgi ver\w*|fiyat ver\w*)\b/};
+const czT=s=>' '+norm(s||'').replace(/[^a-z0-9]+/g,' ')+' ',czW=s=>czT(s).trim().split(' ').filter(w=>w&&!CZ.gen.has(w)),
+czM=(w,tk)=>tk.some(t=>t===w||w.length>=4&&t.startsWith(w)),czD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function czTarih(T,now,pl){const b=new Date(now.getFullYear(),now.getMonth(),now.getDate());let m;
+if(m=T.match(/ (\d{1,2}) (\d{1,2})(?: (\d{2,4}))? /)&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31){let y=m[3]?+m[3]%100+2000:b.getFullYear(),d=new Date(y,m[2]-1,+m[1]);if(!m[3]&&d<b)d.setFullYear(y+1);return d}
+if(m=T.match(new RegExp(' (\\d{1,2}) ('+CZ.ay.join('|')+')\\w* '))){let d=new Date(b.getFullYear(),CZ.ay.indexOf(m[2]),+m[1]);if(d<b)d.setFullYear(d.getFullYear()+1);return d}
+if(m=T.match(/ (\d+|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on) (gun|hafta|ay)\w* (sonra|icinde|icerisinde) /)){const n=+m[1]||CZ.say[m[1]];if(m[2]==='ay'){const d=new Date(b);d.setMonth(d.getMonth()+n);return d}return czD(b,n*(m[2]==='gun'?1:7))}
+const hf=/ (haftaya|gelecek hafta|onumuzdeki hafta|haftaki)/.test(T);
+for(let i=0;i<7;i++){if(new RegExp(' '+CZ.gun[i]+'(y?[ae]|d[ae]|gunu)? ').test(T)){let n=(i-b.getDay()+7)%7||7;const d=czD(b,n);if(hf&&n<=7-(b.getDay()||7))d.setDate(d.getDate()+7);return d}}
+if(/ (obur gun|ertesi gun)/.test(T))return czD(b,2);if(/ yarin/.test(T))return czD(b,1);if(hf)return czD(b,7);
+if(/ (gelecek ay|onumuzdeki ay|aya) /.test(T)){const d=new Date(b);d.setMonth(d.getMonth()+1);return d}
+if(pl&&/ bugun/.test(T))return b;return null}
+// Dönüş: {kurum:[id],kisi:[id],urunler:[],tur,durum,takip,plan,sonraki} (kurum/kisi: en iyi adaylar; 1 tane = kesin öneri)
+function coz(s,c){c=c||{};const KUc=c.KU||{},KIc=c.KI||{},now=c.now||new Date(),T=czT(s),tk=T.trim().split(' '),r={kurum:[],kisi:[],urunler:[],tur:'ziyaret',durum:'gerceklesti',takip:'',plan:'',sonraki:''};
+if(!T.trim())return r;
+const sg=String(s).split(/[.;!?,\n]+/).map(x=>x.trim()).filter(Boolean);let sn='';
+sg.forEach(x=>{const t=czT(x);if(CZ.son.test(t)&&!(CZ.gec.test(t)&&!CZ.plan.test(t)))sn=x});r.sonraki=sn;
+const A=sg.length>1&&sn?czT(sg.filter(x=>x!==sn).join(' ')):T,A2=A.replace(/ (gelecek|onumuzdeki) (hafta|ay)/g,' ');
+r.durum=CZ.gec.test(A2.replace(/ (takip\w*|bugun\w*|hafta\w*) /g,' '))?'gerceklesti':CZ.plan.test(A2)||/ (yarin|haftaya)\b/.test(A2)&&!CZ.gec.test(A2)?'planlandi':'gerceklesti';
+const tr=CZ.tur.find(([,re])=>re.test(A));if(tr)r.tur=tr[0];
+CZ.ur.forEach(([u,re])=>{if(re.test(T))r.urunler.push(u)});
+const sc=(L,f)=>{let bs=0,o=[];L.forEach(x=>{const v=f(x);if(v>bs){bs=v;o=[x.id]}else if(v&&v===bs)o.push(x.id)});return o};
+const ilT=ilv=>czM(norm(ilv||'').replace(/[^a-z0-9]/g,''),tk);
+r.kurum=sc(Object.values(KUc),k=>{const ws=czW(k.ad),il=norm(k.il||'').replace(/[^a-z0-9]/g,''),s0=ws.filter(w=>w!==il),sig=s0.length?s0:ws,m=sig.filter(w=>czM(w,tk)).length;
+return m?m+m/sig.length+(ilT(k.il)?.5:0)+(T.includes(czT(k.ad))?1:0):0});
+r.kisi=sc(Object.values(KIc),p=>{const ws=czW(p.ad).filter(w=>w.length>=3),m=ws.filter(w=>czM(w,tk)).length;return m?m+m/ws.length+(r.kurum.includes(p.kurum_id)?1:0):0});
+if(!r.kurum.length&&r.kisi.length===1&&KIc[r.kisi[0]]&&KUc[KIc[r.kisi[0]].kurum_id])r.kurum=[KIc[r.kisi[0]].kurum_id];
+if(r.kurum.length===1&&r.kisi.length>1){const y=r.kisi.filter(i=>KIc[i]&&KIc[i].kurum_id===r.kurum[0]);if(y.length)r.kisi=y}
+const d=czTarih(T,now,r.durum==='planlandi');if(d){const v=ymd(d);if(r.durum==='planlandi')r.plan=v;else r.takip=v}
+return r}
+// ---- Ekran ----
+const KY={man:{},on:{},ku:null,ki:null,ur:new Set(),durum:'gerceklesti',son:null,gt:null,tm:null,dk:false};
+const ben=()=>({yildirim:'Yıldırım',tuna:'Tuna',hakan:'Hakan'})[norm(me.textContent||'')]||'';
+const yOn=(el,on)=>el.classList.toggle('oner',!!on);
+function kyDur(v,u){KY.durum=v;if(u)KY.man.durum=1;yOn(yDurW,!KY.man.durum&&KY.on.durum);yYap.setAttribute('aria-pressed',v==='gerceklesti');yPla.setAttribute('aria-pressed',v==='planlandi');yPlT.hidden=v!=='planlandi'}
+function kyKu(id,u){const k=id&&KU[id];if(u)KY.man.ku=1;if((k?id:null)!==KY.ku&&KY.ki&&KI[KY.ki]&&KI[KY.ki].kurum_id!==id){KY.ki=null;yKi.value=''}KY.ku=k?id:null;yKu.value=k?k.ad:'';yOn(yKu,!KY.man.ku&&KY.ku);kyCip()}
+function kyKi(id,u){const p=id&&KI[id];if(u)KY.man.ki=1;KY.ki=p?id:null;yKi.value=p?p.ad:'';yOn(yKi,!KY.man.ki&&KY.ki);if(p&&!KY.ku&&KU[p.kurum_id])kyKu(p.kurum_id,u);kyCip()}
+function kyUr(){yUr.innerHTML=URN.map(u=>`<button type="button" class="chip${KY.ur.has(u)&&!KY.man.ur&&KY.on.ur&&KY.on.ur.includes(u)?' oner':''}" aria-pressed="${KY.ur.has(u)}" data-u="${esc(u)}">${esc(URL_[u]||u)}</button>`).join('')}
+// Birden çok aday: çip olarak seçtir
+function kyCip(){const c=KY.c||{kurum:[],kisi:[]},h=(L,M,f)=>L.length>1?L.filter(i=>M[i]).map(i=>`<button type="button" class="chip" data-${f}="${i}" aria-pressed="${(f==='ku'?KY.ku:KY.ki)===i}">${esc(M[i].ad)}${f==='ku'?` <small>${esc(M[i].il)}</small>`:''}</button>`).join(''):'';
+yKuC.innerHTML=h(c.kurum,KU,'ku');yKiC.innerHTML=h(c.kisi,KI,'ki');yKuC.hidden=!yKuC.innerHTML;yKiC.hidden=!yKiC.innerHTML}
+function kyCoz(){const r=coz(yM.value,{KU,KI});KY.c=r;KY.on={};const m=KY.man;
+if(!m.ku){const v=r.kurum.length===1?r.kurum[0]:null;KY.on.ku=!!v;kyKu(v)}
+if(!m.ki){const v=r.kisi.length===1?r.kisi[0]:null;KY.on.ki=!!v;kyKi(v)}
+if(!m.ur){KY.ur=new Set(r.urunler);KY.on.ur=r.urunler}kyUr();
+if(!m.tur){yTur.value=r.tur;yOn(yTur,yM.value.trim()&&r.tur!=='ziyaret')}
+if(!m.durum){KY.on.durum=!!yM.value.trim();kyDur(r.durum)}
+if(!m.plan){yPlT.value=r.plan||bugun();yOn(yPlT,!!r.plan)}
+if(!m.tk){yTk.value=r.takip;yOn(yTk,!!r.takip)}
+if(!m.son){ySon.value=r.sonraki;yOn(ySon,!!r.sonraki)}kyCip()}
+function kySifir(){Object.keys(KY.man).forEach(k=>delete KY.man[k]);KY.c=null;yM.value='';yKu.value=yKi.value='';KY.ku=KY.ki=null;yS.value=ben();kyCoz();yErr.textContent=''}
+combo({inp:yKu,box:yKuL,clear:()=>{KY.ku=null;KY.man.ku=1;yOn(yKu,0)},pick:id=>kyKu(id,1),
+extra:`<select aria-label="Kurum türü">${Object.entries(TUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><select aria-label="Kurumun ili" class="yil"><option value="">İl seçin</option>${ILLER.map(n=>`<option>${n}</option>`).join('')}</select>`,
+src:(q,v)=>{if(q.length<2)return{items:[],msg:'Aramak için en az 2 harf yazın.'};const L=Object.values(KU).filter(k=>norm(k.ad).includes(q)).sort(byAd),ay=L.some(k=>norm(k.ad)===q);
+return{items:L.slice(0,8).map(k=>({id:k.id,t:k.ad,s:k.il+' · '+(TUR[k.tur]||k.tur)})),msg:L.length?'':'Eşleşen kurum yok.',add:!ay}},
+add:async(v,box)=>{const il=box.querySelector('.yil').value||cur;if(!il)return'Kurumun ilini seçin.';const ss=box.querySelectorAll('select');
+const {data,error}=await sb.from('kurumlar').insert({il,ad:v,tur:ss[0].value}).select().single();
+if(error&&error.code==='23505'){const r=await sb.from('kurumlar').select('*').eq('il',il);if(r.data)r.data.forEach(k=>KU[k.id]=k);const m=Object.values(KU).find(k=>k.il===il&&norm(k.ad)===norm(v));if(!m)return'Bu ilde aynı adlı kurum zaten var.';kyKu(m.id,1);return}
+if(error)return'Eklenemedi: '+(error.code==='23514'?'Kurum adı en fazla 200 karakter olabilir.':error.message);KU[data.id]=data;kyKu(data.id,1);ilKart()}});
+combo({inp:yKi,box:yKiL,clear:()=>{KY.ki=null;KY.man.ki=1;yOn(yKi,0)},pick:id=>kyKi(id,1),extra:'<input placeholder="Unvan / bölüm (isteğe bağlı)" aria-label="Unvan">',
+src:q=>{let L=Object.values(KI).filter(p=>!KY.ku||p.kurum_id===KY.ku);if(q.length<2&&!KY.ku)return{items:[],msg:'Aramak için en az 2 harf yazın.'};if(q.length>=2)L=L.filter(p=>norm(p.ad).includes(q));
+return{items:L.sort(byAd).slice(0,10).map(p=>({id:p.id,t:p.ad,s:[p.unvan||ROL[p.rol],!KY.ku&&KU[p.kurum_id]&&KU[p.kurum_id].ad].filter(Boolean).join(' · ')})),msg:L.length?'':KY.ku?'Bu kurumda eşleşen kişi yok.':'Eşleşen kişi yok.',add:!!KY.ku&&q.length>=2&&!L.some(p=>norm(p.ad)===q)}},
+add:async(v,box)=>{if(!KY.ku)return'Önce kurum seçin.';const u=box.querySelector('input').value.trim();const {data,error}=await sb.from('kisiler').insert({kurum_id:KY.ku,ad:v,unvan:u||null}).select().single();
+if(error)return'Eklenemedi: '+error.message;KI[data.id]=data;kyKi(data.id,1)}});
+yM.oninput=()=>{clearTimeout(KY.tm);KY.tm=setTimeout(kyCoz,300)};
+yKuC.onclick=e=>{const b=e.target.closest('[data-ku]');if(b)kyKu(b.dataset.ku,1)};yKiC.onclick=e=>{const b=e.target.closest('[data-ki]');if(b)kyKi(b.dataset.ki,1)};
+yUr.onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;KY.man.ur=1;const u=b.dataset.u;KY.ur.has(u)?KY.ur.delete(u):KY.ur.add(u);kyUr()};
+yYap.onclick=()=>kyDur('gerceklesti',1);yPla.onclick=()=>kyDur('planlandi',1);
+[[yTur,'tur'],[yPlT,'plan'],[yTk,'tk'],[ySon,'son']].forEach(([el,k])=>el.addEventListener('input',()=>{KY.man[k]=1;yOn(el,0)}));yTur.onchange=()=>{KY.man.tur=1;yOn(yTur,0)};
+yS.innerHTML='<option value="">Sorumlu seçin</option>'+['Yıldırım','Tuna','Hakan'].map(n=>`<option>${n}</option>`).join('');yTur.innerHTML=Object.entries(FTUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+const isoGun=v=>new Date(v+'T09:00:00').toISOString();
+yKay.onclick=async()=>{clearTimeout(KY.tm);if(!KY.c)kyCoz();yErr.textContent='';const t=yM.value.trim();
+if(yKu.value.trim()&&!KY.ku||yKi.value.trim()&&!KY.ki){yErr.textContent='Kurum/kişiyi listeden seçin, "+ Yeni ekle" ile ekleyin ya da alanı boşaltın.';return}
+if(!KY.ku&&!KY.ki){yErr.textContent='Kurum veya kişi seçin.';yKu.focus();return}if(!yS.value){yErr.textContent='Sorumlu seçin.';yS.focus();return}
+const pl=KY.durum==='planlandi';if(pl&&!yPlT.value){yErr.textContent='Planlanan tarihi seçin.';return}
+const row={tur:yTur.value||'ziyaret',durum:KY.durum,kurum_id:KY.ku,kisi_id:KY.ki,urunler:[...KY.ur],ozet:t?t.split('\n')[0].slice(0,140):null,ham_metin:t||null,sonraki_adim:ySon.value.trim()||null,takip_tarihi:yTk.value||null,sorumlu:yS.value,kaynak:'manuel'};
+if(pl)row.planlanan_tarih=isoGun(yPlT.value);else row.gerceklesen_tarih=new Date().toISOString();
+yKay.disabled=true;yKay.textContent='Kaydediliyor…';const {data,error}=await sb.from('faaliyetler').insert(row).select().single();yKay.disabled=false;yKay.textContent='Kaydet';
+if(error){yErr.textContent='Kaydedilemedi: '+(error.code==='23514'?'Geçersiz alan değeri.':error.message);return}
+F[data.id]=data;KY.son=data.id;kySifir();kyTk();ilKart();yOk.hidden=false;yOkM.textContent='Kaydedildi'+(KU[data.kurum_id]?': '+KU[data.kurum_id].ad:'')+'.';yGeri.hidden=false;
+clearTimeout(KY.gt);KY.gt=setTimeout(()=>{yGeri.hidden=true;KY.son=null},1e4);yM.focus()};
+// Geri al: yalnızca bu oturumda az önce oluşturulan kayıt, 10 sn içinde
+yGeri.onclick=async()=>{const id=KY.son;if(!id)return;yGeri.disabled=true;const {error}=await sb.from('faaliyetler').delete().eq('id',id);yGeri.disabled=false;
+if(error){yOkM.textContent='Geri alınamadı: '+error.message;return}const d=F[id];delete F[id];KY.son=null;clearTimeout(KY.gt);yGeri.hidden=true;yOkM.textContent='Kayıt geri alındı.';
+if(d&&!yM.value.trim()){yM.value=d.ham_metin||'';kyCoz();if(d.kurum_id)kyKu(d.kurum_id,1);if(d.kisi_id)kyKi(d.kisi_id,1)}kyTk();ilKart()};
+yM.onkeydown=k=>{if(k.key==='Enter'&&(k.ctrlKey||k.metaKey)){k.preventDefault();yKay.click()}};
+// Takiplerim: takip ≤ bugün+7, iptal değil, sorumlu ben; aynı kurum/kişide sonra gerçekleşmiş faaliyet varsa kapanmış sayılır
+const faKap=f=>Object.values(F).some(g=>g.id!==f.id&&g.durum==='gerceklesti'&&g.created_at>f.created_at&&(f.kurum_id?g.kurum_id===f.kurum_id:f.kisi_id&&g.kisi_id===f.kisi_id));
+function kyTk(){if(FA!==true){yTkL.innerHTML=`<span class="stats">${esc(FA===null?'Takipler yükleniyor…':faErr)}</span>`;return}
+const b=ben(),s=ymd(czD(new Date(),7)),bg=bugun();if(!b){yTkL.innerHTML='<span class="stats">Takipler sorumlu adına göre listelenir; bu hesap Yıldırım/Tuna/Hakan değil.</span>';return}
+const L=Object.values(F).filter(f=>f.takip_tarihi&&f.takip_tarihi<=s&&f.durum!=='iptal'&&f.sorumlu===b&&!faKap(f)).sort((x,y)=>x.takip_tarihi<y.takip_tarihi?-1:1);
+yTkL.innerHTML=L.length?'':'<span class="stats">Önümüzdeki 7 günde takibiniz yok.</span>';
+L.forEach(f=>{const r=document.createElement('div'),g=f.takip_tarihi<bg;r.className='krow';r.tabIndex=0;r.setAttribute('role','button');
+r.innerHTML=`<span></span><span class="pill${g?' late':f.takip_tarihi===bg?' today':''}">${g?'Gecikti · ':''}${fmt(f.takip_tarihi)}</span>`;
+r.firstChild.textContent=[KU[f.kurum_id]&&KU[f.kurum_id].ad,KI[f.kisi_id]&&KI[f.kisi_id].ad,f.sonraki_adim||f.ozet].filter(Boolean).join(' · ');
+r.title='Bu kurum için yeni kayıt başlat';r.onclick=()=>{if(f.kurum_id)kyKu(f.kurum_id,1);if(f.kisi_id)kyKi(f.kisi_id,1);yM.focus();scrollTo(0,0)};r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};yTkL.appendChild(r)})}
+// Kurum paneli zaman çizelgesi (ilKur'dan çağrılır)
+const fTar=f=>f.durum==='planlandi'?f.planlanan_tarih:f.gerceklesen_tarih||f.created_at;
+function faTl(kid){const x=document.createElement('div');x.className='ftl';if(FA!==true){if(FA===null)x.innerHTML='<span class="stats">Faaliyetler yükleniyor…</span>';return x}
+const L=Object.values(F).filter(f=>f.kurum_id===kid).sort((a,b)=>(fTar(b)||'').localeCompare(fTar(a)||''));
+x.innerHTML='<div class="stats">Faaliyetler</div>'+(L.length?'':'<span class="stats">Bu kurumda faaliyet kaydı yok.</span>');
+L.slice(0,30).forEach(f=>{const e=document.createElement('div');e.className='fti';const d=fTar(f),t=f.ozet||f.ham_metin||'';
+e.innerHTML=`<div class="meta"><span>${d?new Date(d).toLocaleDateString('tr-TR'):''}</span><span class="pill">${esc(FTUR[f.tur]||f.tur)}</span>${f.durum!=='gerceklesti'?`<span class="pill">${f.durum==='planlandi'?'Planlandı':'İptal'}</span>`:''}${f.sorumlu?`<span>${esc(f.sorumlu)}</span>`:''}${KI[f.kisi_id]?`<span>${esc(KI[f.kisi_id].ad)}</span>`:''}</div><div class="ftx"></div>${f.sonraki_adim?'<div class="stats fsn"></div>':''}`;
+e.querySelector('.ftx').textContent=t.length>120?t.slice(0,120)+'…':t;e.querySelector('.ftx').title=t;const sn=e.querySelector('.fsn');if(sn)sn.textContent='Sonraki: '+f.sonraki_adim+(f.takip_tarihi?' ('+fmt(f.takip_tarihi)+')':'');x.appendChild(e)});
+if(L.length>30)x.insertAdjacentHTML('beforeend',`<span class="stats">+${L.length-30} eski kayıt</span>`);return x}
+function kyAc(){vKayit.hidden=false;yYok.hidden=FA!==false;yYok.textContent=FA===false?faErr:'';yForm.hidden=FA===false;kyTk();if(!yS.value)yS.value=ben();if(matchMedia('(min-width:861px)').matches)yM.focus()}
+async function loadF(){const {data,error}=await sb.from('faaliyetler').select('*').order('created_at',{ascending:false}).limit(2000);
+if(error){FA=false;faErr=/faaliyetler|schema cache|does not exist/i.test(error.message||'')?'Faaliyet kayıtları bu veritabanında yok.':'Faaliyetler alınamadı: '+error.message;
+tKayit.hidden=/yok\.$/.test(faErr);if(tKayit.hidden&&!vKayit.hidden)show('map');else if(!vKayit.hidden)kyAc();ilKart();return}
+Object.keys(F).forEach(k=>delete F[k]);data.forEach(f=>F[f.id]=f);FA=true;tKayit.hidden=false;if(!vKayit.hidden)kyAc();else if(location.hash==='#kayit')show('kayit');kyTk();ilKart()}
+sb.channel('faaliyetler').on('postgres_changes',{event:'*',schema:'public',table:'faaliyetler'},p=>{if(FA!==true)return;
+if(p.eventType==='DELETE')delete F[p.old.id];else F[p.new.id]=p.new;kyTk();ilKart()}).subscribe();
+tKayit.onclick=()=>show('kayit');addEventListener('hashchange',()=>{if(location.hash==='#kayit'&&vKayit.hidden)show('kayit')});
+kySifir();
+// start() bu dosya yüklenmeden çalışmış olabilir
+if(me.textContent)loadF()
