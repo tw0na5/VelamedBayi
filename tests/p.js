@@ -13,7 +13,10 @@ a5:{tur:'demo',durum:'iptal',planlanan_tarih:t(3,9),created_at:t(-3,9),kurum_id:
 a6:{tur:'demo',durum:'planlandi',planlanan_tarih:t(-5,9),created_at:t(-9,9),kurum_id:'k2',ozet:'gecmis plan',sorumlu:'Yıldırım'},
 a7:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(-1,23,59),created_at:t(-1,23,59),kurum_id:'k2',ozet:'onceki hafta',sorumlu:'Yıldırım'},
 a8:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(1,14),created_at:t(1,14),kurum_id:null,kisi_id:'p2',ozet:'kurumsuz kisi',sonuc:'notr',sorumlu:'Tuna'},
-a9:{tur:'egitim',durum:'gerceklesti',gerceklesen_tarih:t(0,1),created_at:t(0,1),kurum_id:'k2',ozet:'pazartesi gece',sonuc:'olumsuz',sorumlu:'Yıldırım'}};
+a9:{tur:'egitim',durum:'gerceklesti',gerceklesen_tarih:t(0,1),created_at:t(0,1),kurum_id:'k2',ozet:'pazartesi gece',sonuc:'olumsuz',sorumlu:'Yıldırım'},
+a10:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(-20,10),created_at:t(-20,10),kurum_id:'k5',ozet:'eski acik takip',takip_tarihi:g(-20),sonraki_adim:'Eski takip',sorumlu:'Tuna'},
+a11:{tur:'demo',durum:'iptal',planlanan_tarih:t(-15,9),created_at:t(-16,9),kurum_id:'k5',ozet:'iptal takip',takip_tarihi:g(-15),sorumlu:'Tuna'},
+a12:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(-10,10),created_at:t(-10,10),kurum_id:'k6',ozet:'pazartesi takibi',takip_tarihi:g(0),sonraki_adim:'Pzt ara',sorumlu:'Hakan'}};
 Object.entries(X).forEach(([id,f])=>F[id]=Object.assign({id,urunler:[]},f));
 show('rapor');ok(!vRapor.hidden&&vMap.hidden&&location.hash==='#rapor'&&tRapor.getAttribute('aria-selected')==='true','rapor ekrani acildi');
 const V=rpVeri(m,''),ids=a=>a.map(f=>f.id).sort();
@@ -22,18 +25,26 @@ ok(V.G.length===4&&V.P.length===1&&V.I.length===1&&V.ku===3,'ozet: 4 gerceklesen
 ok(J(V.tr)===J({egitim:1,demo:1,ziyaret:2})||V.tr.demo===1&&V.tr.ziyaret===2&&V.tr.egitim===1,'tur dagilimi '+J(V.tr));
 ok(V.sn.olumlu===1&&V.sn.notr===1&&V.sn.olumsuz===1&&V.sn._===1,'sonuc dagilimi (girilmemis ayri) '+J(V.sn));
 ok(V.gr.find(x=>x.k==='k3').L.some(f=>f.id==='a8'),'kurumsuz faaliyet kisinin kurumunda gruplandi');
-ok(V.TK.some(f=>f.id==='a1')&&!V.TK.some(f=>f.id==='f1'),'takip gereken: bu hafta acilan takip var, 2020 takibi yok');
-const gp=ids(V.GP),beklenen=['a6'].concat(g(2)<bugun()?['a4']:[]).sort();ok(J(gp)===J(beklenen),'gerceklesmemis plan '+J(gp)+' beklenen '+J(beklenen));
+ok(V.TK.some(f=>f.id==='a1')&&!V.TK.some(f=>f.id==='f1'),'takip gereken: bu hafta acilan takip var, kapanmis 2020 takibi yok');
+ok(V.TK.some(f=>f.id==='a10')&&!V.TK.some(f=>f.id==='a11')&&V.gc(g(-20)),'hafta oncesi acik takip gecikmis olarak listede, iptal yok');
+const tkR=nm=>[...rpI.querySelectorAll('table')].pop()&&[...rpI.querySelectorAll('tr')].find(r=>r.textContent.includes(nm));
+ok(J(ids(V.GP))===J(['a6'])&&!V.GP.some(f=>V.P.includes(f)),'gerceklesmemis plan yalniz onceki haftalar, bekleyenle tekrar yok: '+J(ids(V.GP)));
+ok(/seçili haftadan önceki/.test(rpI.textContent),'gerceklesmemis plan basligi onceki hafta diyor');
+ok(!rpKv.hidden&&/hasta adı\/kimlik yazmayın/.test(rpKv.textContent)&&!!rpKv.offsetParent,'KVKK uyarisi gorunur');
+ok(/Gecikmiş · /.test((tkR('Cerrahpaşa')||{}).textContent||''),'eski takip Gecikmis etiketli');
+ok(/Gecikmiş/.test((tkR('Gazi')||{}).textContent||'')===(g(0)<bugun()),'bu hafta: gecikme bugune gore');
 const H=rpI.innerHTML;ok(!/GIZLI_HAM/.test(H)&&!/GIZLI_HAM/.test(rpI.textContent),'KVKK: ham_metin raporda yok');
 ok(!window.__x&&!rpI.querySelector('img')&&/&lt;img/.test(H),'XSS ozet kacirildi');
 ok(rpI.querySelectorAll('.rpz .cbx').length===6&&/İbni Sina/.test(rpI.textContent)&&/Casibrain BR-100, Diğer/.test(rpI.textContent)&&/Teklif gönder/.test(rpI.textContent),'kutucuklar ve kurum tablosu dolu');
 ok(rpB.disabled&&/bu hafta/.test(rpBas.textContent),'bu hafta varsayilan');
-rpSo.value='Hakan';rpSo.onchange();ok(rpI.querySelectorAll('.rpk').length===1&&/Bilkent/.test(rpI.textContent)&&!/İbni Sina/.test(rpI.querySelector('.rpk').textContent),'sorumlu filtresi Hakan');rpSo.value='';rpSo.onchange();
-rpO.click();const Vo=rpVeri(RP.w,'');ok(J(ids(Vo.H))===J(['a6','a7'])&&!rpB.disabled,'onceki hafta: '+J(ids(Vo.H)));rpS.click();rpS.click();ok(J(ids(rpVeri(RP.w,'').H))===J(['a3']),'sonraki hafta');rpB.click();ok(ymd(RP.w)===ymd(m),'bu haftaya donus');
+F.a13={id:'a13',urunler:[],tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(2,10),created_at:t(2,10),kurum_id:'k2',ozet:'sorumsuz',sorumlu:null};
+rpSo.value='Hakan';rpSo.onchange();ok(/sorumlusu boş kayıtlar bu filtrede gösterilmez \(bu hafta 1 kayıt\)/.test(rpI.textContent)&&!/sorumsuz/.test(rpI.textContent),'sorumlu filtresi: bos sorumlu notu');ok(rpI.querySelectorAll('.rpk').length===1&&/Bilkent/.test(rpI.textContent)&&!/İbni Sina/.test(rpI.querySelector('.rpk').textContent),'sorumlu filtresi Hakan');delete F.a13;rpSo.value='';rpSo.onchange();ok(!document.getElementById('rpBos'),'tumu: not yok');
+rpO.click();const Vo=rpVeri(RP.w,'');ok(J(ids(Vo.H))===J(['a6','a7'])&&!rpB.disabled,'onceki hafta: '+J(ids(Vo.H)));
+ok(Vo.gc(g(-1))&&!Vo.gc(g(0))&&!/Gecikmiş/.test((tkR('Gazi')||{}).textContent||'x')&&!!tkR('Gazi'),'gecmis hafta: gecikme hafta sonuna gore (Pzt takibi gecikmis degil)');rpS.click();rpS.click();ok(J(ids(rpVeri(RP.w,'').H))===J(['a3']),'sonraki hafta');rpB.click();ok(ymd(RP.w)===ymd(m),'bu haftaya donus');
 rpX.click();const u=new Uint8Array(await blob.arrayBuffer()),tx=await blob.text(),ln=tx.replace(/^﻿/,'').split('\r\n');
 ok(u[0]===0xEF&&u[1]===0xBB&&u[2]===0xBF,'CSV BOM');ok(ln[0].split(';').length===13&&/^"Bölüm";"Kurum"/.test(ln[0]),'CSV 13 kolon');
 ok(ln.some(l=>l.includes('"\'=HYPERLINK(""x"")"')),'CSV formul enjeksiyonu kapali');ok(!/GIZLI_HAM/.test(tx),'CSV ham_metin yok');
-ok(ln.filter(l=>/^"Hafta"/.test(l)).length===6&&ln.some(l=>/^"Takip gereken"/.test(l))&&ln.some(l=>/^"Gerçekleşmemiş plan"/.test(l)),'CSV bolumler');
+ok(ln.filter(l=>/^"Hafta"/.test(l)).length===6&&ln.some(l=>/^"Takip gereken"/.test(l))&&ln.some(l=>/^"Gerçekleşmemiş plan \(önceki\)"/.test(l)),'CSV bolumler');
 rpP.click();ok(pr===1&&document.body.classList.contains('rpPr'),'yazdir cagrildi, print sinifi');dispatchEvent(new Event('afterprint'));ok(!document.body.classList.contains('rpPr'),'afterprint sinif kaldirildi');
 FA=null;rpCiz();ok(/yükleniyor/.test(rpI.textContent)&&rpX.disabled,'yukleniyor durumu');
 FA=false;faErr='Faaliyetler alınamadı: ağ hatası';rpCiz();ok(!rpYok.hidden&&/ağ hatası/.test(rpYok.textContent)&&!tRapor.hidden&&!vRapor.hidden,'hata mesaji, sekme acik');
