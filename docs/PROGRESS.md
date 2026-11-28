@@ -36,3 +36,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-102 de şema değişikliği gerektirdiği için aynı engele takılır.
 - 003 kullanıcı tarafından SQL Editor'de çalıştırıldı; doğrulandı (tablo + fonksiyon), `supabase.sql`'e işlendi, B-006 kapandı, canlıda.
 - Not: `apply_migration` reddi yerel izinden değil. İzin `settings.local.json`'da var, buna rağmen "declined" geliyor. `execute_sql` ve 002 (sadece sütun ekleme) geçti; fonksiyon oluşturan 001/003 reddedildi. Muhtemelen Supabase bağlayıcısının kendi onayı istiyor ve bu onay VS Code'da görünmüyor.
+
+## Altyapı: migration yolu (2026-11-28)
+- MCP `apply_migration` engeli Supabase CLI ile aşıldı. Kullanıcı CLI'ı kurdu ve erişim anahtarını kendi ortam değişkenine kaydetti (repoda yok).
+- Uygulama: `supabase db query --remote --yes -f migrations/NNN_*.sql`. Doğrulama: `--read-only`. Test: 003 tekrar uygulandı, değişiklik yok, doğrulandı.
+- Kullanıcı migration'ların sormadan uygulanmasını onayladı. Veri silen işlemler yine sorulur.
+- Sıradaki: B-102 kurum/kişi modeli.
