@@ -69,3 +69,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Kod incelemesi 5 bulgu → düzeltildi. QA GEÇTİ: mock 215 PASS + 1 bilinen FAIL (B-207), saldırı testi 15/15. Canlı şema SELECT ile sütunlar doğrulandı. Gerçek girişli ekran testi yapılmadı (qa-test şifresi bulutta yok).
 - **main'e alma ENGEL:** `git push origin HEAD:main` otomatik izin sınıflandırıcısı tarafından reddedildi. Branch push edildi, main'e alma kullanıcı onayı/elle yapılmalı (fast-forward mümkün).
 - Açık: B-210. Sonraki: B-007 KVKK, B-207, B-205/B-106; Trello (B-104) yerel dosya gerektirir.
+
+## Bulut oturumu 2026-11-28 (ikinci çalışma, branch `gelistirme/iterasyon-6`)
+- Çakışma kontrolü temiz. Yeni geliştirme yapılmadı: B-200 QA GEÇTİ ama hâlâ main'de değil (main = 45b4471, iterasyon-6 = 3 commit önde, fast-forward mümkün).
+- `git push origin HEAD:main` otomatik izin sınıflandırıcısı tarafından yine reddedildi; dolanılmadı.
+- **Kullanıcı eylemi:** `git push origin gelistirme/iterasyon-6:main` (yerelde) ya da GitHub'da branch'i main'e birleştirin. Sonra B-200 canlıda sayılır.
+- Sonraki: B-007 KVKK, B-207, B-205/B-106.
