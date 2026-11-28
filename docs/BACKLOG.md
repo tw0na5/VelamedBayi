@@ -20,7 +20,7 @@
 | B-101 | Kartı kişiye atama (`atanan`). Şu an "sorumlu" filtresi kartın ilinin sorumlusuna bakıyor, kişiye değil. | 03/09 | ✔ iterasyon 3 |
 | B-102 | Kurum ve kişi tabloları (hastane/klinik/bayi ayrı), kart ↔ kurum ↔ kişi ilişkisi | 02/09 | ✔ iterasyon 5 |
 | B-103 | Faaliyet türü ve sonuç alanları (ziyaret, demo, eğitim, kurulum, teslim, servis) | 03 | ✔ iterasyon 5 |
-| B-104 | Trello ham içe aktarma ve doğrulama kuyruğu. Kaynak kart URL'si korunur. | 10 | ☐ B-102'ye bağlı |
+| B-104 | Trello ham içe aktarma ve doğrulama kuyruğu. Kaynak kart URL'si korunur. | 10 | ✔ 2026-11-28 (1.436 faaliyet, 1.061 doğrulama bekliyor) |
 | B-105 | Demo cihaz ve seri no takibi | 05 | ✔ iterasyon 5 (Casibrain/SafeLM envanteri aktarıldı) |
 | B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ☐ |
 | B-107 | Oturum süresi dolunca kullanıcıyı girişe döndürmek (`onAuthStateChange`) | 08 | ✔ iterasyon 2 (yayın bekliyor) |
