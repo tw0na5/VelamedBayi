@@ -18,3 +18,10 @@
 - **K-006 Excel dışa aktarma CSV olarak yapılır.**
   - Karar: `;` ayraç ve UTF-8 BOM kullanılır.
   - Neden: Kütüphane gerekmiyor, Türkçe Excel doğru açıyor. Gerçek .xlsx gerekirse B-200 kapsamında SheetJS değerlendirilecek.
+
+## 2026-11-28 · Trello aktarımı (B-104) kullanıcı kararları
+- "TAMAMLANDI - Erkan" listesi (526 kart): **Erkan sorumlu listesine eklenir**; bu kartlar Erkan'a yazılır. Diğer kartlarda sorumlu = pano sahibi (Tuna/Hakan).
+- Tamamlandı listesindeki gelecek zamanlı kartlar (642): **gerçekleşti sayılır**, tarih = Trello tamamlanma tarihi (`dateCompleted`; toplu işaretleme nedeniyle yaklaşık).
+- Ürün listesine **Ağrı monitörü** eklenir (Timpel ve Virtus/IPV eklenmez).
+- "Onkoloji" **ayrı hastanedir** (Etlik/Bilkent birimi değil).
+- Ham Trello verisi `trello_ham` tablosunda (RLS'li) tutulur; JSON dosyaları ve üretilen SQL repoya girmez.
