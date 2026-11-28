@@ -250,8 +250,8 @@ tMap.onclick=()=>show('map');tBoard.onclick=()=>show('board');
 const sorted=d=>Object.values(K).filter(c=>c.durum===d).sort((a,b)=>a.sira-b.sira);
 function tarihOk(c){const z=fZ.value,t=c.tarih,b=bugun();
 return !z||(z==='gec'?gecik(c):z==='bugun'?t===b:z==='hafta'?!!t&&t>=b&&t<=haftaSonu()&&c.durum!=='tamam':!t)}
-function visible(c){const q=fQ.value.trim().toLocaleLowerCase('tr');
-return(!fIl.value||c.il===fIl.value)&&(!fSor.value||atOf(c)===fSor.value)&&tarihOk(c)&&(!q||(c.baslik+' '+(c.aciklama||'')+' '+c.il+' '+kuAd(c)).toLocaleLowerCase('tr').includes(q))}
+function visible(c){const q=norm(fQ.value);
+return(!fIl.value||c.il===fIl.value)&&(!fSor.value||atOf(c)===fSor.value)&&tarihOk(c)&&(!q||norm(c.baslik+' '+(c.aciklama||'')+' '+c.il+' '+kuAd(c)).includes(q))}
 // Görünen kartları Excel'in Türkçe ayarlarıyla açılan CSV olarak indir (; ayraç, UTF-8 BOM)
 xls.onclick=()=>{const q=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
 const rows=DUR.flatMap(([d])=>sorted(d).filter(visible)).map(c=>[c.baslik,c.il,atOf(c),DN[c.durum],fmt(c.tarih),gecik(c)?'Evet':'',c.aciklama,new Date(c.created_at).toLocaleString('tr-TR'),(c.kurum_id&&KU[c.kurum_id]||{}).ad,(c.kisi_id&&KI[c.kisi_id]||{}).ad]);
