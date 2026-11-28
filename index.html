@@ -93,8 +93,8 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 .pill.ku{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kac{display:flex;flex-direction:column;gap:4px;margin:0 0 4px 12px}.kac .krow{font-size:.85rem}
 .kyb{font:600 .95rem var(--body);border:0;border-radius:8px;padding:9px 16px;background:var(--t);color:#fff;cursor:pointer;min-height:44px}.kyb[aria-selected="true"]{outline:2px solid var(--fg);outline-offset:2px}
-#vKayit{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}#vKayit[hidden]{display:none}#yForm{display:flex;flex-direction:column;gap:10px}
-#yM{font:1.05rem/1.45 var(--body);min-height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);resize:vertical;text-transform:none;letter-spacing:0}
+#vKayit{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}#vKayit[hidden]{display:none}#yForm{display:flex;flex-direction:column;gap:10px}
+#yM{font:1.1rem/1.4 var(--body);min-height:52px;height:52px;box-sizing:border-box;max-height:40vh;padding:13px 14px;flex:1;min-width:0;resize:none;box-shadow:0 1px 3px var(--shadow);border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);resize:vertical;text-transform:none;letter-spacing:0}
 .kvkk{font-size:.8rem;color:var(--y)}.ycip{display:flex;flex-wrap:wrap;gap:6px}.ycip .chip{min-height:36px}.ycip .chip[aria-pressed="false"]{opacity:1}.ycip .chip[aria-pressed="true"]{border-color:var(--t);background:var(--overbg)}
 .oner{border-style:dashed!important;border-color:var(--t)!important;background:var(--overbg)!important}.ytg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;border:1px solid transparent;border-radius:8px;padding:2px}
 .ytg button.b{min-height:44px;flex:1}.ytg button[aria-pressed="true"]{background:var(--t);color:#fff;border-color:var(--t)}#yKay{min-height:52px;font-size:1.05rem}
@@ -125,6 +125,29 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 @media(max-width:640px){.rpt thead{display:none}.rpt tr{display:block;padding:4px 0;border-bottom:1px solid var(--line)}.rpt td{display:block;border:0;padding:1px 0}.rpt td:empty{display:none}.rpt td[data-l]::before{content:attr(data-l) ": ";color:var(--mut)}}
 @media print{body.rpPr{--bg:#fff;--panel:#fff;--fg:#000;--mut:#444;--line:#bbb;--overbg:#eee;background:#fff;color:#000;padding:0}body.rpPr>:not(#vRapor),body.rpPr .rpc{display:none!important}body.rpPr #vRapor{max-width:none}body.rpPr .rpz{grid-template-columns:repeat(6,1fr)}
 .rpk{break-inside:avoid-page}.rpt{font-size:8.5pt}.rpt thead{display:table-header-group}.rpt tr{display:table-row}.rpt td,.rpt td:empty{display:table-cell;border-bottom:1px solid #bbb}.rpt td[data-l]::before{content:none}}
+/* Pano merkezli ana ekran: başlık, ☰ menü, yazıp ekle, kişi sütunları, kart, sağdan detay paneli */
+header.ph{flex-wrap:nowrap;gap:10px;justify-content:flex-start;position:sticky;top:0;z-index:12;background:var(--bg);padding:10px 0;margin-bottom:8px}header.ph h1{font-size:1.2rem;white-space:nowrap}
+#pnQ{flex:1;min-width:0;max-width:520px;min-height:40px}.ph .who{white-space:nowrap;margin-left:auto}.ph .leg{flex-wrap:nowrap;overflow-x:auto}
+@media(max-width:640px){header.ph{flex-wrap:wrap}#pnQ{order:5;flex-basis:100%;max-width:none}.ph .leg{order:6;flex-basis:100%}}
+.mnw{position:relative}#mnB{min-width:44px;min-height:40px;font-size:1.1rem}.mnl{position:absolute;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(10,15,22,.18);display:flex;flex-direction:column;min-width:170px;padding:4px;z-index:15}
+.mnl button{font:inherit;color:var(--fg);background:none;border:0;text-align:left;padding:10px 12px;border-radius:6px;cursor:pointer;min-height:42px}.mnl button:hover,.mnl button:focus-visible{background:var(--bg)}
+.yzr{display:flex;gap:8px;align-items:stretch}.yzr .b{min-width:72px;font-size:1rem}.ydet{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 8px var(--shadow)}
+.pnf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.pnf .b{min-height:36px}.pnfl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.pnfl>select,.pnfl>input{flex:1 1 150px;min-width:0;min-height:38px}
+.pnb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:12px;overflow-x:auto;align-items:start;padding-bottom:12px}
+@media(max-width:640px){.pnb{grid-auto-columns:calc(100vw - 44px);scroll-snap-type:x mandatory;scroll-padding:0 2px}.pcol{scroll-snap-align:start}}
+.pcol{gap:6px;transition:background .15s}.pcol.over{background:var(--overbg)}.pch{display:flex;gap:7px;align-items:center;min-width:0}
+.pgh{font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:8px 4px 0;display:flex;gap:6px}.pgh small{font-weight:500}.pgh.gec{color:var(--y)}.pgh.bug{color:var(--t)}
+.pk{position:relative;border-left-color:transparent;gap:5px;box-shadow:0 1px 2px var(--shadow)}.pk .tt{padding-right:26px}.pk.gec{border-left-color:var(--y)}.pk.bit .tt{color:var(--mut)}.pk:focus-visible{outline:2px solid var(--t);outline-offset:1px}.pk.yeni{animation:pkY 1.6s ease-out}
+@keyframes pkY{from{box-shadow:0 0 0 3px var(--t)}to{box-shadow:0 1px 2px var(--shadow)}}
+.pkm{font-size:.82rem;color:var(--mut);overflow-wrap:anywhere}.pkok{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--h);cursor:pointer;font-weight:700;opacity:0;transition:opacity .12s}
+.pk:hover .pkok,.pk:focus-within .pkok,.pkok:focus-visible{opacity:1}@media(hover:none){.pkok{opacity:.85}}.pkok:hover{background:var(--h);color:#fff}
+.uc{font-size:.7rem;border-radius:99px;padding:1px 7px;color:#fff;white-space:nowrap}.u0{background:#1f6fd1}.u1{background:#7c5cc4}.u2{background:#1f9d6b}.u3{background:#b7791f}.u4{background:#c2417a}.u5{background:#d9481c}.u6{background:#5f6b7a}
+.ptam{font:500 .82rem var(--body);border:0;background:none;color:var(--mut);text-align:left;padding:8px 4px 4px;cursor:pointer;border-top:1px solid var(--line);margin-top:6px}.ptam:hover{color:var(--fg)}.pbos{padding:6px 4px}
+dialog.drw{margin:0 0 0 auto;height:100%;max-height:none;width:min(480px,100vw);max-width:100vw;border-radius:0;border-width:0 0 0 1px;animation:drw .18s ease-out}dialog.drw form{gap:10px;padding:16px 18px 28px}
+@keyframes drw{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}@media(max-width:600px){dialog.drw{width:100vw;border:0}}
+.pdh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;position:sticky;top:-16px;background:var(--panel);padding:4px 0;z-index:1}.pdh h2{overflow-wrap:anywhere}.pdta{align-items:center}
+.pdtm{background:var(--h)!important;color:#fff!important;border-color:var(--h)!important;min-height:48px;font-size:1.05rem;flex:1 1 200px}.pdhm{white-space:pre-line;font-size:.88rem;padding:6px 0}.pdg{margin:8px 0 2px;font-size:.95rem}
+.pdo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pdo>span{overflow-wrap:anywhere}.pdo .b{min-height:36px}.pdn{font-size:.82rem;color:var(--mut);overflow-wrap:anywhere}#pdGc .fti{cursor:pointer}#pdGc .fti:hover{background:var(--bg)}
 </style>
 </head><body>
 <div class="login" id="login"><form id="lf"><h1>Bayi Sorumluluk Haritası</h1>
@@ -139,8 +162,10 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <label>Referans kodu<input id="rk" autocomplete="off" required></label>
 <button class="b p" type="submit">Kayıt ol</button><div class="err" id="rerr"></div>
 <button class="b" type="button" id="toLog">Girişe dön</button></form></div>
-<header><h1>Bayi Sorumluluk Haritası</h1><nav class="tabs" role="tablist"><button role="tab" id="tMap" aria-selected="true">Harita</button><button role="tab" id="tBoard" aria-selected="false">İş Panosu</button><button role="tab" id="tCihaz" aria-selected="false" hidden>Cihazlar</button><button role="tab" id="tRapor" aria-selected="false" hidden>Rapor</button><button role="tab" id="tDogrula" aria-selected="false" hidden>Doğrula</button></nav><button role="tab" class="kyb" id="tKayit" aria-selected="false" hidden>+ Hızlı kayıt</button><div class="leg" id="leg"></div><div class="who"><span id="me"></span><button class="b" id="out">Çıkış</button></div></header>
-<div class="wrap" id="vMap">
+<header class="ph"><button class="b" type="button" id="pGeri" hidden>← Pano</button><h1>Velamed</h1><input id="pnQ" type="search" placeholder="Ara: kart, kurum, kişi, ürün" aria-label="Kartlarda ara (tamamlananlar dahil)" autocomplete="off"><div class="leg" id="leg" hidden></div><span class="who">Ben: <b id="me"></b></span>
+<div class="mnw"><button class="b" type="button" id="mnB" aria-haspopup="menu" aria-expanded="false" aria-controls="mnL" aria-label="Menü">☰</button><div class="mnl" id="mnL" role="menu" hidden><button type="button" role="menuitem" data-v="map">Harita</button><button type="button" role="menuitem" data-v="cihaz" id="mCihaz" hidden>Cihazlar</button><button type="button" role="menuitem" data-v="rapor" id="mRapor" hidden>Rapor</button><button type="button" role="menuitem" id="out">Çıkış</button></div></div>
+<div hidden><button id="tMap"></button><button id="tBoard"></button><button id="tCihaz" hidden></button><button id="tRapor" hidden></button><button id="tKayit" hidden></button></div></header>
+<div class="wrap" id="vMap" hidden>
 <div class="map"><svg viewBox="0 0 1000 428" id="svg" role="img" aria-label="Türkiye il haritası"></svg><div id="tip">Bir ile tıklayın.</div><div class="stats" id="stats"></div><div class="stats" id="sync"></div></div>
 <aside id="side"><p style="color:var(--mut)">Haritadan bir il seçin. Sorumluyu, bayi bilgilerini ve yapılan işleri buradan girebilirsiniz.</p></aside>
 </div>
@@ -148,17 +173,19 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <div class="btool"><select id="fIl" aria-label="İl filtresi"></select><select id="fSor" aria-label="Sorumlu filtresi"><option value="">Tüm sorumlular</option><option>Yıldırım</option><option>Tuna</option><option>Hakan</option><option>Erkan</option></select><select id="fZ" aria-label="Tarih filtresi"><option value="">Tüm tarihler</option><option value="gec">Gecikmiş</option><option value="bugun">Bugün</option><option value="hafta">Bu hafta</option><option value="yok">Tarihsiz</option></select><input id="fQ" placeholder="Kartlarda ara" aria-label="Kartlarda ara"><span class="sp"></span><span class="stats" id="bstat"></span><button class="b" id="xls">Excel'e aktar</button></div>
 <div class="board" id="cols"></div>
 </section>
-<section id="vKayit" hidden><h2 style="margin:0">Hızlı kayıt</h2><div class="err" id="yYok" hidden></div>
-<div id="yForm"><textarea id="yM" maxlength="5000" aria-label="Ne yaptınız?" placeholder="Örn: Bilkent KVC'de Hija hocayla görüştüm, Casibrain demo istiyor, haftaya ara"></textarea><div class="kvkk">Hasta adı/kimlik bilgisi yazmayın. Kesik çizgili alanlar metinden önerildi; kaydetmeden önce kontrol edin.</div>
+<section id="vPano"><section id="vKayit"><div class="err" id="yYok" hidden></div>
+<div id="yForm"><div class="yzr"><textarea id="yM" rows="1" maxlength="5000" aria-label="Yazıp ekle" placeholder="Yazıp ekle: Bilkent'te Hija hoca, Casibrain demo, haftaya ara"></textarea><button class="b p" type="button" id="yOnz">Ekle</button></div>
+<div class="ydet" id="yDet" hidden><div class="kvkk">Hasta adı/kimlik yazmayın. Kesik çizgili alanlar metinden önerildi; kontrol edin.</div>
 <div class="two"><div class="lab">Kurum<input id="yKu" autocomplete="off" maxlength="200" placeholder="Kurum ara" aria-label="Kurum"><div class="cbl" id="yKuL" hidden></div><div class="ycip" id="yKuC" hidden></div></div><div class="lab">Kişi<input id="yKi" autocomplete="off" placeholder="Kişi ara" aria-label="Kişi"><div class="cbl" id="yKiL" hidden></div><div class="ycip" id="yKiC" hidden></div></div></div>
 <div class="lab">Ürünler<div class="ycip" id="yUr"></div></div>
 <div class="two"><label>Tür<select id="yTur"></select></label><label>Sorumlu<select id="yS"></select></label></div>
 <div class="ytg" id="yDurW" role="group" aria-label="Durum"><button type="button" class="b" id="yYap" aria-pressed="true">Yaptım</button><button type="button" class="b" id="yPla" aria-pressed="false">Planla</button><input type="date" id="yPlT" aria-label="Planlanan tarih" hidden></div>
 <div class="two"><label>Sonraki adım<input id="ySon" maxlength="300" placeholder="İsteğe bağlı"></label><label>Takip tarihi<input type="date" id="yTk"></label></div>
-<div class="err" id="yErr"></div><button class="b p" type="button" id="yKay">Kaydet</button>
-<div id="yOk" hidden><span class="stats" id="yOkM"></span><button class="b" type="button" id="yGeri" hidden>Geri al</button></div></div>
-<div><h3 style="margin:8px 0 4px">Takiplerim <small class="stats">(7 gün)</small></h3><div class="jobs" id="yTkL"></div></div>
-</section>
+<div class="err" id="yErr"></div><div class="row"><button class="b" type="button" id="yVaz">Vazgeç</button><span class="sp"></span><button class="b p" type="button" id="yKay">Kaydet</button></div></div>
+<div id="yOk" hidden><span class="stats" id="yOkM"></span><button class="b" type="button" id="yGeri" hidden>Geri al</button></div></div><div id="yTkL" hidden></div></section>
+<div class="pnf"><button class="b" type="button" id="pnFB" aria-expanded="false" aria-controls="pnF">Filtre</button><span class="stats" id="pnSt" aria-live="polite"></span><span class="sp"></span><span class="stats" id="pnMs" aria-live="polite"></span><button class="b" type="button" id="pnGa" hidden>Geri al</button></div>
+<div class="pnfl" id="pnF" hidden><select id="pnFu" aria-label="Ürün"><option value="">Tüm ürünler</option></select><input id="pnFk" list="pnKl" placeholder="Kurum" aria-label="Kurum" autocomplete="off"><datalist id="pnKl"></datalist><select id="pnFt" aria-label="Tür"><option value="">Tüm türler</option></select><label class="cdk"><input type="checkbox" id="pnFb">Sadece benim</label><button class="b" type="button" id="pnFx">Temizle</button></div>
+<div class="pnb" id="pnC"></div></section>
 <section id="vCihaz" hidden><h2 style="margin:0">Cihazlar</h2><div class="err" id="cYok" hidden></div>
 <div class="coz" id="cOz"></div>
 <div class="btool"><input id="cQ" type="search" placeholder="Seri no, kurum veya konum ara" aria-label="Seri no, kurum veya konum ara"><select id="cU" aria-label="Ürün filtresi"></select><select id="cD" aria-label="Durum filtresi"></select><label class="cdk"><input type="checkbox" id="cDg">Doğrulama gerekli</label><span class="sp"></span><span class="stats" id="cSt"></span></div>
@@ -166,8 +193,22 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <section id="vRapor" hidden><h2 style="margin:0">Haftalık faaliyet raporu</h2><div class="stats" id="rpBas"></div><div class="kvkk rpc" id="rpKv">KVKK: Özet rapora girer; hasta adı/kimlik yazmayın.</div><div class="err" id="rpYok" hidden></div>
 <div class="btool rpc"><button class="b" type="button" id="rpO" aria-label="Önceki hafta">‹ Önceki</button><b id="rpH"></b><button class="b" type="button" id="rpS" aria-label="Sonraki hafta">Sonraki ›</button><button class="b" type="button" id="rpB">Bu hafta</button><select id="rpSo" aria-label="Sorumlu filtresi"><option value="">Tüm sorumlular</option><option>Yıldırım</option><option>Tuna</option><option>Hakan</option><option>Erkan</option></select><span class="sp"></span><button class="b" type="button" id="rpX">Excel'e aktar</button><button class="b" type="button" id="rpP">Yazdır / PDF</button></div>
 <div id="rpI"></div></section>
-<section id="vDogrula" hidden><h2 style="margin:0">Faaliyet doğrulama</h2><div class="stats" id="dgBas">Yükleniyor…</div><div class="dgf"><select id="dgV" aria-label="Görünüm"><option value="kurum"></option><option value="il"></option><option value="kvkk"></option><option value="kisi"></option><option value="diger"></option></select><select id="dgS" aria-label="Sorumlu"><option value="">Tüm sorumlular</option></select><select id="dgY" aria-label="Yıl"><option value="">Tüm yıllar</option></select><select id="dgT" aria-label="Tür"><option value="">Tüm türler</option></select><input id="dgQ" type="search" placeholder="Aday / not / özet ara" aria-label="Ara"></div><div class="err" id="dgErr" aria-live="polite"></div><div class="stats" id="dgIn" aria-live="polite"></div><div id="dgL"></div><button type="button" class="b" id="dgMo" hidden>Daha fazla</button>
-<div class="dge" id="dgE" hidden><div class="two"><label class="lab">İl<select id="dgIl"></select></label><div class="lab">Kurum<input id="dgK_" autocomplete="off" maxlength="200" placeholder="Kurum ara (en az 2 harf)" aria-label="Kurum"><div class="cbl" id="dgKL" hidden></div></div></div><div class="dgbt" id="dgOn"></div><div class="err" id="dgEr"></div><div class="dgbt"><button type="button" class="b" id="dgAp" disabled>Bu gruba uygula</button><button type="button" class="b" id="dgEx">Vazgeç</button></div><small class="stats">Kurum yalnızca kurumu boş kayıtlara yazılır; doğrulama işareti ayrıca "Doğrulandı" ile kapatılır.</small></div></section>
+<dialog id="pnDlg" class="drw" aria-labelledby="pdBa"><form id="pdF" method="dialog" novalidate><div class="pdh"><h2 id="pdBa">Kart</h2><button class="b" type="button" id="pdX" aria-label="Kapat">✕</button></div>
+<div class="row pdta"><button class="b pdtm" type="button" id="pdTm">✓ Tamamlandı</button><label class="cdk" id="pdTkW"><input type="checkbox" id="pdTkC">Takip kartı aç</label><button class="b" type="button" id="pdYT" hidden>Takip kartı aç</button></div>
+<div class="cdg" id="pdDg" hidden></div>
+<label>Özet<input id="pdOz" maxlength="300"></label>
+<div class="two"><label>Durum<select id="pdDu"><option value="planlandi">Planlandı</option><option value="gerceklesti">Tamamlandı</option><option value="iptal">İptal</option></select></label><label>Sorumlu<select id="pdSo"></select></label></div>
+<div class="two"><div class="lab">Kurum<input id="pdKu" autocomplete="off" maxlength="200" placeholder="Kurum ara" aria-label="Kurum"><div class="cbl" id="pdKuL" hidden></div></div><div class="lab">Kişi<input id="pdKi" autocomplete="off" aria-label="Kişi"><div class="cbl" id="pdKiL" hidden></div></div></div>
+<div class="lab">Ürünler<div class="ycip" id="pdUr"></div></div>
+<div class="two"><label>Tür<select id="pdTu"></select></label><label>Plan tarihi<input type="date" id="pdPl"></label></div>
+<div class="two"><label>Sonraki adım<input id="pdSn" maxlength="300"></label><label>Takip tarihi<input type="date" id="pdTk"></label></div>
+<div class="two"><label>Yapıldığı tarih<input type="date" id="pdGe"></label><span></span></div>
+<label>Notlar<textarea id="pdNo" rows="3" maxlength="5000"></textarea></label>
+<details id="pdHw" hidden><summary class="stats">Yazılan metin</summary><div class="ftx pdhm" id="pdHm"></div></details>
+<div class="row"><a id="pdLk" target="_blank" rel="noopener noreferrer" hidden>Trello kartını aç ↗</a><span class="sp"></span><span class="stats" id="pdMt"></span></div>
+<div class="err" id="pdEr" aria-live="polite"></div>
+<div class="row"><button class="b" type="button" id="pdSil">Sil</button><span class="sp"></span><button class="b p" type="submit" id="pdKy">Kaydet</button></div>
+<div><h3 class="pdg">Kurum geçmişi</h3><div class="ftl" id="pdGc"></div></div></form></dialog>
 <dialog id="cDlg"><form id="cf" method="dialog"><h2 id="cTi">Set</h2><div class="stats" id="cPs"></div>
 <div class="two"><label>Durum<select id="cfD"></select></label><label>Sorumlu<select id="cfS"><option value="">Yok</option><option>Yıldırım</option><option>Tuna</option><option>Hakan</option><option>Erkan</option></select></label></div>
 <div class="lab">Kurum<input id="cfK" autocomplete="off" maxlength="200" placeholder="Kurum ara (en az 2 harf)" aria-label="Kurum"><div class="cbl" id="cfKL" hidden></div></div>
@@ -225,11 +266,8 @@ side.innerHTML=`<h2>${n}</h2>
 <label>Yetkili kişi<input id="f_yetkili" value="${esc(r.yetkili)}"></label>
 <label>Telefon<input id="f_tel" value="${esc(r.tel)}"></label>
 <label>Notlar<textarea id="f_not">${esc(r.not)}</textarea></label>
-<div><label>İşler</label><div class="jobs" id="jobs"></div></div>
-<div><label>Kurumlar</label><div class="jobs" id="kurs"></div></div>
-<div class="row"><button class="b p" id="j_add">+ Bu ile kart ekle</button><button class="b" id="j_pano">Panoda göster</button></div>`;
+<div><label>Kurumlar</label><div class="jobs" id="kurs"></div></div>`;
 ['s','bayi','yetkili','tel','not'].forEach(k=>{const el=document.getElementById('f_'+k);el.oninput=()=>{r[k]=el.value;save();paint()}});
-j_add.onclick=()=>openCard(null,{il:n});j_pano.onclick=()=>{fIl.value=n;show('board')};
 ilKart();paint()}
 
 const DUR=[['yapilacak','Yapılacak'],['devam','Devam ediyor'],['tamam','Tamamlandı']];const DN=Object.fromEntries(DUR);
@@ -248,7 +286,9 @@ kD.innerHTML=DUR.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const kSo=()=>{const v=kS.value,s=sorOf(kIl.value);kS.innerHTML=`<option value="">İlin sorumlusu (${s||'yok'})</option>`+['Yıldırım','Tuna','Hakan','Erkan'].map(n=>`<option>${n}</option>`).join('');kS.value=v};
 const atOf=c=>c.atanan||sorOf(c.il);
 kIl.onchange=()=>{kSo();if(selKu&&KU[selKu]&&KU[selKu].il!==kIl.value)kuSec(null)};
-function show(v){const b=v==='board',k=v==='kayit'&&!tKayit.hidden,c=v==='cihaz'&&!tCihaz.hidden,r=v==='rapor'&&!tRapor.hidden,d=v==='dogrula'&&!tDogrula.hidden;vMap.hidden=b||k||c||r||d;vDogrula.hidden=!d;tDogrula.setAttribute('aria-selected',d);if(d&&typeof dgAc==='function')dgAc();vBoard.hidden=!b;vKayit.hidden=!k;vCihaz.hidden=!c;vRapor.hidden=!r;tMap.setAttribute('aria-selected',!b&&!k&&!c&&!r&&!d);tBoard.setAttribute('aria-selected',b);tKayit.setAttribute('aria-selected',k);tCihaz.setAttribute('aria-selected',c);tRapor.setAttribute('aria-selected',r);if(b)board();if(k&&typeof kyAc==='function')kyAc();if(c&&typeof chAc==='function')chAc();if(r&&typeof rpAc==='function')rpAc();try{history.replaceState(null,'',b?'#pano':k?'#kayit':c?'#cihaz':r?'#rapor':d?'#dogrula':'#')}catch(e){}}
+// Görünümler: açılış = Pano; Harita/Cihazlar/Rapor ☰ menüden açılır. Eski adlar (board/kayit/dogrula) panoya gider. t* sekme düğmeleri gizli, yalnız "kullanılabilir" bayrağı.
+function show(v){const V={pano:vPano,map:vMap,cihaz:vCihaz,rapor:vRapor};if(v==='cihaz'&&tCihaz.hidden||v==='rapor'&&tRapor.hidden||!V[v])v='pano';Object.entries(V).forEach(([k,e])=>e.hidden=k!==v);vBoard.hidden=true;leg.hidden=v!=='map';pGeri.hidden=v==='pano';
+if(v==='pano'&&typeof pnAc0==='function')pnAc0();if(v==='cihaz'&&typeof chAc==='function')chAc();if(v==='rapor'&&typeof rpAc==='function')rpAc();try{history.replaceState(null,'',v==='pano'?location.pathname+location.search:'#'+(v==='map'?'harita':v))}catch(e){}}
 tMap.onclick=()=>show('map');tBoard.onclick=()=>show('board');
 [fIl,fSor,fZ].forEach(x=>x.onchange=board);fQ.oninput=board;
 const sorted=d=>Object.values(K).filter(c=>c.durum===d).sort((a,b)=>a.sira-b.sira);
@@ -294,7 +334,7 @@ async function moveCard(id,d,prev,next){const c=K[id];if(!c)return;
 let s=prev&&next?(prev.sira+next.sira)/2:prev?prev.sira+1:next?next.sira-1:Date.now()/1000;
 if(c.durum===d&&c.sira===s)return;const old={durum:c.durum,sira:c.sira};K[id]={...c,durum:d,sira:s};board();ilKart();
 const {error}=await sb.from('isler').update({durum:d,sira:s}).eq('id',id);if(error){K[id]={...K[id],...old};board();ilKart();bstat.textContent='Taşınamadı: '+error.message}}
-function ilKart(){if(typeof ilKur==='function')ilKur();if(typeof rpRen==='function')rpRen();const j=document.getElementById('jobs');if(!j||!cur)return;
+function ilKart(){if(typeof pnRen==='function')pnRen();if(typeof ilKur==='function')ilKur();if(typeof rpRen==='function')rpRen();const j=document.getElementById('jobs');if(!j||!cur)return;
 const ord={yapilacak:0,devam:1,tamam:2};const items=Object.values(K).filter(c=>c.il===cur).sort((a,b)=>ord[a.durum]-ord[b.durum]||a.sira-b.sira);
 j.innerHTML=items.length?'':'<span class="stats">Bu ilde henüz kart yok.</span>';
 items.forEach(c=>{const r=document.createElement('div');r.className='krow';r.innerHTML=`<span></span><span class="badge d-${c.durum}">${DN[c.durum]}</span>`;r.firstChild.textContent=c.baslik;r.onclick=()=>openCard(c.id);j.appendChild(r)})}
@@ -343,13 +383,14 @@ if(error)return'Eklenemedi: '+error.message;KI[data.id]=data;kiSec(data.id);boar
 function ilKur(){const j=document.getElementById('kurs');if(!j||!cur)return;
 if(CRM!==true){j.innerHTML=`<span class="stats">${esc(CRM===null?'Kurumlar yükleniyor…':kuErr)}</span>`;return}
 const L=Object.values(KU).filter(k=>k.il===cur).sort(byAd);j.innerHTML=L.length?'':'<span class="stats">Bu ilde kayıtlı kurum yok. Kart formundan eklenebilir.</span>';
-L.forEach(k=>{const a=Object.values(K).filter(c=>c.kurum_id===k.id&&c.durum!=='tamam').sort((x,y)=>(x.durum==='devam'?0:1)-(y.durum==='devam'?0:1)||x.sira-y.sira);
+// Açık iş = planlanmış faaliyet (pano kartı); tıklanınca panoda detay açılır
+L.forEach(k=>{const a=typeof F==='undefined'?[]:Object.values(F).filter(c=>c.kurum_id===k.id&&c.durum==='planlandi').sort((x,y)=>(x.planlanan_tarih||'9').localeCompare(y.planlanan_tarih||'9'));
 const r=document.createElement('div');r.className='krow';r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-expanded',kuAc===k.id);
 r.innerHTML=`<span></span><span class="badge d-${a.length?'devam':'yapilacak'}">${a.length} açık</span>`;r.firstChild.innerHTML=`${esc(k.ad)} <small class="stats">${esc(TUR[k.tur]||k.tur)}</small>`;
 r.onclick=()=>{kuAc=kuAc===k.id?null:k.id;ilKur()};r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};j.appendChild(r);
 if(kuAc!==k.id)return;const x=document.createElement('div');x.className='kac';x.innerHTML=a.length?'':'<span class="stats">Açık iş yok.</span>';
-a.forEach(c=>{const q=document.createElement('div');q.className='krow';q.tabIndex=0;q.innerHTML=`<span></span><span class="badge d-${c.durum}">${DN[c.durum]}</span>`;
-q.firstChild.textContent=c.baslik+(atOf(c)?' · '+atOf(c):'')+(c.kisi_id&&KI[c.kisi_id]?' · '+KI[c.kisi_id].ad:'');q.onclick=()=>openCard(c.id);q.onkeydown=e=>{if(e.key==='Enter')openCard(c.id)};x.appendChild(q)});if(typeof faTl==='function')x.appendChild(faTl(k.id));if(typeof chKur==='function')x.appendChild(chKur(k.id));j.appendChild(x)})}
+a.forEach(c=>{const q=document.createElement('div');q.className='krow';q.tabIndex=0;q.setAttribute('role','button');q.innerHTML=`<span></span><span class="badge d-devam">${c.planlanan_tarih?new Date(c.planlanan_tarih).toLocaleDateString('tr-TR'):'Planlandı'}</span>`;
+q.firstChild.textContent=(c.ozet||FTUR[c.tur]||'Kart')+(c.sorumlu?' · '+c.sorumlu:'')+(c.kisi_id&&KI[c.kisi_id]?' · '+KI[c.kisi_id].ad:'');q.onclick=()=>pnAc(c.id);q.onkeydown=e=>{if(e.key==='Enter')pnAc(c.id)};x.appendChild(q)});if(typeof faTl==='function')x.appendChild(faTl(k.id));if(typeof chKur==='function')x.appendChild(chKur(k.id));j.appendChild(x)})}
 async function loadC(){const [a,b]=await Promise.all([sb.from('kurumlar').select('*'),sb.from('kisiler').select('*')]);const e=a.error||b.error;
 if(e){CRM=false;kuErr=/kurumlar|kisiler|schema cache|does not exist/i.test(e.message||'')?'Kurum/kişi kayıtları bu veritabanında yok.':'Kurumlar alınamadı: '+e.message;ilKart();return}
 [KU,KI].forEach(M=>Object.keys(M).forEach(k=>delete M[k]));a.data.forEach(k=>KU[k.id]=k);b.data.forEach(p=>KI[p.id]=p);CRM=true;board();ilKart()}
@@ -372,15 +413,14 @@ if(editId){const c=K[editId];if(c.durum!==row.durum){const l=sorted(row.durum).p
 else{const l=sorted(row.durum).pop();row.sira=l?l.sira+1:Date.now()/1000;res=await sb.from('isler').insert(row).select().single()}
 kSave.disabled=false;if(res.error){kErr.textContent='Kaydedilemedi: '+res.error.message;return}K[res.data.id]=res.data;dlg.close();board();ilKart()};
 async function loadK(){const {data,error}=await sb.from('isler').select('*');if(error){bstat.textContent='Kartlar alınamadı: '+error.message;return}K={};data.forEach(c=>K[c.id]=c);board();ilKart()}
-sb.channel('isler').on('postgres_changes',{event:'*',schema:'public',table:'isler'},p=>{
-if(p.eventType==='DELETE'){delete K[p.old.id]}else K[p.new.id]=p.new;board();ilKart()}).subscribe();
 async function load(){const {data,error}=await sb.from('iller').select('*');if(error){sync.textContent='Veri alınamadı: '+error.message;return}
 D={};data.forEach(x=>D[x.il]=fromRow(x));paint();sync.textContent='Canlı · '+data.length+' il kaydı'}
 sb.channel('iller').on('postgres_changes',{event:'*',schema:'public',table:'iller'},p=>{
 const x=p.new&&p.new.il?p.new:p.old;const editing=cur===x.il&&side.contains(document.activeElement);
 if(p.eventType==='DELETE')delete D[x.il];else if(!editing)D[x.il]=fromRow(p.new);
 paint();if(cur===x.il&&!editing)sel(cur)}).subscribe();
-async function start(sess){if(!sess){login.hidden=false;return}login.hidden=true;me.textContent=sess.user.email.replace(DOMAIN,'');await load();await Promise.all([loadK(),loadC(),typeof loadF==='function'&&loadF(),typeof loadCh==='function'&&loadCh(),typeof dgYk==='function'&&dgYk()]);if(location.hash==='#pano')show('board');else if(location.hash==='#kayit'&&!tKayit.hidden)show('kayit')}
+async function start(sess){if(!sess){login.hidden=false;return}login.hidden=true;me.textContent=sess.user.email.replace(DOMAIN,'');const h={'#harita':'map','#cihaz':'cihaz','#rapor':'rapor'}[location.hash];if(!h)show('pano');
+await Promise.all([load(),loadC(),typeof loadF==='function'&&loadF(),typeof loadCh==='function'&&loadCh()]);if(h==='map')show('map');else if(h&&vPano.hidden===false)show(h)}
 const norm=v=>v.trim().toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/i̇/g,'i');
 toReg.onclick=()=>{lf.hidden=true;rf.hidden=false;ru.focus()};
 toLog.onclick=()=>{rf.hidden=true;lf.hidden=false;lu.focus()};
@@ -403,5 +443,5 @@ paint();sb.auth.getSession().then(({data})=>start(data.session));
 <script src="js/kayit.js"></script>
 <script src="js/cihaz.js"></script>
 <script src="js/rapor.js"></script>
-<script src="js/dogrula.js"></script>
+<script src="js/pano.js"></script>
 </body></html>

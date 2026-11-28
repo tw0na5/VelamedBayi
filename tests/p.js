@@ -2,7 +2,7 @@
 (async()=>{const L=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>L.push((c?'PASS ':'FAIL ')+m),J=x=>JSON.stringify(x);
 let blob=null;URL.createObjectURL=b=>{blob=b;return'blob:x'};HTMLAnchorElement.prototype.click=function(){};let pr=0;window.print=()=>{pr++};
 try{await w(400);
-if(MODE==='old'){ok(FA===false&&tRapor.hidden,'eski sema: rapor sekmesi gizli');show('rapor');ok(vRapor.hidden&&!vMap.hidden,'eski sema: rapor acilmaz');sel('Ankara');ok(!!document.getElementById('kurs'),'il paneli calisiyor')}
+if(MODE==='old'){ok(FA===false&&tRapor.hidden,'eski sema: rapor sekmesi gizli');show('rapor');ok(vRapor.hidden&&!vPano.hidden,'eski sema: rapor acilmaz');sel('Ankara');ok(!!document.getElementById('kurs'),'il paneli calisiyor')}
 else{ok(FA===true&&!tRapor.hidden,'rapor sekmesi gorunur');
 const m=rpPzt(new Date()),t=(n,h,mi)=>{const d=rpEk(m,n);d.setHours(h,mi||0,0,0);return d.toISOString()},g=n=>ymd(rpEk(m,n));
 const X={a1:{tur:'demo',durum:'gerceklesti',gerceklesen_tarih:t(0,10),created_at:t(0,10),kurum_id:'k1',kisi_id:'p1',urunler:['Casibrain BR-100','diger'],ozet:'=HYPERLINK("x")',ham_metin:'GIZLI_HAM',sonuc:'olumlu',sonraki_adim:'Teklif gönder',takip_tarihi:g(9),sorumlu:'Tuna'},
@@ -18,7 +18,7 @@ a10:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(-20,10),created_at:t(
 a11:{tur:'demo',durum:'iptal',planlanan_tarih:t(-15,9),created_at:t(-16,9),kurum_id:'k5',ozet:'iptal takip',takip_tarihi:g(-15),sorumlu:'Tuna'},
 a12:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(-10,10),created_at:t(-10,10),kurum_id:'k6',ozet:'pazartesi takibi',takip_tarihi:g(0),sonraki_adim:'Pzt ara',sorumlu:'Hakan'}};
 Object.entries(X).forEach(([id,f])=>F[id]=Object.assign({id,urunler:[]},f));
-show('rapor');ok(!vRapor.hidden&&vMap.hidden&&location.hash==='#rapor'&&tRapor.getAttribute('aria-selected')==='true','rapor ekrani acildi');
+show('rapor');ok(!vRapor.hidden&&vMap.hidden&&location.hash==='#rapor','rapor ekrani acildi');
 const V=rpVeri(m,''),ids=a=>a.map(f=>f.id).sort();
 ok(J(ids(V.H))===J(['a1','a2','a4','a5','a8','a9']),'hafta Pzt-Paz yerel (Paz 23:30 dahil, Pzt 00:30 haric, Pzt 01:00 dahil): '+J(ids(V.H)));
 ok(V.G.length===4&&V.P.length===1&&V.I.length===1&&V.ku===3,'ozet: 4 gerceklesen, 1 plan, 1 iptal, 3 kurum ('+[V.G.length,V.P.length,V.I.length,V.ku]+')');
@@ -51,6 +51,6 @@ FA=false;faErr='Faaliyetler alınamadı: ağ hatası';rpCiz();ok(!rpYok.hidden&&
 document.getElementById('rpRe').click();await w(80);ok(FA===true&&rpYok.hidden,'tekrar dene yukledi');
 Object.keys(X).forEach(k=>F[k]=Object.assign({id:k,urunler:[]},X[k]));rpCiz();
 const ws=rpVeri(rpEk(m,-7*300),'');ok(!ws.H.length,'bos hafta');RP.w=rpEk(m,-7*300);rpCiz();ok(/faaliyet kaydı yok/.test(rpI.textContent)&&rpX.disabled,'bos hafta mesaji, aktarma kapali');RP.w=m;
-show('board');ok(vRapor.hidden&&cols.querySelectorAll('.card').length>0,'pano bozulmadi');show('kayit');ok(!vKayit.hidden&&vRapor.hidden,'hizli kayit acilir')}
+show('pano');ok(vRapor.hidden&&!vPano.hidden,'pano bozulmadi');show('kayit');ok(!vKayit.hidden&&vRapor.hidden&&!vPano.hidden,'yazip ekle acilir')}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
 L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();

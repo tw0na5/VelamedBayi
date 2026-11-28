@@ -2,9 +2,9 @@
 (async()=>{const L=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>L.push((c?'PASS ':'FAIL ')+m),J=x=>JSON.stringify(x);
 const ty=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))},rows=()=>[...cL.querySelectorAll('.cr')].map(r=>r.dataset.id),bx=a=>cOz.querySelector(`[${a}]`);
 try{await w(500);
-if(MODE==='old'){ok(CA===false&&tCihaz.hidden,'eski sema: cihaz sekmesi gizli');show('cihaz');ok(vCihaz.hidden&&!vMap.hidden,'cihaz ekrani acilmaz');sel('Ankara');kuAc='k1';ilKur();ok(!!kurs,'il paneli calisiyor')}
+if(MODE==='old'){ok(CA===false&&tCihaz.hidden,'eski sema: cihaz sekmesi gizli');show('cihaz');ok(vCihaz.hidden&&!vPano.hidden,'cihaz ekrani acilmaz');sel('Ankara');kuAc='k1';ilKur();ok(!!kurs,'il paneli calisiyor')}
 else{ok(CA===true&&!tCihaz.hidden,'sekme gorunur');ok(__sel.includes('cihazlar'),'cihazlar sorgulandi');
-tCihaz.click();ok(!vCihaz.hidden&&vMap.hidden&&vBoard.hidden&&location.hash==='#cihaz','#cihaz acildi');
+show('cihaz');ok(!vCihaz.hidden&&vMap.hidden&&vPano.hidden&&location.hash==='#cihaz','#cihaz acildi');
 const cb=bx('data-u="Casibrain BR-100"');ok(cb&&cb.querySelector('b').textContent==='4'&&/1 tekil/.test(cb.textContent),'Casibrain 4 set +1 tekil: '+(cb&&cb.textContent));
 ok(bx('data-d="ofiste"').querySelector('b').textContent==='2','ofiste 2 set');ok(bx('data-d="sahada_kullanimda"').querySelector('b').textContent==='2','sahada 2 set');
 ok(bx('data-dg="1"').querySelector('b').textContent==='3','dogrulama bekleyen 3 parca');const dw=bx('data-dw="1"');ok(dw&&dw.classList.contains('late')&&dw.querySelector('b').textContent==='1','demo uyarisi 1');
@@ -64,6 +64,6 @@ cfSm.querySelector('[data-k="k3"]').click();await w(60);ok(/3 parçaya yazılaca
 ok(cTur('Stip Merkezi')==='diger'&&cTur('Gazi Tıp Fakültesi')==='hastane','cTur tip tam kelime');
 DB.cihazlar=DB.cihazlar.filter(c=>c.id!=='s1b');cfS.value='Hakan';cf.requestSubmit();await w(80);ok(/Kısmi güncelleme: 3 parçadan yalnızca 2/.test(cfErr.textContent)&&cDlg.open,'kismi basari uyarisi: '+cfErr.textContent);cDlg.close();
 DB.cihazlar=DB.cihazlar.filter(c=>!/^s1/.test(c.id));await loadCh();
-show('board');ok(cols.querySelectorAll('.card').length>0&&vCihaz.hidden,'pano bozulmadi')}
+show('pano');ok(!vPano.hidden&&vCihaz.hidden,'pano bozulmadi')}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
 L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();

@@ -1,7 +1,7 @@
 (async()=>{const L=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>L.push((c?'PASS ':'FAIL ')+m);
 const ty=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))};
 try{await w(400);
-if(MODE==='old'){ok(FA===false,'eski sema FA=false');ok(tKayit.hidden,'hizli kayit dugmesi gizli');sel('Ankara');ok(!!kurs,'il paneli calisiyor');show('kayit');ok(vKayit.hidden&&!vMap.hidden,'kayit acilmaz')}
+if(MODE==='old'){ok(FA===false,'eski sema FA=false');ok(tKayit.hidden,'hizli kayit dugmesi gizli');sel('Ankara');ok(!!kurs,'il paneli calisiyor');show('kayit');await w(60);ok(!vPano.hidden&&vKayit.hidden,'yazip ekle gizli')}
 else{const c={KU,KI,now:new Date(2026,10,25)},J=x=>JSON.stringify(x);
 const T=(s,e)=>{const r=coz(s,c),bad=Object.keys(e).filter(k=>J(r[k])!==J(e[k]));ok(!bad.length,'coz: '+s+(bad.length?' | '+bad.map(k=>k+'='+J(r[k])+' beklenen '+J(e[k])).join(', '):''))};
 T("Bilkent KVC'de Hija hocayla görüştüm, Casibrain demo istiyor, haftaya ara",{kurum:['k3'],kisi:['p2'],urunler:['Casibrain BR-100'],tur:'demo',durum:'gerceklesti',takip:'2026-12-02',sonraki:'haftaya ara'});
@@ -38,7 +38,7 @@ T2("Ortopedi ve kadın doğum servisine Bartın'da gideceğiz",{durum:'planlandi
 T2("Bilkent'te Ahmet Demir hocayla görüştüm",{kurum:['k3'],kisi:[],durum:'gerceklesti'});
 T2("Gazi'de Ahmet hocayla görüştüm",{kurum:['k6'],kz:true,kisi:[]});
 // UI
-ok(!tKayit.hidden,'hizli kayit dugmesi gorunur');tKayit.click();ok(!vKayit.hidden&&vMap.hidden&&location.hash==='#kayit','#kayit acildi');
+ok(!tKayit.hidden,'hizli kayit dugmesi gorunur');show('kayit');ok(!vKayit.hidden&&!vPano.hidden&&vMap.hidden,'yazip ekle panoda');
 ok(yS.value==='Tuna','sorumlu varsayilan Tuna');ok(/Gecikti/.test(yTkL.textContent)&&yTkL.querySelector('.late'),'takiplerim geciken: '+yTkL.textContent);
 yKay.click();await w(50);ok(/Kurum veya kişi/.test(yErr.textContent),'bos kayit engellendi');
 ty(yM,"Bilkent KVC'de Hija hocayla görüştüm, Casibrain demo istiyor, haftaya ara");await w(450);
@@ -56,6 +56,6 @@ kySifir();ty(yM,'Bilkent ile demo planla');await w(450);ok(!yPlT.hidden&&yPlT.va
 kySifir();yS.value='Hakan';yS.dispatchEvent(new Event('change'));ty(yM,'Bilkent ziyaret yaptım');await w(450);yKay.click();await w(80);ok(yS.value==='Hakan','sorumlu elle secim korundu');
 ty(yM,'yeni taslak');yGeri.click();await w(50);ok(yM.value==='yeni taslak'&&/metni geri yüklenmedi/.test(yOkM.textContent),'dolu formda silinen metin bildirildi');ok(yM.maxLength===5000,'maxlength 5000');
 show('map');sel('Ankara');kuAc='k1';ilKur();ok(/Eski demo/.test(kurs.textContent)&&/Sonraki: Teklif/.test(kurs.textContent),'kurum zaman cizelgesi');
-show('board');ok(cols.querySelectorAll('.card').length>0&&vKayit.hidden,'pano bozulmadi')}
+show('pano');await w(60);ok(pnC.querySelectorAll('.pk').length>0&&!vPano.hidden,'pano bozulmadi')}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
 L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();
