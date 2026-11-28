@@ -65,3 +65,22 @@ DB: `supabase db query --remote --read-only "<katalog sorgusu>"` (pg_class, pg_p
 4. Düşük: `isler.kisi_id` kişinin `isler.kurum_id` kurumuna ait olduğunu DB zorlamıyor (yalnız istemci).
 5. Düşük: `authenticated` rolünde TRUNCATE yetkisi var (Supabase varsayılanı; RLS'yi atlar ama PostgREST üzerinden çağrılamaz).
 6. Bilgi: tüm izinli kullanıcılar tüm kişileri görür/siler (rol bazlı ayrım yok; mevcut model ile tutarlı).
+
+## Iterasyon 5 — gerçek Supabase (2026-11-28, commit 224a1d1, QA ajanı)
+Yöntem: PowerShell `Invoke-RestMethod`; URL/publishable anahtar `config.js`'ten regex ile, şifre kullanıcı ortam değişkeninden (yazdırılmadı). Giriş `POST /auth/v1/token?grant_type=password` (qa-test). Hata gövdesi `Response.GetResponseStream()` ile okundu. Denetim kaydı `supabase db query --remote --read-only` ile.
+
+| Test | Sonuç |
+|---|---|
+| Kurum "TEST QA Hastanesi" (Ankara) ekle | GEÇTİ (201) |
+| Aynısı (küçük harf + sondaki boşluk) | GEÇTİ: 409, `code":"23505"`, `kurumlar_il_ad_tekil` |
+| 201 karakter ad | GEÇTİ: 400, `code":"23514"`, `kurumlar_ad_uzunluk_chk` |
+| Kişi "TEST QA Kişi" (kurum_id ile) | GEÇTİ |
+| Kart "TEST QA kart" (kurum_id+kisi_id) | GEÇTİ |
+| Sahte `olusturan` gönderildi (kurum/kişi/kart) | GEÇTİ: üçünde de qa-test uid'i yazıldı |
+| `private.degisiklikler` | GEÇTİ: 3 tabloda INSERT ve silme sonrası DELETE, `kim`=qa-test |
+| Anon (yalnız apikey) kurumlar/kisiler okuma | GEÇTİ: 401 / 42501 |
+| Anon kurumlar/kisiler ekleme | GEÇTİ: 401 / 42501 |
+| Edge headless ile gerçek arayüzde etiket görünümü | TEST EDİLMEDİ (giriş etkileşimi için şifre/token'ın dosyaya/komut satırına konması gerekirdi; kural gereği yapılmadı) |
+| Temizlik (kart → kişi → kurum, id + `TEST QA*` filtresiyle) | GEÇTİ: her biri 1 satır silindi; sonra `TEST QA*` sorgusu 3 tabloda 0 |
+
+Not: denetim kaydında TEST QA satırlarının eski/yeni jsonb kopyaları kalır (kişisel veri içermez).

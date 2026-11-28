@@ -42,3 +42,11 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Uygulama: `supabase db query --remote --yes -f migrations/NNN_*.sql`. Doğrulama: `--read-only`. Test: 003 tekrar uygulandı, değişiklik yok, doğrulandı.
 - Kullanıcı migration'ların sormadan uygulanmasını onayladı. Veri silen işlemler yine sorulur.
 - Sıradaki: B-102 kurum/kişi modeli.
+
+## Iterasyon 5: 2026-11-28 (ajan sistemiyle ilk iterasyon) — B-102 yayında
+- Çağrılan ajanlar (gerçek alt ajan): 01 iş analisti, 02 klinik CRM, 08 frontend (2 tur), 13 kod inceleyici, 11 QA (mock + gerçek Supabase).
+- Migration 004 (kurumlar, kisiler, isler.kurum_id/kisi_id) ve 005 (aynı ilde aynı adlı kurum engeli) CLI ile uygulandı, doğrulandı.
+- Kod incelemesi 2 önemli bulgu buldu (kart açılışında bağ/il ezilmesi), düzeltildi. CSV formül enjeksiyonu kapatıldı.
+- QA: mock 35/35 + 5/5, regresyon 17/18 (aksansız arama, eski sorun → B-207). Gerçek Supabase (qa-test): ekleme, 23505/23514, olusturan koruması, audit, anon reddi GEÇTİ; test verisi temizlendi. Kart etiketinin gerçek veriyle görünümü elle kontrol edilmedi.
+- Açık: B-007 KVKK audit saklama, B-207, B-208.
+- Devam eden: B-105 cihazlar (kullanıcının cihaz PDF'i; ham veri repoya girmez), migration 006 hazırlanıyor.
