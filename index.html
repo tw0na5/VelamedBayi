@@ -183,7 +183,7 @@ dialog h2{font-family:var(--disp);margin:0;font-size:1.15rem}
 <div class="two"><label>İl<select id="kIl" required></select></label><label>Durum<select id="kD"></select></label></div>
 <div class="two"><label>Tarih<input type="date" id="kT"></label><label>Atanan<select id="kS"></select></label></div>
 <div class="two" id="kCrm" hidden><div class="lab">Kurum<input id="kKu" autocomplete="off" maxlength="200" placeholder="Kurum ara (en az 2 harf)" aria-label="Kurum"><div class="cbl" id="kKuL" hidden></div></div><div class="lab">Kişi<input id="kKi" autocomplete="off" aria-label="Kişi"><div class="cbl" id="kKiL" hidden></div></div></div>
-<label>Açıklama<textarea id="kA" rows="5"></textarea></label>
+<label>Açıklama<textarea id="kA" rows="5" maxlength="10000"></textarea></label>
 <div class="stats" id="kMeta"></div><div class="err" id="kErr"></div>
 <div class="row"><button class="b" type="button" id="kDel">Sil</button><span class="sp"></span><button class="b" type="button" id="kCancel">İptal</button><button class="b p" type="submit" id="kSave">Kaydet</button></div>
 </form></dialog>
@@ -224,7 +224,7 @@ side.innerHTML=`<h2>${n}</h2>
 <label>Bayi adı<input id="f_bayi" value="${esc(r.bayi)}"></label>
 <label>Yetkili kişi<input id="f_yetkili" value="${esc(r.yetkili)}"></label>
 <label>Telefon<input id="f_tel" value="${esc(r.tel)}"></label>
-<label>Notlar<textarea id="f_not">${esc(r.not)}</textarea></label>
+<label>Notlar<textarea id="f_not" maxlength="10000">${esc(r.not)}</textarea></label>
 <div><label>İşler</label><div class="jobs" id="jobs"></div></div>
 <div><label>Kurumlar</label><div class="jobs" id="kurs"></div></div>
 <div class="row"><button class="b p" id="j_add">+ Bu ile kart ekle</button><button class="b" id="j_pano">Panoda göster</button></div>`;
