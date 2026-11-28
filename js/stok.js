@@ -45,7 +45,7 @@ if(SA!==true){skEr.textContent='Stok verisi hazır değil.';return}if(!lot){skEr
 if(!(skM.value!==''&&Number.isFinite(m))||(t==='sayim'?m<0:m<1)||m>1e6){skEr.textContent=t==='sayim'?'Sayılan adet 0 ile 1.000.000 arasında olmalı.':'Miktar 1 ile 1.000.000 arasında olmalı.';return}
 if(t==='transfer'&&hd===ki){skEr.textContent='Kaynak ve hedef aynı olamaz.';return}
 if(t==='kullanim'&&skKd&&skKu.value.trim()&&!skKuId){skEr.textContent='Kurumu listeden seçin ya da alanı boşaltın.';return}
-if(t==="sayim"||t==="kullanim"||t==="transfer"){skBt.disabled=true;await loadSk();skBt.disabled=false}
+if(t==="sayim"||t==="kullanim"||t==="transfer"){skBt.disabled=true;await loadSk();skBt.disabled=false;if(SA!==true){skEr.textContent='Stok yenilenemedi; güncel olmayan stokla işlem yapılmadı. Tekrar deneyin.';return}}
 let k=skBul(u,no,lot);if(!k&&t!=="giris"){skEr.textContent='Bu numara/lot kayıtlı değil; önce Giriş ile ekleyin.';return}
 const cur=k?(SD[k.id]||{})[ki]||0:0;let R;
 if(t==='giris'||t==='iade')R=[{kisi:ki,miktar:m}];else if(t==='kullanim')R=[{kisi:ki,miktar:-m}];
