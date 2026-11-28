@@ -36,5 +36,23 @@ dgS.value='Hakan';dgS.onchange();ok(DG.G.length===1,'sorumlu filtresi');dgS.valu
 dgQ.value='not 59';dgQ.oninput();await w(250);ok(DG.G.length===1,'arama');dgQ.value='';dgQ.oninput();await w(250);
 $('.dgg [data-a="ac"]').click();const id=$('[data-a="t1"]').dataset.id;$('[data-a="t1"]').click();await w(100);ok(DB.faaliyetler.find(f=>f.id===id).dogrulama_gerekli===false&&!DG.R[id],'tek kayit dogrulandi');
 dgV.value='kisi';dgV.onchange();ok(DG.G.length===1&&DG.G[0].t==='Ali hoca','kisi adayi gorunumu');
+ok((window.__ord||[]).join().includes('faaliyetler.created_at,faaliyetler.id'),'dgYk sirasi created_at,id');
+const B=id=>DB.faaliyetler.find(f=>f.id===id);window.confirm=m=>{window.__cf=m;return true};
+D('m1',{dogrulama_notu:'kurum adayı: Medipol; KVKK: içerik kontrol edilmeli',ozet:'m1 ozet',ham_metin:'m1 ham'});D('m2',{dogrulama_notu:'kurum adayı: Medipol'});
+D('h1',{dogrulama_notu:'kurum adayı: Hacettepe; il adayı: Ankara'});D('h2',{dogrulama_notu:'kurum adayı: Hacettepe; il adayı: İzmir'});
+D('kv2',{dogrulama_notu:'KVKK: kontrol',ozet:'kv2 ozet ',ham_metin:'kv2 ham'});await dgYk();
+dgV.value='kurum';dgV.onchange();bt('Medipol','ok').click();await w(100);
+ok(B('m1').dogrulama_gerekli===true&&/\[doğrulandı: kurum, tuna, /.test(B('m1').dogrulama_notu)&&B('m2').dogrulama_gerekli===false,'cok gorunumlu kayit kuyrukta kaldi, tek gorunumlu kapandi');
+ok(/1 kayıt başka kontrol bekliyor, kuyrukta kalacak/.test(__cf)&&G('Medipol')<0,'onay metni + kurum gorunumunden dustu');
+ok(!/KVKK kontrol edildi/.test(B('m1').dogrulama_notu)&&dgK(DG.R.m1).join()==='kvkk','KVKK toplu islemden etkilenmedi');
+bt('Hacettepe','ku').click();dgPk('k4');ok(/İl adayı dağılımı: /.test(dgOn.textContent)&&/\(1\) · 1 farklı ilde/.test(dgAp.textContent),'il dagilimi + uyusmazlik sayaci: '+dgAp.textContent);
+dgAp.click();await w(100);ok(B('h1').kurum_id==='k4'&&!B('h2').kurum_id&&/UYARI: 1 kaydın il adayı Ankara değil/.test(__cf),'il uyusmazligi haric tutuldu');
+B('h1').dogrulama_notu='baska kullanici degistirdi';dgGa.click();await w(100);ok(B('h1').kurum_id==='k4'&&/0 kayıt eski haline döndü. 1 kayıt sonradan değiştiği için atlandı/.test(dgIn.textContent),'kosullu geri al: '+dgIn.textContent);
+dgV.value='kvkk';dgV.onchange();const kc=id=>$(`.dgkv[data-id="${id}"]`);ok(kc('m1')&&kc('kv2'),'kvkk kartlari');
+kc('kv2').querySelector('[data-f="ham_metin"]').value='taslak';kc('m1').querySelector('[data-a="kv"]').click();await w(100);
+ok(!kc('m1')&&kc('kv2')&&kc('kv2').querySelector('[data-f="ham_metin"]').value==='taslak','KVKK taslak korundu, kaydedilen kart dustu');
+ok(/KVKK kontrol edildi/.test(B('m1').dogrulama_notu)&&!('ozet' in __last.r)&&!('ham_metin' in __last.r),'degismeyen alan gonderilmedi');
+kc('kv2').querySelector('[data-a="kv"]').click();await w(100);ok(B('kv2').ham_metin==='taslak'&&B('kv2').ozet==='kv2 ozet ','yalniz degisen alan yazildi (ozet trimlenmedi)');
+ok(dgK(DG.R.m1).join()==='diger','tum gorunumleri biten kayit digere dustu');
 }}catch(e){L.push('EXC '+e.message)}
 L.push('ERR: '+JSON.stringify(__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();
