@@ -2,31 +2,31 @@
 (async()=>{const L=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>L.push((c?'PASS ':'FAIL ')+m),J=x=>JSON.stringify(x);
 const ty=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))},rows=()=>[...cL.querySelectorAll('.cr')].map(r=>r.dataset.id),bx=a=>cOz.querySelector(`[${a}]`);
 try{await w(500);
-if(MODE==='old'){ok(CA===false&&tCihaz.hidden,'eski sema: cihaz sekmesi gizli');show('cihaz');ok(vCihaz.hidden&&!vPano.hidden,'cihaz ekrani acilmaz');sel('Ankara');kuAc='k1';ilKur();ok(!!kurs,'il paneli calisiyor')}
+if(MODE==='old'){ok(CA===false&&tCihaz.hidden,'eski sema: cihaz sekmesi gizli');show('cihaz');ok(vCihaz.hidden&&!vPano.hidden,'cihaz ekrani acilmaz');sel('Ankara');kuAc='k1';ilKur();ok(!!kurs,'il paneli calisiyor');ok(cAdB.hidden,'eski sema: ekle dugmesi gizli')}
 else{ok(CA===true&&!tCihaz.hidden,'sekme gorunur');ok(__sel.includes('cihazlar'),'cihazlar sorgulandi');
 show('cihaz');ok(!vCihaz.hidden&&vMap.hidden&&vPano.hidden&&location.hash==='#cihaz','#cihaz acildi');
 const cb=bx('data-u="Casibrain BR-100"');ok(cb&&cb.querySelector('b').textContent==='4'&&/1 tekil/.test(cb.textContent),'Casibrain 4 set +1 tekil: '+(cb&&cb.textContent));
 ok(bx('data-d="ofiste"').querySelector('b').textContent==='2','ofiste 2 set');ok(bx('data-d="sahada_kullanimda"').querySelector('b').textContent==='2','sahada 2 set');
-ok(bx('data-dg="1"').querySelector('b').textContent==='3','dogrulama bekleyen 3 parca');const dw=bx('data-dw="1"');ok(dw&&dw.classList.contains('late')&&dw.querySelector('b').textContent==='1','demo uyarisi 1');
+ok(bx('data-dg="1"').querySelector('b').textContent==='2','dogrulama bekleyen 2 (yalniz monitor)');const dw=bx('data-dw="1"');ok(dw&&dw.classList.contains('late')&&dw.querySelector('b').textContent==='1','demo uyarisi 1');
 ok(rows().length===6,'liste 6 kok: '+rows());ok(cL.querySelectorAll('h3').length===2,'urun gruplari 2');
 ok(window.__x===undefined&&!cL.querySelector('img')&&/<img src=x/.test(cL.textContent),'XSS konum_notu metin olarak');
-bx('data-dg="1"').click();ok(J(rows())===J(['m2','m3','m4']),'dogrulama filtresi: '+rows());ok(cDg.checked,'checkbox senkron');bx('data-dg="1"').click();
+bx('data-dg="1"').click();ok(J(rows())===J(['m3','m4']),'dogrulama filtresi: '+rows());ok(cDg.checked,'checkbox senkron');bx('data-dg="1"').click();
 bx('data-dw="1"').click();ok(J(rows())===J(['m2']),'demo uyarisi filtresi');bx('data-dw="1"').click();
 bx('data-d="ofiste"').click();ok(J(rows())===J(['m1','v1']),'durum ofiste filtresi');bx('data-d="ofiste"').click();
 cU.value='SafeLM';cU.onchange();ok(J(rows())===J(['v1']),'urun filtresi');cU.value='';cU.onchange();
-ty(cQ,'md77');await w(250);ok(J(rows())===J(['m2'])&&cL.querySelector('.cp.hit')&&/MD-77/.test(cL.querySelector('.cp.hit').textContent),'seri no normalize arama seti acti');
-ty(cQ,'kk-1');await w(250);ok(J(rows())===J(['m1'])&&cL.querySelectorAll('.cp').length===3,'kismi seri: set parcalari acik');
+ty(cQ,'md77');await w(250);ok(!rows().length,'parca seri no aramada cikmaz');ty(cQ,'br1002');await w(250);ok(J(rows())===J(['m2'])&&cL.querySelector('.cp.hit')&&/BR-1002/.test(cL.querySelector('.cp.hit').textContent),'monitor seri normalize arama');
+ty(cQ,'r-1001');await w(250);ok(J(rows())===J(['m1'])&&cL.querySelectorAll('.cp').length===1&&!/MD-55|KK-1|parça/.test(cL.textContent),'acik satirda parca listesi/sayisi yok: '+cL.textContent.slice(0,200));ty(cQ,'kk-1');await w(250);ok(!rows().length,'kablo seri aramada yok');ty(cQ,'r-1001');await w(250);
 cL.querySelector('[data-o="m1"]').click();ok(!cL.querySelector('.cpl'),'acik set kapatilabilir');
 ty(cQ,'bilkent');await w(250);ok(J(rows())===J(['m2','m3']),'kurum/konum metni arama: '+rows());ty(cQ,'');await w(250);
 // düzenleme: tüm set parçaları tek update.in
-cOpen('m1');ok(cDlg.open&&/Set 1/.test(cTi.textContent),'set detayi acildi');cfD.value='demoda';ty(cfK,'ibni');await w(20);cfKL.querySelector('[data-id="k1"]').click();cfB.value='2026-12-01';cfE.value='2026-12-20';cfN.value='not';
+cOpen('m1');ok(cDlg.open&&/Monitör BR-1001/.test(cTi.textContent)&&/bağlı parçalara da yazılır/.test(cPs.textContent)&&!/MD-55|KK-1/.test(cDlg.textContent),'detay: parca gosterilmez, not var');cfD.value='demoda';ty(cfK,'ibni');await w(20);cfKL.querySelector('[data-id="k1"]').click();cfB.value='2026-12-01';cfE.value='2026-12-20';cfN.value='not';
 cf.requestSubmit();await w(80);ok(__in.t==='cihazlar'&&J(__in.ids)===J(['m1'])&&__in.r.notlar==='not'&&__in.r.durum==='demoda'&&__in.r.kurum_id==='k1'&&!('sorumlu' in __in.r),'set: degisen alanlar + not kok parcada tek update: '+J(__in));
 ok(CH.m1a.durum==='demoda'&&CH.m1b.kurum_id==='k1'&&CH.m1.demo_bitis==='2026-12-20'&&CH.m1b.demo_bitis==='2026-12-20'&&CH.m1.notlar==='not'&&!CH.m1a.notlar,'parcalar ayni durum/kurum, not yalnizca monitor');ok(!cDlg.open,'kaydedince kapandi');
 cOpen('m1');cfB.value='2026-12-10';cfE.value='2026-12-01';cf.requestSubmit();await w(30);ok(/bitişi/.test(cfErr.textContent)&&cDlg.open,'tarih dogrulamasi');
 ty(cfK,'olmayan kurum xyz');cfB.value='';cf.requestSubmit();await w(30);ok(/listeden/.test(cfErr.textContent),'serbest kurum metni engellendi');cDlg.close();
 // geçmiş
 cOpen('m2');await w(80);ok(/Ofiste → Demoda/.test(cfH.textContent)&&/Bilkent KVC/.test(cfH.textContent)&&(cfH.textContent.match(/ilk kayıt/g)||[]).length===1,'hareket gecmisi: '+cfH.textContent);
-ok(!cfH.querySelector('b')&&/<b>x/.test(cfH.textContent),'gecmis XSS');ok(cfOn.hidden&&!cfOk.hidden,'onerisiz sette yalniz Dogrulandi');cDlg.close();
+ok(!cfH.querySelector('b')&&/<b>x/.test(cfH.textContent),'gecmis XSS');ok(cfOn.hidden&&cfOk.hidden,'yalniz parcada dogrulama: dugme yok');cDlg.close();
 // öneri: kurum mevcut
 window.confirm=()=>true;const nK=DB.kurumlar.length;cOpen('m3');ok(!cfOn.hidden&&/Bilkent KVC/.test(cfOn.textContent),'oneri dugmesi');cfOn.click();await w(80);
 ok(CH.m3.kurum_id==='k3'&&DB.kurumlar.length===nK&&CH.m3.dogrulama_gerekli===true&&cfK.value==='Bilkent KVC Hastanesi','oneri: mevcut kurum baglandi, dogrulama kalir');cDlg.close();
@@ -39,8 +39,8 @@ DB.kurumlar=DB.kurumlar.filter(k=>k.id!=='kZ');delete KU.kZ;CH.m4.kurum_id=null;
 const yk=Object.values(KU).find(k=>k.ad==='Yeni Tıp Merkezi');ok(yk&&yk.il==='İzmir'&&yk.tur==='hastane'&&CH.m4.kurum_id===yk.id,'yeni kurum olusturuldu ve baglandi');
 cfOk.click();await w(80);ok(CH.m4.dogrulama_gerekli===false&&J(__in.ids)===J(['m4'])&&/^kaynakta çift; öneri kurum: Yeni Tıp Merkezi \(izmir\)\n\[doğrulandı: tuna, \d{4}-\d\d-\d\d\]$/.test(CH.m4.dogrulama_notu),'Dogrulandi: isaret kalkti, not korundu + imza: '+J(CH.m4.dogrulama_notu));cDlg.close();
 // kurum paneli
-show('map');sel('Ankara');kuAc='k3';ilKur();ok(/Bu kurumdaki cihazlar/.test(kurs.textContent)&&/Set 2/.test(kurs.textContent)&&/Set 3/.test(kurs.textContent),'kurum panelinde cihazlar: '+kurs.textContent.slice(0,200));
-const r=[...kurs.querySelectorAll('.krow')].find(x=>/Set 3/.test(x.textContent));r.click();ok(!vCihaz.hidden&&cL.querySelector('[data-o="m3"]').getAttribute('aria-expanded')==='true','kurumdan sete gidildi');
+show('map');sel('Ankara');kuAc='k3';ilKur();ok(/Bu kurumdaki cihazlar/.test(kurs.textContent)&&/Monitör BR-1002/.test(kurs.textContent)&&/Monitör BR-1003/.test(kurs.textContent)&&!/parça/.test(kurs.textContent),'kurum panelinde cihazlar: '+kurs.textContent.slice(0,200));
+const r=[...kurs.querySelectorAll('.krow')].find(x=>/BR-1003/.test(x.textContent));r.click();ok(!vCihaz.hidden&&cL.querySelector('[data-o="m3"]').getAttribute('aria-expanded')==='true','kurumdan sete gidildi');
 // hata durumu: tekrar dene
 const of=sb.from;sb.from=t=>t==='cihazlar'?{select:()=>({order:()=>({range:()=>Promise.resolve({error:{message:'ağ hatası'}})})})}:of(t);await loadCh();ok(!cYok.hidden&&/ağ hatası/.test(cYok.textContent)&&!tCihaz.hidden,'genel hata: mesaj + sekme acik');
 sb.from=of;cRe.click();await w(80);ok(CA===true&&cYok.hidden&&rows().length===6,'tekrar dene yukledi');
@@ -48,22 +48,27 @@ sb.from=of;cRe.click();await w(80);ok(CA===true&&cYok.hidden&&rows().length===6,
 DB.cihazlar.push({id:'s1',urun:'Casibrain BR-100',parca_tipi:'monitor',seri_no:'BR-2001',set_no:'9',durum:'ofiste',kurum_id:'k1',demo_bitis:'2026-12-01'},
 {id:'s1a',urun:'Casibrain BR-100',parca_tipi:'modul',seri_no:'MD-91',ust_id:'s1',durum:'serviste',kurum_id:'k1',dogrulama_gerekli:true,dogrulama_notu:'öneri kurum: Bilkent Göğüs (Ankara)'},
 {id:'s1b',urun:'Casibrain BR-100',parca_tipi:'kanal_kablosu',seri_no:'KK-91',ust_id:'s1',durum:'ofiste',kurum_id:'k1',demo_bitis:'2026-12-05',konum_notu:'Depo Zeta',dogrulama_gerekli:true,dogrulama_notu:'öneri kurum: Gazi Tıp (Ankara)'});
-await loadCh();const sv=bx('data-d="serviste"');ok(sv&&sv.querySelector('b').textContent==='1','ozet: parcasi serviste olan set sayiliyor');sv.click();ok(J(rows())===J(['s1'])&&/farklı durum/.test(cL.textContent),'durum filtresi parcalara bakiyor: '+rows());sv.click();
-ty(cQ,'zeta');await w(250);ok(J(rows())===J(['s1']),'konum aramasi parcalarda');ty(cQ,'');await w(250);
-cOpen('s1');ok(cfD.value===''&&/Karışık \(1 parça farklı\)/.test(cfD.options[0].textContent)&&/Demo bitiş \(2 parça farklı\)/.test(cfMx.textContent)&&!cfMx.hidden,'karisik alanlar gosterildi: '+cfMx.textContent);
-cfS.value='Tuna';cf.requestSubmit();await w(80);ok(J(__in.r)===J({sorumlu:'Tuna'})&&__in.ids.length===3&&CH.s1a.durum==='serviste'&&CH.s1.durum==='ofiste'&&CH.s1b.demo_bitis==='2026-12-05'&&CH.s1.demo_bitis==='2026-12-01'&&CH.s1b.sorumlu==='Tuna','kok kaydinda serviste parca korundu: '+J(__in.r));
-let cm='';window.confirm=m=>(cm=m,false);cOpen('s1');ty(cfK,'');const l1=__in;cf.requestSubmit();await w(50);ok(/3 parçanın kurum bağlantısı/.test(cm)&&__in===l1&&CH.s1a.kurum_id==='k1','kurum temizleme onayi; red: dokunulmadi');window.confirm=m=>(cm=m,true);cDlg.close();
-cOpen('s1');ok(cfP.querySelector('[data-pv="s1a"]')&&cfP.querySelector('[data-pv="s1b"]')&&!cfP.querySelector('[data-pv="s1"]'),'parca basina dogrula dugmesi');cfP.querySelector('[data-pv="s1a"]').click();await w(60);
-ok(J(__in.ids)===J(['s1a'])&&!CH.s1a.dogrulama_gerekli&&CH.s1b.dogrulama_gerekli&&/^öneri kurum: Bilkent Göğüs \(Ankara\)\n\[doğrulandı: tuna, \d{4}-\d\d-\d\d\]$/.test(CH.s1a.dogrulama_notu),'parca dogrulandi, not eklendi: '+J(CH.s1a.dogrulama_notu));
-const pg=cfP.querySelector('[data-pg="s1a"]');ok(!!pg,'isareti geri koy secenegi');pg.click();await w(60);ok(CH.s1a.dogrulama_gerekli===true&&/doğrulandı: tuna.*\n\[işaret geri kondu: tuna/.test(CH.s1a.dogrulama_notu),'isaret geri kondu, not korundu');
-cfP.querySelector('[data-pe="s1b"]').click();ok(!cpE.hidden&&/KK-91/.test(cpT.textContent),'parca duzenle formu');cpD.value='demoda';cpN.value='kablo';cpSv.click();await w(60);
-ok(J(__in.ids)===J(['s1b'])&&J(__in.r)===J({durum:'demoda',notlar:'kablo'})&&CH.s1.durum==='ofiste'&&CH.s1a.durum==='serviste','tek parca guncellendi: '+J(__in));
-ok(!cfOs.hidden&&cfOs.options.length===2,'farkli oneriler listelendi');cfOs.value='0';cfOs.onchange();cfOn.click();await w(30);
-ok(!cfSm.hidden&&cfSm.querySelector('[data-k="k3"]')&&cfSm.querySelector('[data-new]')&&!cfSm.querySelector('[data-k="k4"]'),'benzer kurum gosterildi (Bilkent): '+cfSm.textContent);
-cfSm.querySelector('[data-k="k3"]').click();await w(60);ok(/3 parçaya yazılacak/.test(cm)&&['s1','s1a','s1b'].every(i=>CH[i].kurum_id==='k3'),'mevcut kurum secildi, 3 parcaya yazildi: '+cm);
+await loadCh();ok(!bx('data-d="serviste"'),'parca durumu ozete girmez');ty(cQ,'zeta');await w(250);ok(!rows().length,'parca konumu aramada yok');ty(cQ,'');await w(250);ok(!/farklı durum/.test(cL.textContent),'farkli durum rozeti yok');
+cOpen('s1');ok(cfD.value===''&&/bağlı parçalarda farklı/.test(cfD.options[0].textContent)&&/Demo bitiş/.test(cfMx.textContent)&&/bağlı parçalar da güncellenir/.test(cfMx.textContent)&&!cfMx.hidden&&!/MD-91|KK-91|\d parça/.test(cDlg.textContent),'karisik uyari parca gostermeden: '+cfMx.textContent);
+ok(!cfP.querySelector('[data-pv],[data-pe]')&&cpE.hidden&&cfOn.hidden&&cfOk.hidden,'parca basina dugme yok, parca dogrulamasi gorunmez');
+cfS.value='Tuna';cf.requestSubmit();await w(80);ok(J(__in.r)===J({sorumlu:'Tuna'})&&__in.ids.length===3&&CH.s1a.durum==='serviste'&&CH.s1.durum==='ofiste'&&CH.s1b.demo_bitis==='2026-12-05'&&CH.s1.demo_bitis==='2026-12-01'&&CH.s1b.sorumlu==='Tuna','yalniz degisen alan parcalara da yazildi, karisik korundu: '+J(__in.r));
+let cm='';window.confirm=m=>(cm=m,false);cOpen('s1');ty(cfK,'');const l1=__in;cf.requestSubmit();await w(50);ok(/bağlı parçalar da güncellenir/.test(cm)&&!/\d parça/.test(cm)&&__in===l1&&CH.s1a.kurum_id==='k1','kurum temizleme onayi; red: dokunulmadi');window.confirm=m=>(cm=m,true);cDlg.close();
+cOpen('s1');await cLnk(KU.k3);ok(/bağlı parçalar da güncellenir/.test(cm)&&['s1','s1a','s1b'].every(i=>CH[i].kurum_id==='k3'),'kurum baglama tum parcalara: '+cm);
 ok(cTur('Stip Merkezi')==='diger'&&cTur('Gazi Tıp Fakültesi')==='hastane','cTur tip tam kelime');
-DB.cihazlar=DB.cihazlar.filter(c=>c.id!=='s1b');cfS.value='Hakan';cf.requestSubmit();await w(80);ok(/Kısmi güncelleme: 3 parçadan yalnızca 2/.test(cfErr.textContent)&&cDlg.open,'kismi basari uyarisi: '+cfErr.textContent);cDlg.close();
+DB.cihazlar=DB.cihazlar.filter(c=>c.id!=='s1b');cfS.value='Hakan';cf.requestSubmit();await w(80);ok(/Kısmi güncelleme: bağlı kayıtlardan 1/.test(cfErr.textContent)&&cDlg.open,'kismi basari uyarisi: '+cfErr.textContent);cDlg.close();
 DB.cihazlar=DB.cihazlar.filter(c=>!/^s1/.test(c.id));await loadCh();
+// ekle: Casibrain = monitör, kaynak manuel; aynı ürün+seri uyarısı; SafeLM tip seçimi
+ok(!cAdB.hidden,'ekle dugmesi');cAdB.click();ok(cnDlg.open&&cnD.value==='ofiste'&&[...cnU.options].some(o=>o.value==='SafeLM')&&![...cnU.options].some(o=>o.value==='SafeLM Videoskop')&&cnU.querySelector('[value="__d"]'),'ekle formu, mevcut urun adi kullanildi');
+cnU.value='Casibrain BR-100';cnU.onchange();ok(cnTw.hidden,'Casibrain tip secimi yok');cnS.value='BR-5000';cnL.value='26041';cnF.requestSubmit();await w(80);const nw=Object.values(CH).find(c=>c.seri_no==='BR-5000');
+ok(nw&&nw.parca_tipi==='monitor'&&nw.kaynak==='manuel'&&nw.lot==='26041'&&nw.durum==='ofiste'&&!nw.ust_id&&!cnDlg.open&&rows().includes(nw.id)&&/eklendi/.test(cMs.textContent),'cihaz eklendi: '+J(nw));
+const nC=DB.cihazlar.length;cAdB.click();cnU.value='Casibrain BR-100';cnU.onchange();cnS.value='br 1001';cnF.requestSubmit();await w(50);ok(DB.cihazlar.length===nC&&!cnW.hidden&&/zaten var/.test(cnW.textContent)&&cnW.querySelector('[data-k="m1"]'),'ayni seri uyarisi, eklenmedi');
+cnW.querySelector('[data-k="m1"]').click();ok(!cnDlg.open&&cL.querySelector('[data-o="m1"]').getAttribute('aria-expanded')==='true','mevcut kayit acildi');
+cAdB.click();cnU.value='SafeLM';cnU.onchange();ok(!cnTw.hidden,'SafeLM tip secimi');cnT.value='kamera_kolu';cnS.value='';cnF.requestSubmit();await w(30);ok(/Seri no/.test(cnErr.textContent)&&DB.cihazlar.length===nC,'seri no zorunlu');
+cnS.value='VS-77';cnF.requestSubmit();await w(80);ok(Object.values(CH).some(c=>c.seri_no==='VS-77'&&c.parca_tipi==='kamera_kolu'&&c.urun==='SafeLM'),'SafeLM tip kaydedildi');
+// kaldır: tek onay, bağlı parçalar da silinir; geri al aynı id'lerle
+window.confirm=m=>(cm=m,false);cOpen('m1');cfRm.click();await w(50);ok(/^Casibrain BR-100 BR-1001 listeden kaldırılsın mı\?$/.test(cm)&&CH.m1&&cDlg.open,'kaldir onayi red: dokunulmadi: '+cm);
+window.confirm=m=>(cm=m,true);cfRm.click();await w(100);ok(!CH.m1&&!CH.m1a&&!CH.m1b&&!DB.cihazlar.some(c=>/^m1/.test(c.id))&&!cDlg.open&&!rows().includes('m1')&&!cGa.hidden&&/kaldırıldı/.test(cMs.textContent),'set parcalariyla silindi, Geri al gorunur');
+cGa.click();await w(100);ok(CH.m1&&CH.m1a&&CH.m1a.ust_id==='m1'&&CH.m1b.lot==='L9'&&DB.cihazlar.filter(c=>/^m1/.test(c.id)).length===3&&rows().includes('m1')&&cGa.hidden&&/Geri alındı/.test(cMs.textContent),'geri alindi ayni id');
 show('pano');ok(!vPano.hidden&&vCihaz.hidden,'pano bozulmadi')}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
 L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();
