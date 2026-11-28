@@ -47,6 +47,50 @@ Amaç: Kart serbest metinden kurum/kişi ilişkili kayda geçsin; aynı hastane/
 - Fırsat, teklif, ihale, şartname takibi (B-205); bayi ↔ hastane ilişkisi sonraya.
 - Faaliyet türü/sonuç (B-103), kişi faaliyet geçmişi, kurum birleştirme/silme ekranı, toplu düzenleme.
 
+## B-103 Faaliyet kaydı
+Amaç: Sahadaki her görüşme/ziyaret/demo kurum, kişi, ürün ve cihazla ilişkili tek kayıt olsun; geçmiş ve haftalık rapor buradan çıksın (tablo: `faaliyetler`, migration 007).
+
+**Hikâyeler**
+1. **Saha:** "Yaptığım ziyareti tür, kurum, hekim ve ürünle kaydedeyim; sonucu ve sonraki adımı da yazayım."
+2. **Saha:** "Önceden planladığım ziyareti 'planlandı' olarak girip gidince 'gerçekleşti'ye çevireyim; planlanan ile yapılan ayrı görünsün."
+3. **Saha:** "Aynı görüşmede birden çok hekim varsa hepsini bağlayayım."
+4. **Yönetici (Yıldırım):** "Bir kurumun/hekimin faaliyet geçmişini zaman sırasıyla, kim ne zaman gitmiş göreyim."
+5. **Saha:** "Takip tarihi gelen/geçen işlerimi liste olarak göreyim."
+
+**Kabul kriterleri**
+- Tür: ziyaret, hekim görüşmesi, demo, eğitim, kurulum, teknik servis, teslim, satın alma görüşmesi, bayi görüşmesi, ihale, kongre, diğer. Varsayılan ziyaret.
+- Durum: planlandı / gerçekleşti / iptal. Gerçekleşti ise gerçekleşen tarih boş kalmaz (varsayılan: şimdi). Planlanan tarih ayrı alandır; kayıt silinmeden durum değişir.
+- Zorunlu alan yok denecek kadar az: tür + (kurum veya kişi). Ürün, cihaz, pano kartı (`is_id`), sonuç (olumlu/nötr/olumsuz/belirsiz), sonraki adım, takip tarihi opsiyoneldir.
+- Ürünler listeden çoklu seçilir (Casibrain BR-100, Narcotrend, SafeLM, LMA, Nutrivent, diğer).
+- Sorumlu varsayılan oturumdaki kullanıcıdır (Yıldırım/Tuna/Hakan).
+- Özet tek satır; notlar serbest; ham dikte metni ayrı alanda saklanır. Hasta adı/sağlık verisi yazılmaz uyarısı formda görünür (KVKK).
+- Kaynak: manuel, dikte, trello (+ kaynak_url; B-104 için).
+- Kurum ekranında faaliyetler zaman çizelgesi olarak görünür; kişi sayfasında ana veya ek kişi olduğu faaliyetler görünür.
+- Takip tarihi bugünden önce olup henüz yeni faaliyetle kapanmamış kayıtlar "geciken takip" sayılır.
+- RLS `private.izinli_mi()`; değişiklik geçmişi ve Realtime açık.
+
+**Kapsam dışı:** fırsat/teklif (B-205), stok düşümü (B-106), otomatik rapor çıktısı (B-200).
+
+## B-209 Telefondan hızlı / sesli kayıt
+Amaç: Hastaneden çıkınca konuşarak, ek veri girişi olmadan faaliyet kaydı (Ana hedef).
+
+**Hikâyeler**
+1. **Saha:** "Tek ekranı açıp büyük mikrofon düğmesine basıp 'Ankara Şehir, Ahmet hoca, Narcotrend demo yaptık, iki hafta sonra takip' diyeyim; kayıt hazır olsun."
+2. **Saha:** "Sistem kurum/kişi/ürünü önersin, ben tek dokunuşla onaylayayım; yanlışsa değiştireyim."
+3. **Saha:** "Mikrofon çalışmazsa aynı ekrandan yazarak da kaydedeyim."
+
+**Kabul kriterleri**
+- Tek ekran; ekranın ana öğesi büyük mikrofon düğmesi (parmakla kolay vurulur, ≥ 64px).
+- Dikte tarayıcının ücretsiz Web Speech API'siyle (`tr-TR`); ücretli servis yok. Ham metin `ham_metin` alanına yazılır, `kaynak = 'dikte'`. Destek yoksa (ör. bazı tarayıcılar) düğme gizlenir, metin alanı klavye diktesiyle çalışır.
+- Mikrofon izni yalnızca kullanıcı düğmeye basınca istenir; ses kaydedilmez/saklanmaz, yalnızca metin.
+- Kurum, kişi ve ürün, ham metinden mevcut `kurumlar`/`kisiler` kayıtları ve ürün listesiyle basit kelime eşleştirmesiyle (Türkçe büyük/küçük ve İ/ı duyarsız) ÖNERİLİR; öneriler "çip" olarak gösterilir, kullanıcı tek dokunuşla onaylar veya kaldırır.
+- Kişi/kurum yanlış eşleşmesi otomatik kaydedilmez: onaylanmamış öneri kayda yazılmaz. Birden çok aday varsa seçtirilir; eşleşme yoksa kurum/kişi boş kalır (B-102'deki "+ Yeni ekle" ile eklenebilir).
+- Tür varsayılanı metindeki anahtar kelimeden önerilir (demo, eğitim, kurulum, teslim, servis...), kullanıcı değiştirebilir; takip tarihi ("iki hafta sonra") önerilir, onaylanır.
+- Hedef: ≤ 5 dokunuş ve < 30 sn (mikrofon, durdur, öneri onayı ×1-2, kaydet).
+- Kayıt sonrası aynı ekranda "yeni kayıt" için hazır; son kaydı geri alma/düzenleme bağlantısı.
+- Planlanan/gerçekleşen: ekranda "Yaptım / Planla" seçimi; varsayılan "Yaptım".
+- LLM ile çıkarma (B-301) ücretli olduğundan bu aşamada yok; yalnızca öneri olarak sonraya.
+
 ## İlkeler
 - **Veri girişini azalt:** Serbest metinden kurum, kişi ve ürün önerisi çıkarılsın; ama kullanıcı onaylasın.
 - **Planlanan ≠ gerçekleşen:** Kartın "Tamamlandı"da olması içindeki her talebin kapandığı anlamına gelmez.
