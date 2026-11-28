@@ -85,3 +85,6 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Bulutun 3 oturumu incelendi: B-200 (haftalık rapor) ve B-207 (aksansız arama) QA'dan GEÇMİŞ ama bulutun `main`'e push'u otomatik izin sınıflandırıcısınca reddedilmişti. Yerelde testler tekrar koşuldu (216 PASS, 0 FAIL) ve iterasyon-6 main'e alındı → canlı.
 - Gece yerelde 06 BI ajanının hazırladığı ikinci rapor taslağı (js/rapor.js, tests/rp.js) bulut sürümü varken kullanılmadı; repo dışına (scratchpad) taşındı.
 - 10 Veri ajanının Trello analizi kullanım limiti yüzünden yarıda kaldı; yeniden başlatılacak.
+- Migration 008 (trello_ham, faaliyet doğrulama alanları, kaynak_url tekil, Erkan) CLI ile uygulandı ve doğrulandı.
+- Erkan seçim listelerinde (il sorumlusu hariç), Ağrı monitörü ürünü, "doğrulanmadı" etiketi YAYINDA. İnceleme: engel yok; küçük bulgu (Erkan kart rengi, .pill.dgr stili) orkestratör tarafından düzeltildi. Testler 0 FAIL.
+- Devam: 10 Veri ajanı Trello aktarım SQL'ini üretiyor (repo dışı).
