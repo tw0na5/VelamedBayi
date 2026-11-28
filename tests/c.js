@@ -66,7 +66,7 @@ cnW.querySelector('[data-k="m1"]').click();ok(!cnDlg.open&&cL.querySelector('[da
 cAdB.click();cnU.value='SafeLM';cnU.onchange();ok(!cnTw.hidden,'SafeLM tip secimi');cnT.value='kamera_kolu';cnS.value='';cnF.requestSubmit();await w(30);ok(/Seri no/.test(cnErr.textContent)&&DB.cihazlar.length===nC,'seri no zorunlu');
 cnS.value='VS-77';cnF.requestSubmit();await w(80);ok(Object.values(CH).some(c=>c.seri_no==='VS-77'&&c.parca_tipi==='kamera_kolu'&&c.urun==='SafeLM'),'SafeLM tip kaydedildi');
 // kaldır: tek onay, bağlı parçalar da silinir; geri al aynı id'lerle
-window.confirm=m=>(cm=m,false);cOpen('m1');cfRm.click();await w(50);ok(/^Casibrain BR-100 BR-1001 listeden kaldırılsın mı\?$/.test(cm)&&CH.m1&&cDlg.open,'kaldir onayi red: dokunulmadi: '+cm);
+window.confirm=m=>(cm=m,false);cOpen('m1');cfRm.click();await w(50);ok(/^Casibrain BR-100 BR-1001 listeden kaldırılsın mı\?\n\n.*Geri al bunları geri getirmez/.test(cm)&&CH.m1&&cDlg.open,'kaldir onayi red: dokunulmadi: '+cm);
 window.confirm=m=>(cm=m,true);cfRm.click();await w(100);ok(!CH.m1&&!CH.m1a&&!CH.m1b&&!DB.cihazlar.some(c=>/^m1/.test(c.id))&&!cDlg.open&&!rows().includes('m1')&&!cGa.hidden&&/kaldırıldı/.test(cMs.textContent),'set parcalariyla silindi, Geri al gorunur');
 cGa.click();await w(100);ok(CH.m1&&CH.m1a&&CH.m1a.ust_id==='m1'&&CH.m1b.lot==='L9'&&DB.cihazlar.filter(c=>/^m1/.test(c.id)).length===3&&rows().includes('m1')&&cGa.hidden&&/Geri alındı/.test(cMs.textContent),'geri alindi ayni id');
 show('pano');ok(!vPano.hidden&&vCihaz.hidden,'pano bozulmadi')}

@@ -163,7 +163,7 @@ if(d&&cnDup!==d.id){cnDup=d.id;cnW.innerHTML=`Bu ürün ve seri no ile kayıt za
 const r={urun:u,parca_tipi:cnTp(u),seri_no:sn,lot:cnL.value.trim()||null,durum:cnD.value,kurum_id:cnKu,sorumlu:cnSo.value||null,notlar:cnN.value.trim()||null,kaynak:'manuel'};
 cnSv.disabled=true;const {data,error}=await sb.from('cihazlar').insert(r).select().single();cnSv.disabled=false;if(error){cnErr.textContent='Eklenemedi: '+cMsg(error);return}
 CH[data.id]=data;cInv();cnDlg.close();cRen();ilKart();cMsgS(data.urun+' '+data.seri_no+' eklendi.')};
-cfRm.onclick=async()=>{const s=cSets().by[cEd];if(!s)return;const h=s.h,ad=h.urun+' '+(h.seri_no||'(seri no yok)');if(!confirm(ad+' listeden kaldırılsın mı?'))return;
+cfRm.onclick=async()=>{const s=cSets().by[cEd];if(!s)return;const h=s.h,ad=h.urun+' '+(h.seri_no||'(seri no yok)');if(!confirm(ad+' listeden kaldırılsın mı?\n\nCihazın hareket geçmişi ve işlere bağlantısı da silinir; Geri al bunları geri getirmez.'))return;
 cfRm.disabled=true;cfErr.textContent='';const R=s.p.map(x=>Object.assign({},x)),D=[];let er='';
 for(const x of [...s.p].reverse()){const {data,error}=await sb.from('cihazlar').delete().eq('id',x.id).select();if(error){er=cMsg(error);break}if(Array.isArray(data)&&!data.length){er='kayıt silinemedi (yetki ya da zaten silinmiş)';break}D.push(x.id)}
 D.forEach(id=>delete CH[id]);cInv();cfRm.disabled=false;const U=R.filter(x=>D.includes(x.id));
