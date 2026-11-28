@@ -1,8 +1,13 @@
 # Ajan Organizasyonu
 
-**Gerçekte nasıl çalışıyor:** Bu projede ajanlar ayrı süreçler olarak **çalıştırılmıyor**. Roller, tek bir oturumun sırayla uyguladığı uzmanlık ve denetim aşamalarıdır. Proje küçük olduğu için ayrı alt ajan açmak bağlamı tekrar yükler ve maliyeti artırır.
+**Nasıl çalışıyor (2026-11-28 itibarıyla):** 00 Orkestratör ana oturumdur. 01-12 numaralı ajanlar `.claude/agents/*.md` içinde tanımlı gerçek Claude Code alt ajanlarıdır ve Agent aracıyla çağrılır. Her iterasyonda akış şöyledir:
+1. Orkestratör backlog'dan işi seçer ve ilgili uzman ajanları görevlendirir. Birbirinden bağımsız işler paralel çalışır.
+2. Uzman ajan yalnızca kendi yazma alanına yazar ve rapor döner. Commit, push ve migration uygulamaz.
+3. Orkestratör sonuçları birleştirir. Migration varsa Supabase CLI ile uygular ve doğrular.
+4. 11 QA/Güvenlik her yayından önce çalışır. Kritik bulgu varsa yayın yapılmaz.
+5. Orkestratör commit atar ve `main`'e push eder. 12 DevOps canlıyı doğrular. Orkestratör docs/ dosyalarını günceller.
 
-Paralel ve büyük işlerde (ör. Trello normalizasyonu ile frontend modülü aynı anda) ayrı alt ajan ve ayrı git worktree kullanılabilir. Bu durumda her ajan yalnızca kendi dosya alanına yazar.
+Aynı dosyaya yazan iki ajan paralel çalıştırılmaz.
 
 | Ajan | Rol | Yazma alanı |
 |---|---|---|
@@ -21,8 +26,8 @@ Paralel ve büyük işlerde (ör. Trello normalizasyonu ile frontend modülü ay
 | 12 DevOps | Branch, yayın, geri alma | git, Vercel |
 
 ## Değişmez yetki sınırları
-- **Production:** `main`'e push = canlı yayın. Kullanıcı onayı olmadan yapılmaz.
-- **Veritabanı:** Canlı Supabase'de şema veya veri değişikliği yapılmaz; yalnızca migration dosyası hazırlanır ve kullanıcı uygular ya da onaylar. Silme ve üzerine yazma içeren migration'lar ayrıca onaylanır.
+- **Production:** `main`'e push = canlı yayın. Kullanıcı genel onay verdi (2026-11-28); sadece orkestratör yapar, QA'dan geçmeden yapılmaz.
+- **Veritabanı:** Şema değişikliği yalnızca migration dosyasıyla ve orkestratör tarafından Supabase CLI ile uygulanır (kullanıcı onayı 2026-11-28). Gerçek veri silen veya üzerine yazan işlemler için kullanıcıya ayrıca sorulur.
 - **Ücretli servisler:** Harici ücretli servisler (AI API dahil) onaysız devreye alınmaz.
 - **Gizli bilgiler:** Anahtar, şifre ve token hiçbir dokümana yazılmaz.
 - **Trello verisi:** Trello JSON'ları repoya eklenmez.

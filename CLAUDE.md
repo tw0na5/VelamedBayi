@@ -22,6 +22,7 @@ Velamed'in bayi/il sorumluluk haritası ve iş panosu. Kullanıcı arayüzü ve 
 ## Proje hafızası (yeni oturumda önce bunları okuyun)
 - `docs/PROGRESS.md` (nerede kaldık), `docs/BACKLOG.md` (öncelikler), `docs/DECISIONS.md`, `docs/KNOWN_ISSUES.md`.
 - Diğerleri: PROJECT_CONTEXT, BUSINESS_REQUIREMENTS, ARCHITECTURE, DATABASE_SCHEMA, AGENTS, ROADMAP, SECURITY, TEST_REPORT, CHANGELOG.
+- **Ajan sistemi:** Ana oturum 00 Orkestratör'dür. İşler `.claude/agents/` içindeki uzman alt ajanlara (Agent aracı) verilir, yayından önce `qa-guvenlik` çalışır. Ayrıntı: `docs/AGENTS.md`.
 - Her iterasyon sonunda PROGRESS, BACKLOG, CHANGELOG, TEST_REPORT güncellenir. Anahtar/şifre bu dosyalara yazılmaz.
 - Şema değişiklikleri `migrations/NNN_*.sql` olarak hazırlanır, onaydan sonra uygulanır, sonra `supabase.sql`'e işlenir.
 - `main`'e push = canlı yayın (Vercel); kullanıcı onayı olmadan yapılmaz. Geliştirme `gelistirme/*` branch'lerinde.
