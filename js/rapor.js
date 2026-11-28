@@ -1,0 +1,55 @@
+// B-200 Haftalık faaliyet raporu: hızlı kayıttan oluşan F (kayit.js) ile KU/KI önbelleklerinden üretilir; ek veri girişi ve şema değişikliği yok.
+// KVKK: ham_metin raporda kullanılmaz (yalnız ozet/sonraki_adim). Zaman damgaları yerel güne çevrilir (ymd); hafta Pzt–Paz.
+const RP={w:null,tm:null},RDR={gerceklesti:'Gerçekleşti',planlandi:'Planlandı',iptal:'İptal'},RSN={olumlu:'Olumlu',notr:'Nötr',olumsuz:'Olumsuz',belirsiz:'Belirsiz'},RGN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const rpPzt=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x},rpEk=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},
+rpGn=s=>new Date(s+'T00:00:00'),rpG=t=>t?ymd(new Date(t)):'',
+// Faaliyetin rapor günü: gerçekleşti → gerçekleşen tarih, diğerleri → planlanan tarih (yoksa oluşturulma)
+rpTs=f=>(f.durum==='gerceklesti'?f.gerceklesen_tarih:f.planlanan_tarih)||f.created_at||'',rpT=f=>rpG(rpTs(f)),rpMs=f=>+new Date(rpTs(f))||0,
+rpK=f=>f.kurum_id||(KI[f.kisi_id]||{}).kurum_id||'',rpKA=f=>(KU[rpK(f)]||{}).ad||'Kurum belirtilmemiş',
+rpU=f=>(f.urunler||[]).map(u=>URL_[u]||u).join(', '),rpGun=d=>d?RGN[rpGn(d).getDay()]+' '+fmt(d):'',
+rpSn=f=>f.sonraki_adim?f.sonraki_adim+(f.takip_tarihi?' ('+fmt(f.takip_tarihi)+')':''):f.takip_tarihi?'Takip: '+fmt(f.takip_tarihi):'';
+// Saf hesap (test: rpVeri(pazartesi,sorumlu,bugun))
+function rpVeri(w,so,bg){bg=bg||bugun();const A=ymd(w),Z=ymd(rpEk(w,6)),L=Object.values(F).filter(f=>!so||f.sorumlu===so),by=(x,y)=>rpMs(x)-rpMs(y);
+const H=L.filter(f=>{const d=rpT(f);return d>=A&&d<=Z}).sort(by),G=H.filter(f=>f.durum==='gerceklesti'),tr={},sn={};
+G.forEach(f=>{tr[f.tur]=(tr[f.tur]||0)+1;const s=RSN[f.sonuc]?f.sonuc:'_';sn[s]=(sn[s]||0)+1});
+const gm={};H.forEach(f=>{const k=rpK(f);(gm[k]=gm[k]||[]).push(f)});
+const gr=Object.keys(gm).map(k=>({k,ad:(KU[k]||{}).ad||'',il:(KU[k]||{}).il||'',L:gm[k]})).sort((x,y)=>!x.ad-!y.ad||x.ad.localeCompare(y.ad,'tr'));
+// Takip penceresi: bu haftaysa bugünden, geçmiş haftada hafta sonrasından, gelecek haftada hafta başından itibaren 7 gün
+const r=bg>=A&&bg<=Z?bg:bg>Z?ymd(rpEk(w,7)):A,S=ymd(rpEk(rpGn(r),7)),kp=f=>typeof faKap==='function'&&faKap(f);
+const TK=L.filter(f=>{if(!f.takip_tarihi||f.durum==='iptal'||kp(f))return false;const c=rpG(f.created_at);return c>=A&&c<=Z||f.takip_tarihi>=A&&f.takip_tarihi<=S}).sort((x,y)=>x.takip_tarihi<y.takip_tarihi?-1:x.takip_tarihi>y.takip_tarihi?1:0);
+const GP=L.filter(f=>{const d=rpT(f);return f.durum==='planlandi'&&d<bg&&d<=Z}).sort(by);
+return{A,Z,bg,H,G,P:H.filter(f=>f.durum==='planlandi'),I:H.filter(f=>f.durum==='iptal'),tr,sn,ku:new Set(G.map(rpK).filter(Boolean)).size,gr,TK,GP}}
+// ---- Ekran ----
+const rpTd=(l,v)=>`<td data-l="${l}">${esc(v||'')}</td>`,rpTb=(h,R)=>`<table class="rpt"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table>`,
+rpKu=f=>(KU[rpK(f)]||{}).ad||'',rpKi=f=>(KI[f.kisi_id]||{}).ad||'',
+rpSat=f=>`<tr>${rpTd('Tarih',rpGun(rpT(f)))}${rpTd('Tür',FTUR[f.tur]||f.tur)}${rpTd('Durum',RDR[f.durum]||f.durum)}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Kişi',rpKi(f))}${rpTd('Ürünler',rpU(f))}${rpTd('Özet',f.ozet)}${rpTd('Sonuç',RSN[f.sonuc])}${rpTd('Sonraki adım',rpSn(f))}</tr>`,
+rpBx=(n,l,c)=>`<div class="cbx${c?' '+c:''}"><b>${n}</b><small>${l}</small></div>`,rpPl=(M,E)=>Object.entries(M).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<span class="pill">${esc(E[k]||k)} <b>${n}</b></span>`).join('')||'<span class="stats">—</span>';
+function rpRen(){clearTimeout(RP.tm);RP.tm=setTimeout(rpCiz,30)}
+function rpCiz(){clearTimeout(RP.tm);if(FA!==null){tRapor.hidden=tKayit.hidden;if(tRapor.hidden&&!vRapor.hidden){show('map');return}if(!tRapor.hidden&&vRapor.hidden&&location.hash==='#rapor'){show('rapor');return}}
+if(vRapor.hidden)return;if(!RP.w)RP.w=rpPzt(new Date());const so=rpSo.value,A=ymd(RP.w),Z=ymd(rpEk(RP.w,6)),bu=A===ymd(rpPzt(new Date()));
+rpH.textContent=fmt(A).slice(0,5)+' – '+fmt(Z);rpB.disabled=bu;rpBas.textContent=fmt(A)+' – '+fmt(Z)+(bu?' (bu hafta)':'')+' · '+(so||'Tüm sorumlular')+' · Hazırlandı: '+new Date().toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});
+rpYok.hidden=FA!==false;if(FA===false){rpYok.innerHTML=`${esc(faErr)} <button class="b" type="button" id="rpRe">Tekrar dene</button>`;rpRe.onclick=()=>{FA=null;rpCiz();loadF()};rpI.innerHTML='';rpX.disabled=rpP.disabled=true;return}
+if(FA===null){rpI.innerHTML='<span class="stats">Faaliyetler yükleniyor…</span>';rpX.disabled=rpP.disabled=true;return}
+const V=rpVeri(RP.w,so),n=Object.keys(F).length,ek=n>=2000&&Object.values(F).some(f=>f.created_at)&&A<Object.values(F).reduce((m,f)=>{const c=rpG(f.created_at);return c&&c<m?c:m},'9999');
+rpX.disabled=!V.H.length&&!V.TK.length&&!V.GP.length;rpP.disabled=false;
+let h=(ek?'<div class="err">Yalnızca son 2000 faaliyet yüklü; bu haftanın kayıtları eksik olabilir.</div>':'')+
+`<div class="coz rpz">${rpBx(V.G.length,'Gerçekleşen')}${rpBx(V.P.length,'Planlanan (bekleyen)')}${rpBx(V.I.length,'İptal')}${rpBx(V.ku,'Farklı kurum')}${rpBx(V.TK.length,'Takip gereken')}${rpBx(V.GP.length,'Gerçekleşmemiş plan',V.GP.length?'late':'')}</div>`+
+`<div class="rpd"><b>Tür</b>${rpPl(V.tr,FTUR)}</div><div class="rpd"><b>Sonuç</b>${rpPl(V.sn,Object.assign({_:'Girilmemiş'},RSN))}</div><h3>Kurum bazlı faaliyetler</h3>`;
+h+=V.gr.length?V.gr.map(g=>`<div class="rpk"><h4>${esc(g.ad||'Kurum belirtilmemiş')} <small>${esc(g.il)}${g.il?' · ':''}${g.L.length} faaliyet</small></h4>${rpTb(['Tarih','Tür','Durum','Sorumlu','Kişi','Ürünler','Özet','Sonuç','Sonraki adım'],g.L.map(rpSat))}</div>`).join(''):'<span class="stats">Bu hafta için faaliyet kaydı yok.</span>';
+h+='<h3>Takip gereken</h3>'+(V.TK.length?rpTb(['Takip','Kurum','Kişi','Sorumlu','Sonraki adım','Özet'],V.TK.map(f=>`<tr>${rpTd('Takip',(f.takip_tarihi<V.bg?'Gecikti · ':'')+fmt(f.takip_tarihi))}${rpTd('Kurum',rpKu(f))}${rpTd('Kişi',rpKi(f))}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Sonraki adım',f.sonraki_adim)}${rpTd('Özet',f.ozet)}</tr>`)):'<span class="stats">Takip gereken faaliyet yok.</span>');
+h+='<h3>Gerçekleşmemiş planlar</h3>'+(V.GP.length?rpTb(['Planlanan','Kurum','Tür','Kişi','Sorumlu','Özet'],V.GP.map(f=>`<tr>${rpTd('Planlanan',rpGun(rpT(f)))}${rpTd('Kurum',rpKu(f))}${rpTd('Tür',FTUR[f.tur]||f.tur)}${rpTd('Kişi',rpKi(f))}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Özet',f.ozet)}</tr>`)):'<span class="stats">Tarihi geçmiş, gerçekleşmemiş plan yok.</span>');
+rpI.innerHTML=h}
+function rpAc(){vRapor.hidden=false;rpCiz()}
+rpO.onclick=()=>{RP.w=rpEk(RP.w||rpPzt(new Date()),-7);rpCiz()};rpS.onclick=()=>{RP.w=rpEk(RP.w||rpPzt(new Date()),7);rpCiz()};rpB.onclick=()=>{RP.w=rpPzt(new Date());rpCiz()};rpSo.onchange=rpCiz;
+// Excel: index.html 'Excel'e aktar' kalıbı (; ayraç, UTF-8 BOM, formül enjeksiyonu kapalı)
+const rpQ=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+rpX.onclick=()=>{if(FA!==true||!RP.w)return;const so=rpSo.value,V=rpVeri(RP.w,so),r=(b,f)=>[b,rpKu(f),(KU[rpK(f)]||{}).il,fmt(rpT(f)),FTUR[f.tur]||f.tur,RDR[f.durum]||f.durum,f.sorumlu,rpKi(f),rpU(f),f.ozet,RSN[f.sonuc],f.sonraki_adim,fmt(f.takip_tarihi||'')];
+const rows=[...V.gr.flatMap(g=>g.L.map(f=>r('Hafta',f))),...V.TK.map(f=>r('Takip gereken',f)),...V.GP.map(f=>r('Gerçekleşmemiş plan',f))];
+const csv=[['Bölüm','Kurum','İl','Tarih','Tür','Durum','Sorumlu','Kişi','Ürünler','Özet','Sonuç','Sonraki adım','Takip tarihi'],...rows].map(x=>x.map(rpQ).join(';')).join('\r\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download='faaliyet-raporu-'+V.A+(so?'-'+norm(so):'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+// Yazdır / PDF: print CSS yalnızca body.rpPr iken rapor dışını gizler
+rpP.onclick=()=>{document.body.classList.add('rpPr');print()};
+addEventListener('beforeprint',()=>{if(!vRapor.hidden)document.body.classList.add('rpPr')});addEventListener('afterprint',()=>document.body.classList.remove('rpPr'));
+tRapor.onclick=()=>show('rapor');addEventListener('hashchange',()=>{if(location.hash==='#rapor'&&vRapor.hidden&&!tRapor.hidden)show('rapor')});
+// loadF bu dosyadan önce bitmiş olabilir
+if(FA!==null)rpCiz()
