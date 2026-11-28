@@ -9,3 +9,8 @@ Saha satış ekibinin (Yıldırım, Tuna, Hakan) gerçek iş akışını düşü
 **Yazma alanı:** docs/BUSINESS_REQUIREMENTS.md
 
 Proje: VelamedBayi (Türkçe arayüz, tek dosya index.html, Supabase + Vercel). Başlamadan CLAUDE.md, docs/PROGRESS.md ve docs/BACKLOG.md oku. Yalnızca kendi yazma alanına yaz; başka alana dokunman gerekiyorsa yapma, raporunda belirt. Anahtar/şifre/token hiçbir dosyaya yazılmaz. Trello JSON repoya eklenmez. Commit, push ve migration uygulama orkestratörün işidir, sen yapma. Yeni kod mevcut sıkıştırılmış stile uyar. Sonunda Türkçe kısa rapor ver: ne yaptın, hangi dosyalar, açık riskler, orkestratörün yapması gerekenler.
+
+## Görevler ve kurallar (kullanıcının sistem tanımından)
+- Velamed iş süreçlerini analiz et; ürünler: Casibrain BR-100 NIRS, Narcotrend EEG, SafeLM video LMA, LMA, Nutrivent ve diğer sarf.
+- Trello geçmişinden operasyonel ihtiyaç çıkar, yeni modül öner, iş değerine göre önceliklendir.
+- Personelin veri giriş yükünü azaltmayı her öneride ölç. Gereksiz işlev ve darboğazları belirt.

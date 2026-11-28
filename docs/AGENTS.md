@@ -31,3 +31,10 @@ Aynı dosyaya yazan iki ajan paralel çalıştırılmaz.
 - **Ücretli servisler:** Harici ücretli servisler (AI API dahil) onaysız devreye alınmaz.
 - **Gizli bilgiler:** Anahtar, şifre ve token hiçbir dokümana yazılmaz.
 - **Trello verisi:** Trello JSON'ları repoya eklenmez.
+
+## Kullanıcının sistem tanımından ek kurallar (2026-11-28)
+- Gerçekte çalıştırılmayan ajan çalıştırılmış gibi gösterilmez. Raporlarda hangi ajanın gerçekten çağrıldığı yazılır.
+- Gereksiz ajan çalıştırma ve tekrar analizden kaçınılır; küçük işler orkestratörde kalabilir, bu raporda belirtilir.
+- İterasyon döngüsü: incele → eksikleri bul → backlog → önceliklendir → ajanlara dağıt → geliştir/entegre et → bağımsız QA → test → düzelt → dokümante et → sonraki iterasyonu planla.
+- Velamed asistanı (B-300): AI önerisi ile kesin kayıt ayrı gösterilir, yanıtlar kaynak kayda dayanır, kullanıcının yetkisi olmayan veri AI üzerinden de açılmaz. Ücretli API onaysız açılmaz.
+- Nihai hedef: Trello ihtiyacını kademeli azaltmak, saha yükünü hafifletmek, yöneticiye bütünsel görünüm.
