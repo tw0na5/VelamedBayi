@@ -1,7 +1,7 @@
 # Yol Haritası
 
 ## Ana hedef (kullanıcı, 2026-11-28)
-Uygulama personele **ekstra veri girişi çıkarmamalı**. Hastaneden çıkınca telefona konuşarak görüşme kaydı oluşturulabilmeli; sistem bunu ilgili hekim, hastane, ürün, stok ve satış fırsatıyla ilişkilendirmeli; hafta sonunda rapor otomatik hazırlanmalı. Her iş bu hedefe katkısına göre önceliklendirilir.
+Uygulama personele **ekstra veri girişi çıkarmamalı**. Hastaneden çıkınca telefona yazarak (kısa serbest metinle) görüşme kaydı oluşturulabilmeli; sistem bunu ilgili hekim, hastane, ürün, stok ve satış fırsatıyla ilişkilendirmeli; hafta sonunda rapor otomatik hazırlanmalı. Her iş bu hedefe katkısına göre önceliklendirilir.
 
 ## Kullanıcının belirlediği aşamalar
 | # | Aşama | Durum (2026-11-28) |
@@ -19,6 +19,6 @@ Uygulama personele **ekstra veri girişi çıkarmamalı**. Hastaneden çıkınca
 
 ## Ana hedefe giden en kısa yol
 1. **B-103 faaliyet kaydı:** tür (ziyaret, demo, eğitim, kurulum, servis, teslim, satın alma, bayi), planlanan/gerçekleşen, kurum, kişi, ürün, cihaz, sonuç, sonraki adım + takip tarihi.
-2. **B-209 telefondan hızlı kayıt:** tarayıcının ücretsiz konuşma tanıma özelliği (Web Speech API, Android Chrome/iOS Safari) ile dikte; kurum/kişi/ürün önerileri mevcut kayıtlardan basit eşleştirmeyle. Ücretsiz, onay gerektirmez.
+2. **B-209 yazarak hızlı kayıt (kullanıcı kararı 2026-11-28: konuşma değil yazı):** serbest metin yazılır, uygulama kurum/kişi/ürün/tür/durum/takip tarihi/sonraki adımı kural tabanlı çözümleyiciyle alanlara yerleştirir; kullanıcı tek dokunuşla düzeltir. Ücretsiz.
 3. **B-200 otomatik haftalık rapor:** faaliyetlerden üretilir, Excel/PDF.
 4. **B-301 doğal dilden yapılandırılmış kayıt (LLM):** dikte metninden hekim/hastane/ürün/sonraki adımı otomatik çıkarma. Ücretli API → kullanıcı onayı gerekir. Öneri olarak gösterilir, kullanıcı onaylar.
