@@ -6,7 +6,7 @@ fIl.value='Ankara';board();ok(n()===2,'il filtresi Ankara');fIl.value='İzmir';b
 fSor.value='Tuna';board();ok(n()===2,'sorumlu filtresi (ilin sorumlusu Tuna)');fSor.value='Hakan';board();ok(n()===0,'sorumlu Hakan 0');
 K.c1.atanan='Hakan';board();ok(n()===1&&atOf(K.c1)==='Hakan','atanan ilin sorumlusunu ezer');delete K.c1.atanan;fSor.value='';
 fZ.value='gec';board();ok(n()===0,'gecikmis filtresi (tarihsiz)');fZ.value='yok';board();ok(n()===4,'tarihsiz filtresi');fZ.value='';
-fQ.value='dr. ışık';board();ok(n()===2,'aramada kisi adi');fQ.value='isik';board();ok(n()===2,'aramada aksansiz isik (norm yok, bilgi)');fQ.value='';board();
+fQ.value='dr. ışık';board();ok(n()===2,'aramada kisi adi');fQ.value='isik';board();ok(n()===2,'aramada aksansiz isik (B-207)');fQ.value='';board();
 xls.onclick();const t=await blob.text(),ln=t.replace(/^﻿/,'').split('\r\n');const u=new Uint8Array(await blob.arrayBuffer());ok(u[0]===0xEF&&u[1]===0xBB&&u[2]===0xBF,'CSV BOM (bayt)');
 ok(ln[0].split(';').length===10&&/"Kurum";"Kişi"$/.test(ln[0]),'CSV 10 kolon: '+ln[0]);ok(ln.length===5,'CSV 4 satir');
 ok(ln.some(l=>/"İbni Sina Hastanesi";"Dr\. Işık"$/.test(l)),'CSV kurum/kisi dolu');ok(ln.some(l=>/^"Eski kart".*;"";""$/.test(l)),'CSV eski kart bos kurum');

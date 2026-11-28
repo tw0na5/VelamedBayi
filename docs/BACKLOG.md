@@ -37,7 +37,7 @@
 | B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ☐ kullanıcı kararı |
 | B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ☐ |
 | B-206 | PWA: ana ekrana ekleme, çevrimdışı okuma, zayıf bağlantıda kayıt (16 PWA/Mobil) | ☐ |
-| B-207 | Pano aramasında aksansız arama (`isik` → `Işık`): visible() norm kullanmıyor | ☐ |
+| B-207 | Pano aramasında aksansız arama (`isik` → `Işık`): visible() norm kullanmıyor | ✔ bulut oturumu 3 |
 | B-208 | Kart kişisinin kartın kurumuna ait olduğunu veritabanında zorlamak | ☐ |
 
 ## P3: AI ve analitik

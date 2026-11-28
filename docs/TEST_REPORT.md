@@ -145,3 +145,6 @@ Not: denetim kaydında TEST QA satırlarının eski/yeni jsonb kopyaları kalır
 2. Düşük (CSV): `rpQ` yalnız ilk karakteri kontrol eder; boşlukla başlayan ` =1+1` öneksiz kalır (Excel çoğunlukla metin sayar, LibreOffice'te seçeneğe bağlı).
 3. Düşük (mantık): Geçmiş hafta görünümünde "Takip gereken", o haftadan sonra oluşturulmuş ama takip tarihi pencere içinde kalan kayıtları da listeler (geriye dönük rapor o günkü durumu birebir yansıtmaz).
 4. Bilgi: r.js aksansız arama FAIL'i (B-207) değişmedi.
+
+## B-207 aksansız pano araması (bulut, 2026-11-28)
+- Değişiklik: `visible()` artık `norm()` kullanıyor. QA (qa-guvenlik): run.sh'in 9 kombinasyonu Playwright Chromium ile (Edge yerine, 5 sn gerçek bekleme) koşuldu: **216 PASS, 0 FAIL** (önceki 215+1). JS hatası yok, güvenlik/KVKK bulgusu yok.

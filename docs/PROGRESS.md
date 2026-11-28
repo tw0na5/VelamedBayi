@@ -75,3 +75,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - `git push origin HEAD:main` otomatik izin sınıflandırıcısı tarafından yine reddedildi; dolanılmadı.
 - **Kullanıcı eylemi:** `git push origin gelistirme/iterasyon-6:main` (yerelde) ya da GitHub'da branch'i main'e birleştirin. Sonra B-200 canlıda sayılır.
 - Sonraki: B-007 KVKK, B-207, B-205/B-106.
+
+## Bulut oturumu 2026-11-28 (üçüncü çalışma, branch `gelistirme/iterasyon-6`) — B-207
+- Çakışma kontrolü temiz. B-207 yapıldı (`visible()` → `norm()`), qa-guvenlik: 216 PASS / 0 FAIL, GEÇTİ. Şema değişikliği yok.
+- **main'e alma ENGEL:** `git push origin HEAD:main` otomatik izin sınıflandırıcısınca yine reddedildi (dolanılmadı). B-200 + B-207 yalnız branch'te. Kullanıcı eylemi: `git push origin gelistirme/iterasyon-6:main` (fast-forward) ya da GitHub'da birleştirme.
+- Sonraki: B-007 KVKK (veri silme içeren kısım onay ister), B-205/B-106.
