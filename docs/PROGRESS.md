@@ -133,3 +133,5 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - **YENİ PANO YAYINDA (2026-11-29):** açılış = kişi sütunlu pano, yazıp ekle, detay paneli, kart içi doğrulama; Harita/Cihazlar/Rapor/Stok ☰ menüde.
 - Backlog adayı: stokta SKT lot'tan önce girilirse siliniyor; stok kalemi 0 iken "kritik" rozeti; js/dogrula.js artık yüklenmiyor (kaldırılabilir).
 - Stok küçük düzeltmeleri (SKT korunur, 'Bitti' rozeti, ondalık reddi, geçmiş SKT onayı) YAYINDA; test sanal süresi 5000→15000 ms (sessiz kesilme önlemi). Küçük, yalnız arayüz değişikliği: ayrı kod incelemesi çağrılmadı (AGENTS: küçük işler orkestratörde), testler 311 PASS / 0 FAIL.
+- Veri düzeltmesi (kullanıcı isteği 2026-11-29): Tuna panosundaki 10.07.2026 öncesi 260 Trello kaydı (15 kart + 245 gün planı maddesi) sorumlu Tuna→Erkan; dogrulama_notu'na iz. Trello sorumlu dağılımı: Erkan 777, Hakan 573, Tuna 86. "TAMAMLANDI - Erkan" (511) zaten Erkan'daydı.
+- Migration 011: kurumlar.lat/lon (nullable, Türkiye sınırı check) — harita yakınlaştırma için. Uygulandı.
