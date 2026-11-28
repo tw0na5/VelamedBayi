@@ -15,7 +15,7 @@ function skOzet(){const G={};Object.values(SK).forEach(k=>{const o=G[skNm(k)]=G[
 const ks=Object.keys(G).sort((a,b)=>a.localeCompare(b,'tr',{numeric:true}));if(!ks.length){skOz.innerHTML='<span class="stats">Henüz stok kaydı yok. Aşağıdaki formdan Giriş ekleyin.</span>';return}
 const c=n=>n?`<td class="${n<0?'neg':''}">${n}</td>`:'<td class="z">·</td>';
 skOz.innerHTML=`<table class="skt"><thead><tr><th>Ürün / numara</th>${SKI.map(p=>`<th>${esc(skK(p))}</th>`).join('')}<th>Toplam</th><th></th></tr></thead><tbody>`+ks.map(g=>{const o=G[g],tp=SKI.reduce((a,p)=>a+(o.t[p]||0),0),sk=o.k.some(k=>skUy(k));
-return`<tr><td><b>${esc(g)}</b></td>${SKI.map(p=>c(o.t[p]||0)).join('')}<td><b>${tp}</b></td><td>${tp<=SKE?`<span class="pill late">Kritik stok (≤${SKE})</span>`:''}${sk?'<span class="pill late">SKT uyarısı</span>':''}${Object.values(o.t).some(n=>n<0)?'<span class="pill late">Negatif stok</span>':''}</td></tr>`}).join('')+'</tbody></table>'}
+return`<tr><td><b>${esc(g)}</b></td>${SKI.map(p=>c(o.t[p]||0)).join('')}<td><b>${tp}</b></td><td>${tp===0?'<span class="pill">Bitti</span>':tp>0&&tp<=SKE?`<span class="pill late">Kritik stok (≤${SKE})</span>`:''}${sk?'<span class="pill late">SKT uyarısı</span>':''}${Object.values(o.t).some(n=>n<0)?'<span class="pill late">Negatif stok</span>':''}</td></tr>`}).join('')+'</tbody></table>'}
 function skList(){const q=norm(skQ.value.trim()),z=skZ.checked;let L=Object.values(SK).filter(k=>(z||skTo(k)!==0||Object.values(SD[k.id]||{}).some(n=>n))&&(!q||norm(skNm(k)+' '+k.lot).includes(q)));
 L.sort((a,b)=>skNm(a).localeCompare(skNm(b),'tr',{numeric:true})||String(a.skt||'9').localeCompare(String(b.skt||'9'))||a.lot.localeCompare(b.lot,'tr',{numeric:true}));
 skSt.textContent=L.length+' kalem';if(!L.length){skL.innerHTML='<span class="stats">'+(Object.keys(SK).length?'Filtreyle eşleşen ya da stoku olan kalem yok.':'Henüz kalem yok.')+'</span>';return}
@@ -33,15 +33,15 @@ skOzet();skList();skHis();skLot()}
 // Form: tür'e göre alanlar; numara+lot eşleşirse mevcut stok ve SKT gösterilir
 function skTg(){const t=skT.value;skHdW.hidden=t!=='transfer';skKuW.hidden=t!=='kullanim';skSW.hidden=t!=='giris';skMl.textContent=t==='sayim'?'Sayılan adet':'Miktar';skKl.textContent=t==='transfer'?'Nereden':'Kişi / yer';skInfo()}
 function skLot(){const u=skU.value.trim()||'LMA',n=skN.value.trim();skLd.innerHTML=Object.values(SK).filter(k=>k.urun===u&&(k.numara||'')===n).map(k=>`<option value="${esc(k.lot)}"></option>`).join('')}
-function skInfo(){const k=skBul(skU.value.trim()||"LMA",skN.value.trim(),skLt.value.trim());skS.disabled=!!(k&&k.skt);skS.value=k&&k.skt?k.skt:"";
+function skInfo(){const k=skBul(skU.value.trim()||"LMA",skN.value.trim(),skLt.value.trim());if(k&&k.skt){skS.value=k.skt;skS.disabled=true}else if(skS.disabled){skS.disabled=false;skS.value=""}
 skMs.textContent=k?`Kayıtlı lot · ${skK(skKi.value)} üzerinde ${(SD[k.id]||{})[skKi.value]||0} adet, toplam ${skTo(k)}`:skLt.value.trim()?(skT.value==='giris'?'Yeni lot olarak eklenecek.':'Bu numara/lot kayıtlı değil; önce Giriş ile ekleyin.'):''}
 skT.innerHTML=Object.entries(STR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');skKi.innerHTML=SKI.map(p=>`<option value="${p}">${skK(p)}</option>`).join('');skHd.innerHTML=skKi.innerHTML;skHd.value='Tuna';
-skT.onchange=skTg;skKi.onchange=skInfo;skU.oninput=skN.oninput=()=>{skLot();skInfo()};skLt.oninput=skInfo;
+skM.step='any';skT.onchange=skTg;skKi.onchange=skInfo;skU.oninput=skN.oninput=()=>{skLot();skInfo()};skLt.oninput=skInfo;
 combo({inp:skKu,box:skKuL,clear:()=>{skKuId=null;skKd=true},pick:id=>{skKuId=id;skKd=true;skKu.value=KU[id].ad},
 src:q=>{if(q.length<2)return{items:[],msg:'Aramak için en az 2 harf yazın.'};const L=Object.values(KU).filter(k=>norm(k.ad).includes(q)).sort(byAd);return{items:L.slice(0,10).map(k=>({id:k.id,t:k.ad,s:k.il})),msg:L.length?'':'Eşleşen kurum yok.'}}});
 skKu.addEventListener('input',()=>{skKd=true});
-skF.onsubmit=async e=>{e.preventDefault();skEr.textContent='';skOk.textContent='';const t=skT.value,u=skU.value.trim()||'LMA',no=skN.value.trim(),lot=skLt.value.trim(),ki=skKi.value,hd=skHd.value,m=Math.floor(+skM.value),nt=skNt.value.trim()||null;
-if(SA!==true){skEr.textContent='Stok verisi hazır değil.';return}if(!lot){skEr.textContent='Lot zorunlu.';return}
+skF.onsubmit=async e=>{e.preventDefault();skEr.textContent='';skOk.textContent='';const t=skT.value,u=skU.value.trim()||'LMA',no=skN.value.trim(),lot=skLt.value.trim(),ki=skKi.value,hd=skHd.value,m=+skM.value,nt=skNt.value.trim()||null;
+if(SA!==true){skEr.textContent='Stok verisi hazır değil.';return}if(skM.value!==''&&Number.isFinite(m)&&!Number.isInteger(m)){skEr.textContent='Miktar tam sayı olmalı (ondalık girilemez).';return}if(!lot){skEr.textContent='Lot zorunlu.';return}
 if(!(skM.value!==''&&Number.isFinite(m))||(t==='sayim'?m<0:m<1)||m>1e6){skEr.textContent=t==='sayim'?'Sayılan adet 0 ile 1.000.000 arasında olmalı.':'Miktar 1 ile 1.000.000 arasında olmalı.';return}
 if(t==='transfer'&&hd===ki){skEr.textContent='Kaynak ve hedef aynı olamaz.';return}
 if(t==='kullanim'&&skKd&&skKu.value.trim()&&!skKuId){skEr.textContent='Kurumu listeden seçin ya da alanı boşaltın.';return}
@@ -52,6 +52,7 @@ if(t==='giris'||t==='iade')R=[{kisi:ki,miktar:m}];else if(t==='kullanim')R=[{kis
 else if(t==='transfer'){const id=crypto.randomUUID();R=[{kisi:ki,miktar:-m,transfer_id:id},{kisi:hd,miktar:m,transfer_id:id}]}
 else{if(m===cur){skEr.textContent=`Sayım mevcut stokla aynı (${cur}); hareket yazılmadı.`;return}R=[{kisi:ki,miktar:m-cur}]}
 if((t==='kullanim'||t==='transfer')&&cur-m<0&&!confirm(`${skK(ki)} üzerinde ${cur} adet var; ${m} adet düşülürse stok ${cur-m} olur (negatif). Yine de kaydedilsin mi?`))return;
+if(t==='giris'&&skGun((k&&k.skt)||skS.value)<0&&!confirm('SKT geçmiş, yine de kaydedilsin mi?'))return;
 skBt.disabled=true;
 if(!k){const r=await sb.from('stok_kalemleri').insert({urun:u,numara:no||null,lot,skt:skS.value||null}).select().single();if(r.error){skBt.disabled=false;skEr.textContent='Kalem eklenemedi: '+skMsg(r.error);if(r.error.code==='23505')loadSk();return}SK[r.data.id]=r.data;k=r.data}
 else if(t==="giris"&&skS.value&&!k.skt){const r=await sb.from('stok_kalemleri').update({skt:skS.value}).eq('id',k.id).select().single();if(r.error){skBt.disabled=false;skEr.textContent='SKT güncellenemedi: '+skMsg(r.error);return}SK[k.id]=r.data}
