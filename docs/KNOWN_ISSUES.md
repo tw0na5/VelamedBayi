@@ -9,3 +9,7 @@
 | KI-005 | `iller.isler` jsonb alanı eski yapıdan kalma, arayüzde kullanılmıyor | Ölü veri; silinmeden önce içeriği incelenmeli | – |
 | KI-006 | Ortamda Node/Python yok; otomatik test altyapısı sınırlı | Test kapsamı düşük | – |
 | ~~KI-007~~ | Yeni kartın varsayılan tarihi UTC'ydi: 00:00–03:00 arası dünün tarihi geliyordu | **Düzeltildi** (iterasyon 1) | B-100 |
+
+## 2026-11-28 · QA test betiği olayı (kapandı)
+- QA ajanının PowerShell betiğinde değişken adı çakışması (`$q`/`$Q`) id filtresini sildi; qa-test hesabı 835 gerçek Trello faaliyetine test kurumu atadı. Audit kaydından geri yüklendi. Orkestratör bağımsız doğruladı: 1.436 kaydın tümü `updated_at` dışında ilk aktarım değerleriyle birebir aynı; test kurumu ve izleri yok.
+- Önlem: `.claude/agents/qa-guvenlik.md`'ye gerçek veritabanı yazma kuralları eklendi. Uygulama kodunda (dogrula.js) hata yok.

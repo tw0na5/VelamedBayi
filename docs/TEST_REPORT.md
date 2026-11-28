@@ -148,3 +148,25 @@ Not: denetim kaydında TEST QA satırlarının eski/yeni jsonb kopyaları kalır
 
 ## B-207 aksansız pano araması (bulut, 2026-11-28)
 - Değişiklik: `visible()` artık `norm()` kullanıyor. QA (qa-guvenlik): run.sh'in 9 kombinasyonu Playwright Chromium ile (Edge yerine, 5 sn gerçek bekleme) koşuldu: **216 PASS, 0 FAIL** (önceki 215+1). JS hatası yok, güvenlik/KVKK bulgusu yok.
+
+## Faaliyet doğrulama kuyruğu (js/dogrula.js, gelistirme/iterasyon-6 fe32bae) – yayın öncesi QA, 2026-11-28
+**Otomatik (Edge headless, `sh tests/run.sh`):** 253 PASS, 0 FAIL, tüm dosyalarda `ERR: []` (t, r, k, c, p, d; ok + eski şema). İki ayrı boş klasörle tekrarlandı.
+
+**Gerçek Supabase (qa-test, REST; şifre ortam değişkeninden, yazdırılmadı):** ekranın sorguları taklit edildi.
+| Test | Sonuç |
+|---|---|
+| 3 "TEST QA faaliyet" (dogrulama_gerekli=true, aday notu, kurum_id null) + "TEST QA Kurum" ekle; olusturan = qa-test | GEÇTİ |
+| Kuyruk sorgusu (`dogrulama_gerekli=eq.true`) 3 kayıt | GEÇTİ |
+| Kurum ata: `.update().in('id',ids).is('kurum_id',null)` + not sonuna `[kurum onaylandı: …]` → 3 satır, değerler doğru | GEÇTİ |
+| `.is('kurum_id',null)` koruması: kurumu dolu kayıtta ikinci atama 0 satır | GEÇTİ |
+| Doğrulandı (false + iz) → 3 satır, kuyrukta 0 | GEÇTİ |
+| Geri al (önceki değerler) → kurum_id null, gerekli true, ilk not | GEÇTİ |
+| Anon PATCH | GEÇTİ (401) |
+| Audit (`private.degisiklikler`, salt okuma): INSERT 3 faaliyet + 1 kurum, UPDATE'ler; `kim` = qa-test | GEÇTİ |
+| Temizlik: 3 faaliyet + 1 kurum silindi, TEST QA sayısı 0 | GEÇTİ |
+| Trello faaliyetlerine dokunulmadı | **KALDI (test betiği hatası, geri yüklendi)** |
+
+**Olay (test kaynaklı, uygulama hatası değil):** PowerShell değişkenleri büyük/küçük harf duyarsız; betikteki `$Q` (GET sonucu) id filtresi `$q`'yu ezdi. İlk çalıştırmada PATCH URL'sinde geçerli tek filtre `kurum_id=is.null` kaldı ve qa-test, kurumu boş **835 gerçek Trello faaliyetine** `kurum_id=TEST QA Kurum` + not izi yazdı (önce: trello 1.436 / kurum dolu 601 / gerekli+kurum dolu 370 → sonra 1.436 / 1.436 / 1.061). Sonraki filtresiz PATCH'i pg_safeupdate ("UPDATE requires a WHERE clause") durdurdu.
+Geri yükleme: audit'teki ilk `eski` değerlerden (kurum_id, dogrulama_gerekli, dogrulama_notu) REST ile, `kaynak=trello and kurum_id=TEST kurum` koruması ile 835/835 satır. Doğrulama: sayımlar önceki değerlere döndü (1.436 / 601 / 370 / gerekli 1.061); 835 kaydın `to_jsonb(satır)-updated_at` değeri audit `eski` ile birebir aynı (fark 0). **Kalan iz:** bu 835 kaydın `updated_at` alanı test zamanına değişti (touch tetikleyicisi; REST ile geri alınamaz) ve audit'te ~1.700 ek UPDATE satırı var. Ders: test betiklerinde filtre her istekte açıkça yazılmalı, yazmadan önce URL'de `id=in.(` doğrulanmalı.
+
+**Sonuç: dogrula.js işlevleri GEÇTİ.** Veri bütünlüğü maddesi test betiği yüzünden KALDI, veri geri yüklendi (updated_at hariç).

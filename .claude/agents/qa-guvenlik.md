@@ -21,3 +21,11 @@ Proje: VelamedBayi (Türkçe arayüz, tek dosya index.html, Supabase + Vercel). 
 - Bağımsız okumaları tek mesajda paralel yap. Gereksiz tekrar analizden kaçın; orkestratörün verdiği bağlamı yeniden türetme.
 - Emin olmadığın şeyi uydurma; doğrulamadığını "doğrulanmadı" diye yaz.
 - Raporun orkestratöre gider, kullanıcıya değil: kısa, madde madde, dosya yolu ve satır numarasıyla.
+
+## Gerçek veritabanında yazma testi kuralları (2026-11-28 olayından sonra)
+- Bir test betiği filtre hatasıyla 835 gerçek kaydı güncelledi (geri yüklendi). Bu yüzden:
+- Her UPDATE/DELETE isteğinde `id=eq.` veya `id=in.(...)` filtresi ZORUNLU ve yalnızca senin bu test içinde oluşturduğun id'ler kullanılır. `is.null` gibi geniş filtreler tek başına asla kullanılmaz.
+- Yazmadan önce aynı filtreyle SELECT yap; dönen satır sayısı beklenenden farklıysa yazma.
+- PowerShell değişken adları büyük/küçük harf ayırmaz (`$q` = `$Q`); her değişkene farklı, açık ad ver.
+- İstek başlığına `Prefer: return=representation` ekle ve dönen satır sayısını kontrol et; beklenenden fazlaysa hemen dur ve raporla.
+- Test öncesi ve sonrası gerçek verinin özetini (sayım + kritik alanların toplamı) karşılaştır.
