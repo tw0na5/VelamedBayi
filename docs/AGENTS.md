@@ -4,8 +4,8 @@
 1. Orkestratör backlog'dan işi seçer ve ilgili uzman ajanları görevlendirir. Birbirinden bağımsız işler paralel çalışır.
 2. Uzman ajan yalnızca kendi yazma alanına yazar ve rapor döner. Commit, push ve migration uygulamaz.
 3. Orkestratör sonuçları birleştirir. Migration varsa Supabase CLI ile uygular ve doğrular.
-4. 11 QA/Güvenlik her yayından önce çalışır. Kritik bulgu varsa yayın yapılmaz.
-5. Orkestratör commit atar ve `main`'e push eder. 12 DevOps canlıyı doğrular. Orkestratör docs/ dosyalarını günceller.
+4. 13 Kod İnceleyici diff'i inceler, ardından 11 QA/Güvenlik test eder. İkisi de her yayından önce çalışır. Kritik bulgu varsa yayın yapılmaz.
+5. Orkestratör commit atar ve `main`'e push eder. 12 DevOps canlıyı doğrular. Orkestratör PROGRESS ve BACKLOG'u, 15 Dokümantasyon CHANGELOG ve KNOWN_ISSUES'u günceller.
 
 Aynı dosyaya yazan iki ajan paralel çalıştırılmaz.
 
@@ -24,6 +24,10 @@ Aynı dosyaya yazan iki ajan paralel çalıştırılmaz.
 | 10 Veri/Entegrasyon | Trello içe aktarma, eşleştirme | tools/, trello_ham |
 | 11 QA/Güvenlik/KVKK | Test, yetki, KVKK | tests/, docs/TEST_REPORT, SECURITY |
 | 12 DevOps | Branch, yayın, geri alma | git, Vercel |
+| 13 Kod İnceleyici | Diff incelemesi (QA'dan önce), sadece rapor | yok |
+| 14 AI Asistan Mimarı | Velamed asistanı tasarımı, maliyet, KVKK | docs/AI_ASISTAN.md |
+| 15 Dokümantasyon | CHANGELOG, KNOWN_ISSUES, ARCHITECTURE | bu üç dosya |
+| 16 PWA/Mobil | Ana ekrana ekleme, çevrimdışı, sahada telefon | manifest, sw.js, ikonlar/ |
 
 ## Değişmez yetki sınırları
 - **Production:** `main`'e push = canlı yayın. Kullanıcı genel onay verdi (2026-11-28); sadece orkestratör yapar, QA'dan geçmeden yapılmaz.
@@ -38,3 +42,9 @@ Aynı dosyaya yazan iki ajan paralel çalıştırılmaz.
 - İterasyon döngüsü: incele → eksikleri bul → backlog → önceliklendir → ajanlara dağıt → geliştir/entegre et → bağımsız QA → test → düzelt → dokümante et → sonraki iterasyonu planla.
 - Velamed asistanı (B-300): AI önerisi ile kesin kayıt ayrı gösterilir, yanıtlar kaynak kayda dayanır, kullanıcının yetkisi olmayan veri AI üzerinden de açılmaz. Ücretli API onaysız açılmaz.
 - Nihai hedef: Trello ihtiyacını kademeli azaltmak, saha yükünü hafifletmek, yöneticiye bütünsel görünüm.
+
+## Model seçimi (Claude)
+- **opus:** frontend, backend-db, qa-guvenlik, ai-asistan. Hata maliyeti yüksek, akıl yürütme ağır işler.
+- **sonnet:** analiz ve alan uzmanları (01-07, 10), kod-inceleyici, pwa-mobil.
+- **haiku:** devops (canlı doğrulama), dokumantasyon. Mekanik işler.
+- Ajan türleri `.claude/agents/` içinden oturum başında yüklenir; yeni eklenen ajan bir sonraki oturumda görünür.

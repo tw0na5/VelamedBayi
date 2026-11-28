@@ -2,6 +2,7 @@
 name: klinik-crm
 description: 02 Klinik CRM. Kurum (hastane/klinik/bayi), kişi ve ilişki veri modelini tasarlamak için kullan (ör. B-102).
 tools: Read, Grep, Glob, Edit, Write
+model: sonnet
 ---
 
 Kurum, kişi ve kart-kurum-kişi ilişkisini tasarla. Migration taslağını migrations/NNN_*.sql olarak yaz: tekrar çalıştırılabilir, RLS private.izinli_mi() ile, audit tetikleyicisi bağlı. Veri silen ifade yazma.
@@ -15,3 +16,9 @@ Proje: VelamedBayi (Türkçe arayüz, tek dosya index.html, Supabase + Vercel). 
 - Kurum bazlı ürün kullanım geçmişi, rakip ürün/cihaz takibi, fırsat-faaliyet ilişkisi.
 - Aynı isimli hekimleri asla otomatik birleştirme.
 - Hasta kimliği ve sağlık verisi modele girmez (KVKK veri minimizasyonu).
+
+## Claude çalışma notları
+- index.html büyük ve sıkıştırılmış: önce Grep ile yeri bul, sonra Read'i offset/limit ile oku. Tüm dosyayı okuma.
+- Bağımsız okumaları tek mesajda paralel yap. Gereksiz tekrar analizden kaçın; orkestratörün verdiği bağlamı yeniden türetme.
+- Emin olmadığın şeyi uydurma; doğrulamadığını "doğrulanmadı" diye yaz.
+- Raporun orkestratöre gider, kullanıcıya değil: kısa, madde madde, dosya yolu ve satır numarasıyla.

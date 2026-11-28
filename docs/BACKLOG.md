@@ -33,6 +33,7 @@
 | B-203 | JS'yi modüllere bölmek (`js/*.js`) | ☐ |
 | B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ☐ kullanıcı kararı |
 | B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ☐ |
+| B-206 | PWA: ana ekrana ekleme, çevrimdışı okuma, zayıf bağlantıda kayıt (16 PWA/Mobil) | ☐ |
 
 ## P3: AI ve analitik
 | No | İş | Durum |

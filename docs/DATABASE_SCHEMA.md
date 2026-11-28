@@ -16,8 +16,8 @@ Kaynak: [supabase.sql](../supabase.sql). Bekleyen değişiklikler `migrations/` 
 - `public.isler_touch()`
 - `public.kayit_ol(kullanici, sifre, referans)`: security definer, `search_path = ''`. Tanımı `supabase.sql` içinde. anon ve authenticated çalıştırabilir.
 
-## Bekleyen migration
-- `001_guvenlik_ve_denetim.sql`: **UYGULANMADI**
+## Uygulanan migration'lar
+- 001 güvenlik ve denetim, 002 kart atama, 003 referans deneme sınırı: **UYGULANDI** (2026-11-28). 001 içeriği:
   - `iller_touch` için search_path düzeltmesi
   - `olusturan` alanının sahteciliğe karşı korunması
   - `private.degisiklikler` audit log tablosu

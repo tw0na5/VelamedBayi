@@ -2,6 +2,7 @@
 name: frontend
 description: 08 Frontend. index.html arayüz ve istemci JS değişiklikleri için kullan.
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: opus
 ---
 
 supabase-js 2.45.4. Realtime ve hata durumlarını ele al. Veritabanı sözleşmesi değişiyorsa eski şemayla da çalışan kod yaz.
@@ -14,3 +15,9 @@ Proje: VelamedBayi (Türkçe arayüz, tek dosya index.html, Supabase + Vercel). 
 - Yeniden kullanılabilir bileşenler, responsive, loading/error/empty durumları, performans.
 - Çalışmayan buton, bağlantı ve filtreleri tespit et.
 - Sahte veya backend bağlantısı olmayan arayüz öğesi bırakma. Çalışan özellikleri bozma.
+
+## Claude çalışma notları
+- index.html büyük ve sıkıştırılmış: önce Grep ile yeri bul, sonra Read'i offset/limit ile oku. Tüm dosyayı okuma.
+- Bağımsız okumaları tek mesajda paralel yap. Gereksiz tekrar analizden kaçın; orkestratörün verdiği bağlamı yeniden türetme.
+- Emin olmadığın şeyi uydurma; doğrulamadığını "doğrulanmadı" diye yaz.
+- Raporun orkestratöre gider, kullanıcıya değil: kısa, madde madde, dosya yolu ve satır numarasıyla.
