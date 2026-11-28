@@ -50,3 +50,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - QA: mock 35/35 + 5/5, regresyon 17/18 (aksansız arama, eski sorun → B-207). Gerçek Supabase (qa-test): ekleme, 23505/23514, olusturan koruması, audit, anon reddi GEÇTİ; test verisi temizlendi. Kart etiketinin gerçek veriyle görünümü elle kontrol edilmedi.
 - Açık: B-007 KVKK audit saklama, B-207, B-208.
 - Devam eden: B-105 cihazlar (kullanıcının cihaz PDF'i; ham veri repoya girmez), migration 006 hazırlanıyor.
+
+### Iterasyon 5 devamı (2026-11-28 gece)
+- 006 cihazlar + cihaz_hareketleri canlıda. Kullanıcının cihaz PDF'i (10 Veri ajanı ayrıştırdı, ham veri repoda DEĞİL, scratchpad'de) içe aktarıldı: 421 parça (Casibrain 407 / 59 set, SafeLM Videoskop 13, bilinmeyen 1). Set parçaları monitöre bağlı (ust_id). 85 parça `dogrulama_gerekli`. kurum_id hepsi boş: kurum önerileri `dogrulama_notu`'nda ("öneri kurum: …"), kullanıcı onayı bekliyor. Kaynak etiketi: `pdf TÜM CİHAZLAR KAYIT 2026-11-28 s<sayfa>-r<satır>`. Aktarım tekrar çalıştırılırsa kendini durdurur.
+- Kullanıcıdan teyit gerekenler: sayfa 7 videoskop konum hizası, güç kablosu / modül kablosu sütun ayrımı, 21 tekrar eden seri no.
+- 007 faaliyetler + faaliyet_kisileri canlıda (B-103). Kullanıcı kararı: kayıt KONUŞARAK değil YAZARAK; uygulama yazılan metni alanlara yerleştirir (B-209).
+- Şu an: 08 Frontend hızlı kayıt ekranı (yazarak). Sırada: Cihazlar ekranı (liste, seri no arama, set görünümü, doğrulama kuyruğunda kurum önerisini tek dokunuşla onaylama, hareket geçmişi, kurum panelinde cihazlar).
