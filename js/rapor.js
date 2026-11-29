@@ -30,10 +30,10 @@ function rpRen(){clearTimeout(RP.tm);RP.tm=setTimeout(rpCiz,30)}
 function rpCiz(){clearTimeout(RP.tm);if(FA!==null){tRapor.hidden=tKayit.hidden;if(tRapor.hidden&&!vRapor.hidden){show('map');return}if(!tRapor.hidden&&vRapor.hidden&&location.hash==='#rapor'){show('rapor');return}}
 if(vRapor.hidden)return;if(!RP.w)RP.w=rpPzt(new Date());const so=rpSo.value,A=ymd(RP.w),Z=ymd(rpEk(RP.w,6)),bu=A===ymd(rpPzt(new Date()));
 rpH.textContent=fmt(A).slice(0,5)+' – '+fmt(Z);rpB.disabled=bu;rpBas.textContent=fmt(A)+' – '+fmt(Z)+(bu?' (bu hafta)':'')+' · '+(so||'Tüm sorumlular')+' · Hazırlandı: '+new Date().toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'});
-rpYok.hidden=FA!==false;if(FA===false){rpYok.innerHTML=dur('hata',faErr,faR());rpI.innerHTML='';rpX.disabled=rpP.disabled=true;return}
-if(FA===null){rpI.innerHTML=dur('yuk','Faaliyetler yükleniyor…');rpX.disabled=rpP.disabled=true;return}
+rpYok.hidden=FA!==false;if(FA===false){rpYok.innerHTML=dur('hata',faErr,faR());rpI.innerHTML='';rpX.disabled=rpP.disabled=rpKp.disabled=rpSh.disabled=true;return}
+if(FA===null){rpI.innerHTML=dur('yuk','Faaliyetler yükleniyor…');rpX.disabled=rpP.disabled=rpKp.disabled=rpSh.disabled=true;return}
 const V=rpVeri(RP.w,so);
-rpX.disabled=!V.H.length&&!V.TK.length&&!V.GP.length;rpP.disabled=false;
+rpX.disabled=rpKp.disabled=rpSh.disabled=!V.H.length&&!V.TK.length&&!V.GP.length;rpP.disabled=false;
 let h=(so?`<div class="stats" id="rpBos">Not: sorumlusu boş kayıtlar bu filtrede gösterilmez${V.bos?' (bu hafta '+V.bos+' kayıt)':''}.</div>`:'')+
 `<div class="coz rpz">${rpBx(V.G.length,'Gerçekleşen')}${rpBx(V.P.length,'Planlanan (bekleyen)')}${rpBx(V.I.length,'İptal')}${rpBx(V.ku,'Farklı kurum')}${rpBx(V.TK.length,'Takip gereken')}${rpBx(V.GP.length,'Gerçekleşmemiş plan (önceki)',V.GP.length?'late':'')}</div>`+
 `<div class="rpd"><b>Tür</b>${rpPl(V.tr,FTUR)}</div><div class="rpd"><b>Sonuç</b>${rpPl(V.sn,Object.assign({_:'Girilmemiş'},RSN))}</div><h3>Kurum bazlı faaliyetler</h3>`;
@@ -55,3 +55,14 @@ addEventListener('beforeprint',()=>{if(!vRapor.hidden)document.body.classList.ad
 tRapor.onclick=()=>show('rapor');addEventListener('hashchange',()=>{if(location.hash==='#rapor'&&vRapor.hidden&&!tRapor.hidden)show('rapor')});
 // loadF bu dosyadan önce bitmiş olabilir
 if(FA!==null)rpCiz()
+
+// Tur 1: düz metin özet (WhatsApp vb.); ham_metin yok (KVKK). Kopyala her yerde, Paylaş yalnız navigator.share varsa
+function rpMetin(){const so=rpSo.value,V=rpVeri(RP.w,so),L=['Haftalık faaliyet raporu · '+fmt(V.A)+' – '+fmt(V.Z)+' · '+(so||'Tüm sorumlular'),
+'Gerçekleşen '+V.G.length+' · Planlanan '+V.P.length+' · İptal '+V.I.length+' · Kurum '+V.ku+' · Takip '+V.TK.length];
+const sat=f=>'- '+[rpGun(rpT(f)),FTUR[f.tur]||f.tur,f.durum!=='gerceklesti'?rpDr(f):'',rpKi(f),f.ozet,f.sonraki_adim?'→ '+rpSn(f):''].filter(Boolean).join(' · ');
+if(V.gr.length){L.push('');V.gr.forEach(g=>{L.push('*'+(g.ad||'Kurum belirtilmemiş')+'*'+(g.il?' ('+g.il+')':''));g.L.forEach(f=>L.push(sat(f)))})}
+if(V.TK.length){L.push('','*Takip gereken*');V.TK.forEach(f=>L.push('- '+(V.gc(f.takip_tarihi)?'Gecikmiş · ':'')+fmt(f.takip_tarihi)+' · '+[rpKu(f),f.sonraki_adim||f.ozet].filter(Boolean).join(' · ')))}
+if(V.GP.length){L.push('','*Gerçekleşmemiş planlar (önceki)*');V.GP.forEach(f=>L.push('- '+[rpGun(rpT(f)),rpKu(f),f.ozet].filter(Boolean).join(' · ')))}return L.join('\n')}
+const rpKop=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
+rpKp.onclick=async()=>{if(FA!==true||!RP.w)return;tost(await rpKop(rpMetin())?'Rapor metni kopyalandı.':'Kopyalanamadı; tarayıcı izin vermedi.')};
+rpSh.hidden=typeof navigator.share!=='function';rpSh.onclick=async()=>{if(FA!==true||!RP.w)return;try{await navigator.share({title:'Haftalık faaliyet raporu',text:rpMetin()})}catch(e){if(e&&e.name!=='AbortError')tost('Paylaşılamadı: '+(e.message||e))}};

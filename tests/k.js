@@ -40,7 +40,7 @@ T2("Gazi'de Ahmet hocayla görüştüm",{kurum:['k6'],kz:true,kisi:[]});
 // UI
 ok(!tKayit.hidden,'hizli kayit dugmesi gorunur');show('kayit');ok(!vKayit.hidden&&!vPano.hidden&&vMap.hidden,'yazip ekle panoda');
 ok(yS.value==='Tuna','sorumlu varsayilan Tuna');ok(/Gecikti/.test(yTkL.textContent)&&yTkL.querySelector('.late'),'takiplerim geciken: '+yTkL.textContent);
-yKay.click();await w(50);ok(/Kurum veya kişi/.test(yErr.textContent),'bos kayit engellendi');
+yKay.click();await w(50);ok(/Ne yapıldığını/.test(yErr.textContent),'bos kayit engellendi');
 ty(yM,"Bilkent KVC'de Hija hocayla görüştüm, Casibrain demo istiyor, haftaya ara");await w(450);
 ok(yKu.value==='Bilkent KVC Hastanesi'&&yKu.classList.contains('oner'),'kurum oneri doldu');ok(yKi.value==='Hija Yılmaz','kisi oneri');ok(ySon.value==='haftaya ara'&&yTur.value==='demo','sonraki/tur');
 ok(yUr.querySelector('[aria-pressed="true"]').dataset.u==='Casibrain BR-100','urun secili');

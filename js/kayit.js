@@ -13,12 +13,15 @@ const fsP=s=>{s=String(s??'').replace(/\s/g,'');if(!s)return null;if(s.includes(
 fsG=v=>{if(v==null||v===''||isNaN(+v))return'';const n=+v;return n.toLocaleString('tr-TR',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0})},
 // P0001: kişi-kurum tutarlılık tetikleyicisi (migration 015)
 fsE=e=>e.code==='P0001'?'Seçili kişi bu kuruma ait değil; kişiyi değiştirin ya da kaldırın.':e.code==='23514'?'Geçersiz alan değeri.':e.message;
+// KVKK (elle kayıt): 11 haneli TC no, 10-11 haneli telefon, "hasta" (hastane değil), yatak/protokol no → kaydetmeden önce onay (engel değil). kvH saf (test), kvOk onay sorar
+const kvH=(...a)=>{const s=a.filter(Boolean).join(' '),n=norm(s);return/(?<!\d)(\d[ \-]?){9,10}\d(?!\d)/.test(s)||/\bhasta(?!ne)\w*|\byatak ?(no|num)|\bprotokol ?(no|num)/.test(n)},
+kvOk=(...a)=>!kvH(...a)||confirm('Not hasta bilgisi içeriyor olabilir; çıkarmanız önerilir. Yine de kaydedilsin mi?');
 // ---- Çözümleme (saf fonksiyon; test: coz(metin,{KU,KI,now})) ----
 const CZ={gen:new Set('hastanesi hastane hast universitesi universite fakultesi tip egitim arastirma merkezi merkez ve devlet ozel klinik klinigi klinikleri saglik bilimleri ile the of dr prof doc uzm op hoca hocam bey hanim'.split(' ')),
 ay:'ocak subat mart nisan mayis haziran temmuz agustos eylul ekim kasim aralik'.split(' '),gun:['pazar','pazartesi','sali','carsamba','persembe','cuma','cumartesi'],
 say:{bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10},
 ur:[['Casibrain BR-100',/\b(casibrain\w*|nirs\w*|br ?100)\b/],['Narcotrend',/\b(narcotrend\w*|narkotrend\w*|eeg\w*)\b/],['SafeLM',/\b(safe ?lm\w*|videoskop\w*|video ?laringoskop\w*)\b/],['LMA',/\blma\w*\b/],['Nutrivent',/\bnutrivent\w*\b/],['Ağrı monitörü',/ agri (monitor|cihaz|demo)/]],
-tur:[['teknik_servis',/\b(servis|ariza|tamir|bakim)\w*/],['demo',/\bdemo\w*/],['kurulum',/\b(kurulum\w*|kuruldu\w*|montaj\w*)/],['egitim',/\begitim(?!\w*( ve)? arastirma)\w*/],['teslim',/\bteslim\w*/],['satinalma_gorusmesi',/\bsatin ?alma\w*/],['ihale',/\bihale\w*/],['kongre',/\b(kongre|sempozyum)\w*/],['bayi_gorusmesi',/\bbayi\w*/],['hekim_gorusmesi',/\b(hoca\w*|doktor\w*|hekim\w*|prof|doc|dr|uzm)\b/]],
+tur:[['teknik_servis',/\b(servis|ariza|tamir|bakim)\w*/],['demo',/\bdemo\w*/],['kurulum',/\b(kurulum\w*|kuruldu\w*|montaj\w*)/],['egitim',/\begitim(?!\w*( ve)? arastirma)\w*/],['teslim',/\bteslim\w*|\bbirak(t|il|acag|acak)\w*|(?<!(teklif|bilgi|fiyat|karar|onay|siparis|cevap|sunum|randevu|izin|ara) )\bverildi\b/],['satinalma_gorusmesi',/\bsatin ?alma\w*/],['ihale',/\bihale\w*/],['kongre',/\b(kongre|sempozyum)\w*/],['bayi_gorusmesi',/\bbayi\w*/],['hekim_gorusmesi',/\b(hoca\w*|doktor\w*|hekim\w*|prof|doc|dr|uzm)\b/]],
 // gec: kelime sonu geçmiş zaman eki (kök ≥3 harf); gx: eke benzeyen isimler (il adları ayrıca); gk: tek başına kurum belirtmeyen genel kelimeler
 gec:/^[a-z]{3,}[dt][iu][mk]?(ler|lar|niz|nuz)?$/,gx:new Set('ortopedi kadin satin egitim kendi simdi hamdi ferdi hayati efendi remzi'.split(' ')),
 gk:new Set('sehir gazi yeni kent devlet universite universitesi egitim arastirma merkez merkezi ozel tip fakultesi hastane hastanesi saglik il ilce kamu askeri asker sehri'.split(' ')),
@@ -111,12 +114,14 @@ yS.innerHTML='<option value="">Sorumlu seçin</option>'+['Yıldırım','Tuna','H
 const isoGun=v=>new Date(v+'T09:00:00').toISOString();
 yKay.onclick=async()=>{clearTimeout(KY.tm);if(!KY.c)kyCoz();yErr.textContent='';const t=yM.value.trim();
 if(yKu.value.trim()&&!KY.ku||yKi.value.trim()&&!KY.ki){yErr.textContent='Kurum/kişiyi listeden seçin, "+ Yeni ekle" ile ekleyin ya da alanı boşaltın.';return}
-if(!KY.ku&&!KY.ki){yErr.textContent='Kurum veya kişi seçin.';yKu.focus();return}if(!yS.value){yErr.textContent='Sorumlu seçin.';yS.focus();return}
+// Kurumsuz iş (ofis, depo, imza, evrak) de kaydedilir; yalnız metin zorunlu
+if(!t){yErr.textContent='Ne yapıldığını yazın.';yM.focus();return}if(!yS.value){yErr.textContent='Sorumlu seçin.';yS.focus();return}
 const pl=KY.durum==='planlandi';if(pl&&!yPlT.value){yErr.textContent='Planlanan tarihi seçin.';return}
 const row={tur:yTur.value||'ziyaret',durum:KY.durum,kurum_id:KY.ku,kisi_id:KY.ki,urunler:[...KY.ur],ozet:t?t.split('\n')[0].slice(0,140):null,ham_metin:t||null,sonraki_adim:ySon.value.trim()||null,takip_tarihi:yTk.value||null,sorumlu:yS.value,kaynak:'manuel'};
 if(pl)row.planlanan_tarih=isoGun(yPlT.value);else row.gerceklesen_tarih=new Date().toISOString();
 // Fırsat aşaması: yalnız sütun varsa ve kullanıcı önizlemeyi gördüyse (Ctrl+Enter ile kapalı önizlemeden gelen öneri yazılmaz)
 if(!yFaW.hidden&&yFa.value&&(!yDet.hidden||KY.man.fa))row.firsat_asama=yFa.value;
+if(!kvOk(t,row.sonraki_adim)){yErr.textContent='Kaydedilmedi; hasta bilgisini çıkarıp yeniden deneyin.';yM.focus();return}
 yKay.disabled=true;yKay.textContent='Kaydediliyor…';const {data,error}=await sb.from('faaliyetler').insert(row).select().single();yKay.disabled=false;yKay.textContent='Kaydet';
 if(error){yErr.textContent='Kaydedilemedi: '+fsE(error);return}
 F[data.id]=data;KY.son=data.id;kySifir();kyTk();ilKart();yOk.hidden=false;yOkM.textContent='Kaydedildi'+(KU[data.kurum_id]?': '+KU[data.kurum_id].ad:'')+'.';yGeri.hidden=false;

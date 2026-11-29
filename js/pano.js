@@ -160,6 +160,8 @@ if('dogrulama_notu' in f){const p=pOn(f);let n=f.dogrulama_notu;if(r.kurum_id&&p
 if(n!==f.dogrulama_notu){r.dogrulama_notu=n;if(!pOn({...f,...r}).length)r.dogrulama_gerekli=false}}const C=Object.keys(r).filter(k=>PDL[k]&&pV(k,f[k])!==pV(k,o[k])&&pV(k,f[k])!==pV(k,r[k]));
 if(C.length&&!confirm('Bu alan başka biri tarafından değiştirildi: '+C.map(k=>PDL[k]).join(', ')+'. Üzerine yazılsın mı?')){pdEr.textContent='Kaydedilmedi. Güncel hali görmek için kartı kapatıp yeniden açın.';return null}return r}
 pdF.onsubmit=async e=>{e.preventDefault();pdEr.textContent='';const r=pdFark();if(!r)return;if(!Object.keys(r).length){PN.dt=false;pnDlg.close();return}
+// KVKK: yalnız değişen metin alanları denetlenir (onay, engel değil)
+if(!kvOk(r.ozet,r.notlar,r.sonraki_adim)){pdEr.textContent='Kaydedilmedi; hasta bilgisini çıkarıp yeniden deneyin.';return}
 pdKy.disabled=true;const er=await pnYaz(PN.id,r);pdKy.disabled=false;if(er){pdEr.textContent='Kaydedilemedi: '+fsE(er);return}PN.dt=false;pnMsg('Kaydedildi.');pnDlg.close()};
 pdF.addEventListener('input',e=>{if(e.target!==pdKu&&e.target!==pdKi&&!e.target.closest('#pdDg'))PN.dt=true});pdF.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!e.target.closest('.cbl,#pdDg'))PN.dt=true});
 pdTm.onclick=()=>pnTm(PN.id,pdTkC.checked);

@@ -44,7 +44,7 @@ Object.values(VK).forEach(q=>{const e=ymd(new Date(+q.t.slice(0,4),+q.t.slice(5,
 q.fr=1;const a=f.firsat_asama;if(a==='teklif'||a==='ihale'||a==='kazanildi')q.tk=1;if(a==='kazanildi')q.kz=1;if(a==='kaybedildi'){q.kb=1;q.kn.add(String(f.kayip_nedeni||'').trim()||'Belirtilmemiş')}});
 if(q.fr)v=true;const u=UU[q.u]=UU[q.u]||{u:q.u,n:0,tk:0,kz:0,kb:0};[T,u].forEach(x=>{x.n++;x.tk+=q.tk;x.kz+=q.kz;x.kb+=q.kb});q.kn.forEach(n=>KN[n]=(KN[n]||0)+1)});
 const D=Object.values(CHc).filter(h=>h.durum==='demoda'&&yoCh(h,CHc)&&(!k||h.sorumlu===k)).map(h=>{const r=oKk(KUc,h.kurum_id),b=pTr(h.demo_bitis);return{k:r||'',ad:r&&KUc[r]?KUc[r].ad||'':'',u:h.urun||'',b,g:!!b&&b<bg}}).sort((x,y)=>!x.b-!y.b||(x.b<y.b?-1:x.b>y.b?1:0));
-return{A,Z,k,v,n:T.n,tk:T.tk,kz:T.kz,kb:T.kb,U:Object.values(UU).sort((x,y)=>y.n-x.n||String(x.u).localeCompare(String(y.u),'tr')),KN:Object.entries(KN).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'tr')),D}}
+return{A,Z,k,v,n:T.n,tk:T.tk,kz:T.kz,kb:T.kb,U:Object.values(UU).sort((x,y)=>y.n-x.n||(x.u==='_')-(y.u==='_')||String(x.u).localeCompare(String(y.u),'tr')),KN:Object.entries(KN).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'tr')),D}}
 // ---- Ekran ----
 const yoPc=(n,d)=>d?Math.round(n*100/d):0,yoUA=u=>u==='_'?'Ürün belirtilmemiş':URL_[u]||u;
 function yoDmH(M,kr,ch){let h=`<h3>Demo → satış dönüşümü <small class="stats">demo yapılan kurum × ürün; demodan sonra 12 ay içinde aynı kurum ve üründe açılan fırsat kartları</small></h3>`;
