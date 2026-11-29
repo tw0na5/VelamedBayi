@@ -38,7 +38,7 @@
 | B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ☐ |
 | B-206 | PWA: ana ekrana ekleme, çevrimdışı okuma, zayıf bağlantıda kayıt (16 PWA/Mobil) | ✔ 2026-11-29 |
 | B-207 | Pano aramasında aksansız arama (`isik` → `Işık`): visible() norm kullanmıyor | ✔ bulut oturumu 3 |
-| B-208 | Kart kişisinin kartın kurumuna ait olduğunu veritabanında zorlamak | ☐ |
+| B-208 | Kart kişisinin kartın kurumuna ait olduğunu veritabanında zorlamak | ✔ 2026-11-29 (DB tetikleyici, aynı hastane ağacı) |
 
 ## P3: AI ve analitik
 | No | İş | Durum |
