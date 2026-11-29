@@ -150,3 +150,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 7. "Nöroloji Ortopedi" tek birim mi? "KVC Anestezi" KVC'den ayrı mı?
 8. Aynı kişi olabilecekler (birleştirilmedi): Mürüvvet/Mürvet, Zaur/Zahur, Hija/Hira, Ali Eman/Ali Fuat.
 - B-211 'Bu hafta' öneri şeridi + cihazda hoca adı + hastane kartında birim→hoca YAYINDA. İnceleme: engel yok; küçük düzeltmeler (hoca önerisi FK yüklenince yenilenir, oKk bağımlılığı korumalı) orkestratörde. Testler 405 PASS. Yazma yolu yok (Ekle yalnız formu doldurur) → gerçek DB QA gerekmedi.
+
+## Bulut oturumu 2026-11-29 (branch `gelistirme/iterasyon-9`) — B-210 kısmi
+- Çakışma kontrolü temiz. main (37f2627) üzerinden dal açıldı; şema değişikliği yok.
+- js/rapor.js: eskimiş "yalnızca son 2000 faaliyet" uyarısı kaldırıldı (loadF tümünü yüklüyor); CSV `rpQ` boşlukla başlayan formülleri de kaçırıyor.
+- Ajan çağrılmadı (küçük arayüz değişikliği, orkestratörde). Test: mock paketi Chromium ile 379 PASS / 0 FAIL.
+- Kalan B-210: sunucudan haftaya göre sorgu, loadF select('*') ham_metin. Sonraki: B-208 / B-212.
