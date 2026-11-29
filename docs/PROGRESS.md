@@ -166,3 +166,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Kurum eşleştirme uygulandı: kurum 29→33, kuruma bağlı iş 694→913 (+219). Sabah soruları (yapı) yanıtlandı; kalan: Marmara Üniv. (tek başına), Abant, Medicana, Nomed/ASZ/Zirve bayi mi, Etlik onkoloji, KVC Anestezi ayrı mı.
 - B-214 cihaz arşivi (migration 013; Kaldır = arşive al, Geri al, arşivden geri getir) + B-206 PWA (manifest, sw.js ağ-öncelikli kabuk önbelleği v2, ikonlar, çıkışta önbellek temizliği, vercel.json sw no-cache) YAYINDA. İnceleme: engel yok (sw güncelleme gecikmesi → ağ-öncelikliye çevrildi). QA gerçek (TEST QA): arşiv/geri al/hareketler GEÇTİ, 421 cihaz md5 aynı. Testler 449 PASS.
 - Telefonda: siteyi açıp tarayıcı menüsünden "Ana ekrana ekle". Gerçek telefonda denenmedi.
+
+## Bulut oturumu 2026-11-29 (gece, branch `gelistirme/iterasyon-11`) — bekleme, kod değişmedi
+- Çakışma kontrolü temiz. main (e3806fa: B-214 + B-206 yayında) güncel; UYGULANMADI notlu migration yok. Dal main'den açıldı (iterasyon-10 eski tabana dayalıydı, yalnız PROGRESS notu içeriyordu).
+- Yeni geliştirme yapılmadı; ajan çağrılmadı. Kalan işler kullanıcı kararı/onayı ister: B-208 (kural: kişinin kurumu = kart kurumu ya da alt birimi?), B-204 (uygulama adı), B-300/301 (ücretli API), B-005 (yedek, panel), B-007 audit saklama/silme (veri silme), kurum adları (Marmara Üniv., Abant, Medicana, Nomed/ASZ/Zirve, Etlik onkoloji, KVC Anestezi).
+- Aday iş (karar gerektirmez): B-202 yönetici dashboard; "aşama" verisi B-205'e bağlı olduğundan kapsam kullanıcıyla netleştirilmeli. Testler koşulmadı (kod değişmedi).
