@@ -247,3 +247,12 @@ Not: ilk iki koşu test betiği hatasıyla durdu (dizi insert'te farklı anahtar
 - Temizlik: DELETE 1 satır, kalan 0 (iki çalıştırma, iki kayıt; ikisi de silindi).
 - Gerçek veri: önce/sonra 1.387 faaliyet, fırsat alanı dolu 0, TEST önekli 0, md5(id||durum||coalesce(kurum_id)) aynı (f4a93b2e…).
 - Not: ilk betik PS5 tek elemanlı dizi açması yüzünden insert sonrası durdu (yazma yok); kayıt `ozet=eq.` ile bulunup aynı id ile devam edildi. PS5'te 400 gövdesi `ErrorDetails`'ta boş; yanıt akışından okundu.
+
+## Tur 2 (çok satır toplu ekle/geri al, çift kayıt "onun kaydına ekle") canlı veritabanı testi (2026-11-30, gelistirme/iterasyon-6, commit f84be23, QA ajanı) – GEÇTİ
+- `tests/run.sh` (Edge headless, ok+old): 668 PASS, 0 FAIL, çıkış 0; `ok y.js` dahil tüm gruplar sonuç döktü (boş çıktı yok, tekrar gerekmedi). Ekran görüntüleri t2_ml/t2_cf masaüstü+375 üretildi (görsel inceleme yapılmadı).
+- Gerçek Supabase, qa-test hesabı (PS5 PostgREST, yanıt UTF-8 çözüldü, diziler `@()` ile açıldı); her DELETE/PATCH yalnız kendi id'leri, önce aynı filtreyle SELECT, `Prefer: return=representation` sayım kontrolü.
+- a) Dizi insert 3 × `TEST QA coklu N` (kurumsuz) → 3 satır, kurum_id null, olusturan=qa-test. `DELETE id=in.(3 id)` → tam 3 satır, kalan 0.
+- b) `TEST QA hedef` (sorumlu Hakan, Etlik Şehir, gerceklesti) → qa-test `PATCH id=eq.` notlar `"Birlikte: Tuna\n[+Tuna: test]"` → izinli, 1 satır, metin birebir, olusturan/sorumlu/durum değişmedi, updated_at güncellendi. `olusturan` sahte uuid PATCH → kabul edilmedi (eski değer korundu). Silindi (1 satır).
+- Anon okuma → 401.
+- Gerçek veri önce/sonra: 1.387 faaliyet, TEST QA 0, md5(id‖durum‖notlar‖kurum_id order by id) `414dc20a…` aynı, son 1 saatte güncellenen gerçek kayıt 0.
+- Bilgi: RLS izin listesindeki herkesin başkasının faaliyetinin notlar (ve diğer) alanını güncellemesine izin veriyor (tasarım gereği; "onun kaydına ekle" buna dayanıyor). Değişiklik izi `private.degisiklikler` ile tutuluyor (bu turda doğrulanmadı).

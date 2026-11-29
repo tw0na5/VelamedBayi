@@ -37,6 +37,16 @@ await bas();C('ekle');await w(80);ok((fh.notlar.match(/Birlikte:/g)||[]).length=
 kySifir();yS.value='Tuna';ty(yM,'Ege Klinik ziyaret');await w(400);yOnz.click();yKay.click();await w(60);ok(yCf.hidden,'ilk Ege kaydi uyarisiz');
 kySifir();yS.value='Tuna';ty(yM,'Ege Klinik tekrar ziyaret');await w(400);yOnz.click();const n3=DB.faaliyetler.length;yKay.click();await w(40);ok(!yCf.hidden&&/zaten kayıt girdiniz/.test(yCf.textContent)&&!yCf.querySelector('[data-c="ekle"]'),'ayni sorumlu hafif uyari');C('ayri');await w(80);ok(DB.faaliyetler.length===n3+1,'yine de kaydet');
 kySifir();ty(yM,'Ege Klinik demo yaptım\nOfiste evrak');await w(400);window.confirm=m=>{cm=m;return false};const n4=DB.faaliyetler.length;yKay.click();await w(60);ok(/Ege Klinik: Tuna/.test(cm)&&DB.faaliyetler.length===n4,'coklu modda cift kayit onayi, iptal');
-window.confirm=cf}
+window.confirm=cf;
+// ---- debounce içinde Enter: bayat KY.ml/L kaydedilmez ----
+kySifir();ty(yM,M3);await w(400);ok(KY.ml&&KY.ml.length===3,'onkosul coklu');ty(yM,'Ofiste evrak imzaladım');const n5=DB.faaliyetler.length;yKay.click();await w(80);
+ok(DB.faaliyetler.length===n5+1&&!Array.isArray(window.__last.r)&&window.__last.r.ham_metin==='Ofiste evrak imzaladım','3 satir→hemen 1 satir→Enter: yalniz 1 kayit '+JSON.stringify(window.__last.r&&window.__last.r.ham_metin));
+kySifir();ty(yM,'Ofiste evrk imzaladm');await w(400);ty(yM,'Ofiste evrak imzaladım (düzeltildi)');yKay.click();await w(80);ok(window.__last.r.ham_metin==='Ofiste evrak imzaladım (düzeltildi)','duzeltip hemen Enter: duzeltilmis metin');
+// ---- kyEkle koşullu yazma (sahte istemci) ----
+const sf=sb.from,fk=(sel,upd)=>{const c=[];let n=0,m=0;sb.from=()=>{const s={op:'s',c:[]},b={select(){return b},single(){return b},eq(k,v){s.c.push(['eq',k,v]);return b},is(k,v){s.c.push(['is',k,v]);return b},update(r){s.op='u';s.r=r;return b},then(r,j){c.push(s);return Promise.resolve(s.op==='u'?{data:upd(n++)}:{data:sel(m++)}).then(r,j)}};return b};return c};
+try{F.fz={id:'fz',notlar:null};let c=fk(()=>({notlar:null,updated_at:'T0'}),()=>[]);let e=await kyEkle({id:'fz'},'x','Tuna');const U=c.filter(s=>s.op==='u');
+ok(/bulunamadı ya da değişmiş/.test(e)&&F.fz.notlar===null&&U.length===2&&U[0].c.some(x=>x[0]==='eq'&&x[1]==='updated_at'&&x[2]==='T0')&&!U[0].c.some(x=>x[1]==='notlar'),'0 satir: hata, F degismedi, 2 deneme, updated_at kosulu (not URL\'de yok)');
+c=fk(i=>({notlar:i?'B':'A',updated_at:i?'T2':'T1'}),i=>i?[{id:'fz'}]:[]);e=await kyEkle({id:'fz'},'x','Tuna');const U2=c.filter(s=>s.op==='u');
+ok(e===null&&U2.length===2&&U2[0].c.some(x=>x[0]==='eq'&&x[1]==='updated_at'&&x[2]==='T1')&&U2[1].c.some(x=>x[0]==='eq'&&x[1]==='updated_at'&&x[2]==='T2')&&/^Birlikte: Tuna\nB\n\[\+Tuna: x\]$/.test(F.fz.notlar),'yaris: ilk 0, taze okuma ile ikinci basarili '+JSON.stringify(F.fz.notlar))}finally{sb.from=sf;delete F.fz}}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
 L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();

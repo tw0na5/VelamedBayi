@@ -175,3 +175,4 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-005: günlük yerel yedek görevi kuruldu (Görev Zamanlayıcı 'Velamed Gunluk Yedek', 02:00, StartWhenAvailable).
 - B-303 demo→satış dönüşümü (yönetici paneli bölümü; ürün bazında teklif/satış/kayıp oranları, kayıp nedenleri, şu an demodaki cihazlar) YAYINDA. Yalnız okuma/gösterim; testler 603 PASS (y.js 77). Fırsat aşamaları girildikçe dolar.
 - Geri bildirim tur 1 YAYINDA (kaynak: Hakan/Tuna simülasyonu). İnceleme: engel yok; 'bıraktım'→teslim kuralı nesne bağlamına daraltıldı. Testler 659 PASS.
+- Geri bildirim tur 2 YAYINDA. İnceleme 2 önemli bulgu (bayat satır listesi, koşulsuz not yazma) → düzeltildi; koşullu yazma notlar yerine updated_at ile (uzun not URL'ye girmez), canlıda doğrulandı (güncel: 1 satır, eski: 0). QA gerçek GEÇTİ (1.387 kayıt md5 aynı). Testler 0 FAIL.

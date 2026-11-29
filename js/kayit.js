@@ -147,11 +147,13 @@ yCf.innerHTML=(d.ayni?'<div>Bugün buraya zaten kayıt girdiniz: <q></q></div>':
 yCf.querySelector('q').textContent=oz;if(!d.ayni){yCf.querySelector('.cfS').textContent=g.sorumlu;yCf.querySelector('.cfS').nextSibling.textContent=' '+daE(g.sorumlu)+' ';yCf.querySelector('.cfK').textContent=ku}
 KY.cf=res;yCf.hidden=false;yCf.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;KY.cf=null;yCf.hidden=true;yCf.innerHTML='';res(b.dataset.c)};const p=yCf.querySelector('.p');if(p)p.focus()})}
 // "Onun kaydına ekle": yalnız o faaliyetin notlar alanı (güncel hali okunur); "Birlikte: X" satırı + "[+X: metin]". Yeni kart açılmaz
-async function kyEkle(g,t,s){const q=await sb.from('faaliyetler').select('notlar').eq('id',g.id).single();if(q.error)return q.error;const v=Array.isArray(q.data)?q.data[0]:q.data;if(!v)return'Kayıt bulunamadı (silinmiş olabilir).';
-const L=v.notlar?String(v.notlar).split('\n'):[],i=L.findIndex(x=>/^Birlikte: /.test(x));if(i<0)L.unshift('Birlikte: '+s);else if(!L[i].slice(10).split(', ').includes(s))L[i]+=', '+s;
+// Koşullu yazma: kayıt okunduğu andan beri değişmediyse (updated_at aynı; uzun notu URL'ye koymamak için) güncellenir (eş zamanlı ekleme ezilmez); 0 satır → bir kez taze okuyup tekrar
+async function kyEkle(g,t,s){for(let k=0;k<2;k++){const q=await sb.from('faaliyetler').select('notlar,updated_at').eq('id',g.id).single();if(q.error)return q.error;const v=Array.isArray(q.data)?q.data[0]:q.data;if(!v)return'Kayıt bulunamadı (silinmiş olabilir).';
+const o=v.notlar==null?null:v.notlar,L=o?String(o).split('\n'):[],i=L.findIndex(x=>/^Birlikte: /.test(x));if(i<0)L.unshift('Birlikte: '+s);else if(!L[i].slice(10).split(', ').includes(s))L[i]+=', '+s;
 L.push(`[+${s}: ${t}]`);const n=L.join('\n');if(n.length>1e4)return'Notlar alanı dolu (10.000 karakter); ayrı kaydedin.';
-const {error}=await sb.from('faaliyetler').update({notlar:n}).eq('id',g.id);if(error)return error;F[g.id]=Object.assign({},F[g.id],{notlar:n});return null}
-yKay.onclick=async()=>{clearTimeout(KY.tm);if(!KY.c)kyCoz();yErr.textContent='';const t=yM.value.trim();if(KY.ml)return kyMlKay();
+let u=sb.from('faaliyetler').update({notlar:n}).eq('id',g.id);if(v.updated_at)u=u.eq('updated_at',v.updated_at);const {data,error}=await u.select('id');if(error)return error;
+if(Array.isArray(data)?data.length:data){F[g.id]=Object.assign({},F[g.id],{notlar:n});return null}}return'Kayıt bulunamadı ya da değişmiş, tekrar deneyin.'}
+yKay.onclick=async()=>{clearTimeout(KY.tm);kyCoz();yErr.textContent='';const t=yM.value.trim();if(KY.ml)return kyMlKay();
 if(yKu.value.trim()&&!KY.ku||yKi.value.trim()&&!KY.ki){yErr.textContent='Kurum/kişiyi listeden seçin, "+ Yeni ekle" ile ekleyin ya da alanı boşaltın.';return}
 // Kurumsuz iş (ofis, depo, imza, evrak) de kaydedilir; yalnız metin zorunlu
 if(!t){yErr.textContent='Ne yapıldığını yazın.';yM.focus();return}if(!yS.value){yErr.textContent='Sorumlu seçin.';yS.focus();return}
