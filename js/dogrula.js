@@ -23,10 +23,10 @@ Object.keys(DG.R).forEach(k=>delete DG.R[k]);A.forEach(f=>DG.R[f.id]=f);DG.ok=tr
 try{await DG.ld}finally{DG.ld=null}}
 // Filtre seçenekleri (mevcut seçim korunur)
 function dgSec(){const L=Object.values(DG.R),o=(s,V,E)=>{const v=s.value;s.innerHTML=s.options[0].outerHTML+[...new Set(V)].filter(Boolean).sort((a,b)=>String(b).localeCompare(a,'tr')).map(x=>`<option value="${esc(x)}">${esc(E?E[x]||x:x)}</option>`).join('');s.value=v;if(s.value!==v)s.value=''};
-o(dgS,L.map(f=>f.sorumlu));o(dgY,L.map(f=>dgD(f).slice(0,4)));o(dgT,L.map(f=>f.tur),FTUR);[...dgS.options].slice(1).sort((a,b)=>a.text.localeCompare(b.text,'tr')).forEach(x=>dgS.appendChild(x))}
+o(dgS,L.flatMap(f=>[f.sorumlu,...fEk(f)]));o(dgY,L.map(f=>dgD(f).slice(0,4)));o(dgT,L.map(f=>f.tur),FTUR);[...dgS.options].slice(1).sort((a,b)=>a.text.localeCompare(b.text,'tr')).forEach(x=>dgS.appendChild(x))}
 // Saf hesap: filtrelenmiş kayıtlardan görünüm grupları (test: dgGr('kurum'))
 function dgFl(){const q=norm(dgQ.value||''),s=dgS.value,y=dgY.value,t=dgT.value;
-return Object.values(DG.R).filter(f=>f.dogrulama_gerekli===true&&(!s||f.sorumlu===s)&&(!y||dgD(f).startsWith(y))&&(!t||f.tur===t)&&(!q||norm([f.dogrulama_notu,f.ozet,(KU[f.kurum_id]||{}).ad].join(' ')).includes(q)))}
+return Object.values(DG.R).filter(f=>f.dogrulama_gerekli===true&&(!s||fKim(f,s))&&(!y||dgD(f).startsWith(y))&&(!t||f.tur===t)&&(!q||norm([f.dogrulama_notu,f.ozet,(KU[f.kurum_id]||{}).ad].join(' ')).includes(q)))}
 function dgGr(v,L){L=L||dgFl();const M={};L.filter(f=>dgK(f).includes(v)).forEach(f=>{let k,t;
 if(v==='kurum'||v==='kisi'){t=dgA(f,v==='kurum'?'kurum':'kişi');k=norm(t)}else if(v==='kvkk'){k=f.id;t=''}else if(v==='il'){k='il';t='İl varsayımı'}
 else{t=dgM(f.dogrulama_notu).filter(s=>s[0]!=='['&&!/^il aday/i.test(s)).join('; ')||'(not yok)';k=norm(t)}

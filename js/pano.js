@@ -51,7 +51,7 @@ if(c.k.length){const ac=q?!PN.kq[s]:!!PN.ac[s],t=document.createElement('button'
 t.textContent=(ac?'▾ ':'▸ ')+(q?'Tamamlanan · eşleşen ':'Tamamlanan (son 30 gün) · ')+c.k.length;t.onclick=()=>{if(q)PN.kq[s]=!PN.kq[s];else PN.ac[s]=!PN.ac[s];pnCiz()};e.appendChild(t);
 if(ac){c.k.sort((x,y)=>pB(y).localeCompare(pB(x)));const M=q?50:c.k.length;c.k.slice(0,M).forEach(f=>e.appendChild(pnKart(f)));if(c.k.length>M)e.insertAdjacentHTML('beforeend',`<div class="stats pbos">+${c.k.length-M} kayıt daha; aramayı daraltın.</div>`)}}
 e.ondragover=ev=>{if(!PN.dr||!s)return;ev.preventDefault();e.classList.add('over')};e.ondragleave=ev=>{if(!e.contains(ev.relatedTarget))e.classList.remove('over')};
-e.ondrop=ev=>{ev.preventDefault();e.classList.remove('over');const id=PN.dr;PN.dr=null;let d='';try{d=ev.dataTransfer.getData('text/plain')}catch(_){}if(id&&s&&F[id]&&(!d||d===id))pnSor(id,s)};fr.appendChild(e)});
+e.ondrop=ev=>{ev.preventDefault();e.classList.remove('over');const id=PN.dr;PN.dr=null;let d='';try{d=ev.dataTransfer.getData('text/plain')}catch(_){}if(id&&s&&F[id]&&(!d||d===id))pnSor(id,s,PN.dc)};fr.appendChild(e)});
 pnC.innerHTML='';pnC.appendChild(fr);pnSt.textContent=`${na} açık iş`+(ng?` · ${ng} gecikmiş`:'')+(q?` · aramada ${nq} kart`:'');
 const n=[PN.ur,PN.tu,PN.ku,PN.bn,PN.so].filter(Boolean).length;pnFB.textContent='Filtre'+(n?` (${n})`:'');pnSo.hidden=!PN.so;pnSo.textContent='Yalnız '+(PN.so||'')+(PN.so&&PN.bk?' · Sadece benim kapatıldı':'')+' ✕';
 if(fk&&!pnDlg.open){const x=pnC.querySelector(fk);if(x)x.focus()}pdTaze();if(PN.yeni){const x=pnC.querySelector(`[data-id="${PN.yeni}"]`);if(x&&x.scrollIntoView)x.scrollIntoView({block:'nearest',inline:'nearest'});PN.yeni=null}}
@@ -62,13 +62,14 @@ e.className='card pk'+(g==='gec'?' gec':'')+(a?'':' bit')+(PN.yeni===f.id?' yeni
 e.innerHTML=`<div class="tt"></div>${km?'<div class="pkm"></div>':''}<div class="meta">${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}${f.tur&&f.tur!=='ziyaret'?`<span>${esc(FTUR[f.tur]||f.tur)}</span>`:''}${t?`<span class="pill${g==='gec'?' late':g==='bug'?' today':''}">${a?'':'✓ '}${fmt(t)}</span>`:''}${f.durum==='iptal'?'<span class="pill">İptal</span>':''}${pFr(f)}${fEk(f).map(x=>`<span class="pek" title="Birlikte: ${esc(x)}">+${esc(x)}</span>`).join('')}${pUy(f)?'<span class="pill dgr pkw" title="Kontrol gerekli: öneri bekliyor" aria-label="Kontrol gerekli">⚠</span>':''}</div>${a?'<button type="button" class="pkok" title="Tamamlandı olarak işaretle" aria-label="Tamamlandı">✓</button>':''}`;
 e.querySelector('.tt').textContent=pBas(f);if(km)e.querySelector('.pkm').textContent=km;
 e.onclick=ev=>{if(ev.target.closest('.pkok')){ev.stopPropagation();pnTm(f.id);return}pnAc(f.id)};e.onkeydown=k=>{if(k.target===e&&(k.key==='Enter'||k.key===' ')){k.preventDefault();pnAc(f.id)}};
-e.ondragstart=ev=>{PN.dr=f.id;e.classList.add('drag');ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',f.id)}catch(_){}};
+e.ondragstart=ev=>{PN.dr=f.id;const c=e.closest(".pcol");PN.dc=c?c.dataset.s:null;e.classList.add('drag');ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',f.id)}catch(_){}};
 e.ondragend=()=>{PN.dr=null;e.classList.remove('drag');pnC.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))};return e}
 // Durum mesajı (+ isteğe bağlı 10 sn geri al)
 // u = tek işleme bağlı geri alma kaydı ({id,o,tk,tu} ya da {sil:satır}); yeni mesaj eskisini düşürür
 function pnMsg(t,u){PN.un=u||null;tost(t,u?pnGu:null)}
 async function pnYaz(id,r){const {data,error}=await sb.from('faaliyetler').update(r).eq('id',id).select().single();if(error)return error;F[id]=data&&data.id?data:{...F[id],...r};if(PN.id===id&&PN.s0)Object.keys(r).forEach(k=>PN.s0[k]=F[id][k]);ilKart();return null}
-async function pnSor(id,s){const f=F[id];if(!f||f.sorumlu===s)return;const o=f.sorumlu;F[id]={...f,sorumlu:s};pnCiz();
+// Ekip (tur 3): kart hedef sütunda zaten görünüyorsa (sorumlu ya da ekipte) yazım yok; ekip görünümündeki kart (dc ≠ sorumlu sütunu) başka sütuna bırakılırsa onay sorulur
+async function pnSor(id,s,dc){const f=F[id];if(!f||fKim(f,s))return;if(dc!=null&&dc!==pSo(f.sorumlu)&&!confirm(`Bu kartın sorumlusu ${f.sorumlu||"atanmamış"}; sorumluyu ${s} yapmak istiyor musunuz?`))return;const o=f.sorumlu;F[id]={...f,sorumlu:s};pnCiz();
 const {error}=await sb.from('faaliyetler').update({sorumlu:s}).eq('id',id);if(error){if(F[id])F[id]={...F[id],sorumlu:o};pnCiz();pnMsg('Taşınamadı: '+error.message);return}pnMsg('Sorumlu: '+s+'.');if(PN.id===id&&PN.s0)PN.s0.sorumlu=s;if(PN.id===id&&pnDlg.open&&!PN.dt)pdDol(F[id])}
 // Tamamla: detay açıksa kaydedilmemiş düzenlemeler de aynı yazımda gider; tk = takip kartı aç
 async function pnTm(id,tk){const f=F[id];if(!f||!pAc(f))return;const ic=PN.id===id&&pnDlg.open;let r={durum:'gerceklesti',gerceklesen_tarih:new Date().toISOString()};

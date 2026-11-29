@@ -96,5 +96,19 @@ const H=t.split('\n').filter(x=>/^\*/.test(x)&&!/Takip|Gerçekleşmemiş/.test(x
 const nm=Vr.gr.filter(g=>g.ad).map(g=>g.L.length);ok(nm.every((n,i)=>!i||nm[i-1]>=n),'kurumlar faaliyet sayisina gore '+nm);
 ok(/Hakan \+ Tuna, Yıldırım, Erkan/.test(t),'metinde ekip');
 const mt=me.textContent;me.textContent='baskasi';RP.sm=0;rpSo.value='';rpAc();ok(rpSo.value==='','ben() bossa Tumu');me.textContent=mt;}
+// ---- 12: iterasyon 6 ekip: pano sürükle (aynı sütun yazmaz, ekip görünümünden onay), yönetici demo, öneri, Excel (eski şemada atlanır) ----
+if(MODE!=='old'){show('pano');await w(60);hk('fe','k1','Hakan',{ekip:['Tuna'],durum:'planlandi',tur:'ziyaret',planlanan_tarih:bugun()});PN.so='Tuna';pnCiz();await w(30);const cd=()=>pnC.querySelector('[data-id="fe"]'),dt=new DataTransfer(),c0e=cd();window.__last=null;
+const oc=window.confirm;let cm=null,cr=false;window.confirm=m=>{cm=m;return cr};
+if(c0e){c0e.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));c0e.closest('section').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));await w(60)}
+ok(c0e&&F.fe.sorumlu==='Hakan'&&!window.__last&&cm===null,'ekip gorunumunde ayni sutuna birakma: sorumlu degismez, yazim yok');
+await pnSor('fe','Yıldırım','Tuna');ok(cm==='Bu kartın sorumlusu Hakan; sorumluyu Yıldırım yapmak istiyor musunuz?'&&F.fe.sorumlu==='Hakan'&&!window.__last,'ekip gorunumunden baska sutun: onay, vazgecince degismez '+cm);
+cr=true;cm=null;await pnSor('fe','Yıldırım','Tuna');ok(cm&&F.fe.sorumlu==='Yıldırım'&&window.__last&&window.__last.r.sorumlu==='Yıldırım','onaylayinca sorumlu degisir');
+cm=null;await pnSor('fe','Hakan','Yıldırım');ok(cm===null&&F.fe.sorumlu==='Hakan','gercek sorumlunun karti: onaysiz tasinir');cm=null;await pnSor('fe','Tuna','Hakan');ok(cm===null&&F.fe.sorumlu==='Hakan','ekipteki kisiye birakma: yazim yok');
+window.confirm=oc;PN.so='';pnCiz();
+const dF={d1:{id:'d1',tur:'demo',durum:'gerceklesti',kurum_id:'k1',sorumlu:'Hakan',ekip:['Tuna'],urunler:[],gerceklesen_tarih:'2026-11-20T10:00:00Z'}};
+ok(yoDm({F:dF,KU,KI,k:'Tuna',bg:'2026-11-30'}).n===1&&yoDm({F:dF,KU,KI,k:'Yıldırım',bg:'2026-11-30'}).n===0,'yonetici demo donusumu kisi filtresi ekibi sayar');
+const oF={o1:{id:'o1',tur:'ziyaret',durum:'planlandi',kurum_id:'k1',sorumlu:'Hakan',ekip:['Tuna'],planlanan_tarih:'2026-11-20'}},oA=oTop({F:oF,KU,KI,b:'Tuna',bg:'2026-11-30'}).A[oKk(KU,'k1')];
+ok(oA&&oA.ben&&oA.gec.length===1,'oneri: ekip uyesi icin ben bayragi ve gecikmis');ok(!oTop({F:oF,KU,KI,b:'Yıldırım',bg:'2026-11-30'}).A[oKk(KU,'k1')].gec.length,'oneri: ekipte olmayan icin gecikmis yok');
+show('rapor');await w(60);rpSo.value='';RP.w=rpPzt(new Date());rpCiz();const ou=URL.createObjectURL;let xb=null;URL.createObjectURL=b=>{xb=b;return'blob:x'};rpX.click();URL.createObjectURL=ou;const xt=xb?await xb.text():'';ok(/"Hakan \+ Tuna, Yıldırım, Erkan"/.test(xt),'Excel sorumlu sutunu ekibi yazar');}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
 ls();L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();

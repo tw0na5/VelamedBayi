@@ -19,13 +19,13 @@ s6=ymd(czD(o,-183)),g90=ymd(czD(o,-90)),y7=ymd(czD(o,7)),ay=bg.slice(0,8)+'01',A
 a=k=>A[k]=A[k]||{son:'',n6:0,nay:0,ben:false,ileri:false,gec:[],ch:[],dm:[],fs:[]},
 kk=f=>oKk(KUc,f.kurum_id)||(f.kisi_id&&KIc[f.kisi_id]?oKk(KUc,KIc[f.kisi_id].kurum_id):null);
 Object.values(Fc).forEach(f=>{const k=kk(f),gt=f.durum==='gerceklesti'?pTr(f.gerceklesen_tarih||f.created_at):'';
-if(gt)[...new Set([f.kisi_id,...(FK[f.id]||[])])].forEach(i=>{if(!i||!KIc[i])return;const p=P[i]=P[i]||{n:0,son:'',ben:false};p.n++;if(gt>p.son)p.son=gt;if(b&&f.sorumlu===b)p.ben=true});
-if(!k)return;const x=a(k);if(b&&f.sorumlu===b)x.ben=true;
+if(gt)[...new Set([f.kisi_id,...(FK[f.id]||[])])].forEach(i=>{if(!i||!KIc[i])return;const p=P[i]=P[i]||{n:0,son:'',ben:false};p.n++;if(gt>p.son)p.son=gt;if(fKim(f,b))p.ben=true});
+if(!k)return;const x=a(k);if(fKim(f,b))x.ben=true;
 // B-205 kural f: açık fırsatta (ilgi/demo/teklif/ihale, iptal değil) teklif/ihale tarihi ≤ bugün+7 (geçmiş dahil); kartta en yakın gelecek, yoksa en yeni geçmiş tarih
 if(FAA.includes(f.firsat_asama)&&f.durum!=='iptal'){const D=[['Teklif',pTr(f.teklif_tarihi)],['İhale',pTr(f.ihale_tarihi)]].filter(z=>z[1]&&z[1]<=y7).map(z=>({l:z[0],g:oG(bg,z[1])})),u=D.filter(z=>z.g>=0).sort((p,q)=>p.g-q.g)[0]||D.sort((p,q)=>q.g-p.g)[0];
-if(u)x.fs.push({...u,a:f.firsat_asama,tl:fsTl(f.tahmini_tutar),ben:!b||f.sorumlu===b})}
+if(u)x.fs.push({...u,a:f.firsat_asama,tl:fsTl(f.tahmini_tutar),ben:!b||fKim(f,b)})}
 if(gt){if(gt>x.son)x.son=gt;if(gt>=s6)x.n6++;if(gt>=ay)x.nay++}
-else if(f.durum==='planlandi'){const t=pTr(f.planlanan_tarih)||pTr(f.takip_tarihi);if(!t)return;if(t>=bg)x.ileri=true;else if(t>=g90&&(!b||f.sorumlu===b))x.gec.push(oG(t,bg))}});
+else if(f.durum==='planlandi'){const t=pTr(f.planlanan_tarih)||pTr(f.takip_tarihi);if(!t)return;if(t>=bg)x.ileri=true;else if(t>=g90&&(!b||fKim(f,b)))x.gec.push(oG(t,bg))}});
 Object.values(CHc).forEach(h=>{if(h.ust_id&&CHc[h.ust_id]||h.parca_tipi&&!['monitor','buyuk_cihaz'].includes(h.parca_tipi))return;const k=oKk(KUc,h.kurum_id);if(!k||h.durum==='ofiste')return;
 const x=a(k);x.ch.push(h);if(b&&h.sorumlu===b)x.ben=true;if(h.demo_bitis&&h.durum!=='satildi'&&pTr(h.demo_bitis)<=y7)x.dm.push(h)});
 return{A,P,a,KUc,KIc,Dc,b,bg}}

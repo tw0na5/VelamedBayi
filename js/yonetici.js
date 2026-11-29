@@ -37,7 +37,7 @@ return{A,Z,bg,k,g,ku:ku.size,ho:ho.size,ac,gc,dm,H:{v:hv,L:HA,ac:{n:HA.reduce((x
 function yoDm(c){const Fc=c.F||{},KUc=c.KU||{},KIc=c.KI||{},CHc=c.CH||{},k=c.k||'',bg=c.bg||bugun(),{A,Z}=yoAr(c.d||'a',bg),VK={},FR={};
 const kk=f=>oKk(KUc,f.kurum_id)||(f.kisi_id&&KIc[f.kisi_id]?oKk(KUc,KIc[f.kisi_id].kurum_id):null),ur=f=>[...new Set(f.urunler&&f.urunler.length?f.urunler:['_'])];
 Object.values(Fc).forEach(f=>{const r=kk(f);if(!r)return;
-if(f.tur==='demo'&&f.durum==='gerceklesti'&&(!k||f.sorumlu===k)){const t=pTr(f.gerceklesen_tarih||f.created_at);if(t&&t>=A&&t<=Z)ur(f).forEach(u=>{const q=r+'|'+u;if(!VK[q]||t<VK[q].t)VK[q]={r,u,t,tk:0,kz:0,kb:0,kn:new Set(),fr:0}})}
+if(f.tur==='demo'&&f.durum==='gerceklesti'&&(!k||fKim(f,k))){const t=pTr(f.gerceklesen_tarih||f.created_at);if(t&&t>=A&&t<=Z)ur(f).forEach(u=>{const q=r+'|'+u;if(!VK[q]||t<VK[q].t)VK[q]={r,u,t,tk:0,kz:0,kb:0,kn:new Set(),fr:0}})}
 if(FAS[f.firsat_asama]&&f.durum!=='iptal')(FR[r]=FR[r]||[]).push(f)});
 const T={n:0,tk:0,kz:0,kb:0},UU={},KN={};let v=false;
 Object.values(VK).forEach(q=>{const e=ymd(new Date(+q.t.slice(0,4),+q.t.slice(5,7)-1+12,+q.t.slice(8,10),12));
