@@ -162,3 +162,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-208 (kart kişisi = kart kurumu) salt-okunur incelendi: isler 0, cihazlar 0, faaliyetler 2 uyumsuz kayıt. Hastane→Klinik→Hoca yapısında kişi klinikte, kart hastanede olabilir; basit "aynı kurum" tetikleyicisi meşru kayıtları reddeder. **Kullanıcı kararı:** kural "kişinin kurumu = kart kurumu ya da onun alt birimi" olsun mu? Migration yazılmadı, veritabanına dokunulmadı.
 - Sonraki: B-208 kararı, B-212, B-210 kalanı.
 - B-212 profesyonel görünüm (tasarım değişkenleri, kontrast AA, odak halkası, 44px dokunma, tek toast/durum bileşeni, mobil taşmalar) + bulut B-210 (rapor 2000 uyarısı, CSV kaçışı) birleştirildi ve YAYINDA. İnceleme: engel yok; küçükler (toast hata algısı kurum adlarına takılıyordu, pano CSV kaçışı, koyu tema toast kontrastı) orkestratörde düzeltildi. Testler 439 PASS.
+
+## Bulut oturumu 2026-11-29 (akşam, branch `gelistirme/iterasyon-10`) — bekleme, kod değişmedi
+- Çakışma kontrolü temiz. main (376a9eb) güncel; UYGULANMADI notlu migration yok.
+- Kalan işler kullanıcı kararı/onayı ister, bu yüzden yeni geliştirme yapılmadı: B-208 (kural kararı), B-213 (kullanıcı onaylı birleştirme), B-214 (davranış değişikliği), B-204 (ad), B-300/301 (ücretli API), B-005 (panel). B-210 kalanı (`ham_metin` select kısıtı) pano/harita/kayıt tarafından kullanıldığı için düşük getirili ve riskli bulundu.
+- Sonraki: kullanıcı B-208/B-213/B-214 için karar versin; ya da B-202 (yönetici dashboard) başlatılabilir.
