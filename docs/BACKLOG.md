@@ -9,7 +9,7 @@
 | B-002 | Audit log ve silinen kartların geri getirilebilmesi (migration 001) | 09 | ✔ iterasyon 3 |
 | B-003 | `olusturan` alanı istemciden sahte gönderilebiliyor (migration 001) | 09/11 | ✔ iterasyon 3 |
 | B-004 | `iller_touch` search_path (migration 001) | 09 | ✔ iterasyon 3 |
-| B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ◐ 2026-11-30: Supabase yedeği YOK (ücretsiz plan; backups boş, PITR kapalı). Yerel JSON yedek betiği tools/yedek.ps1 eklendi, ilk yedek alındı. Günlük otomatik çalıştırma kullanıcı onayı bekliyor. |
+| B-005 | Supabase yedekleme durumunun doğrulanması (plan, PITR) | 12 | ✔ 2026-11-30: Supabase yedeği YOK (ücretsiz plan; backups boş, PITR kapalı). Yerel JSON yedek betiği tools/yedek.ps1 eklendi, ilk yedek alındı. Windows Görev Zamanlayıcı: "Velamed Gunluk Yedek" her gece 02:00 (kullanıcı onayı 2026-11-30); bilgisayar kapalıysa açılınca çalışır. |
 | B-006 | Referans kodu kayıt RPC'sinde deneme sınırı yok; kaba kuvvete açık | 09/11 | ✔ iterasyon 4 |
 | B-007 | KVKK: değişiklik geçmişinde kişi tel/eposta/not kopyası kalıyor; saklama süresi ve silme talebinde temizleme yöntemi. Notlar alanlarına uzunluk sınırı. . Ek: faaliyetler.ham_metin uzunluk check (istemcide 5000) ve TC no/hasta uyarısı. | 09/11 | ◐ uzunluk sınırları bitti (009, bulut 2026-11-28); kalan: audit saklama/silme (veri silme, onay ister) |
 

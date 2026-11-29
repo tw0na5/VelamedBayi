@@ -172,3 +172,4 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-205 fırsat takibi YAYINDA (kart rozeti, detayda Fırsat bölümü, Türkçe tutar girişi, çözümleyici önerisi, yönetici hunisi, Bu hafta kuralı; P0001 için anlaşılır mesaj). İnceleme: engel yok. QA gerçek GEÇTİ (1.387 kayıt md5 aynı). Testler 581 PASS.
 - B-204: uygulama adı 'Velamed' (sayfa başlığı ve giriş ekranı; kullanıcı kararı).
 - B-005: Supabase'de yedek YOK bulundu; tools/yedek.ps1 ile yerel tam yedek alındı (Belgeler\VelamedYedek). Günlük otomatik yedek için kullanıcı onayı soruldu.
+- B-005: günlük yerel yedek görevi kuruldu (Görev Zamanlayıcı 'Velamed Gunluk Yedek', 02:00, StartWhenAvailable).
