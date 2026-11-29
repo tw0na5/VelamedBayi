@@ -48,3 +48,4 @@ Kullanıcı: "İşimi kolaylaştıracak bir uygulama istiyordum, bu hâlâ karı
 - Aynı gün aynı başlıklı 19 olası tekrar **kalsın** (gerçekten iki ziyaret olabilir).
 - Hocalar birleştirildi: Zahur→Zaur, Mürrüvet/Mürvet→Mürüvvet (Etlik), Hira→Hija (Bilkent KVC Anestezi). İşler, cihazlar ve ek kişi bağları hedef kişiye taşındı. Kişi sayısı 73→69.
 - "EŞH" doğrulama listesinde kalır. Gazi/Sincan/Cebeci/Bayındır/GATA/Ankara Üniversitesi için yeni kurum açılmadı (kullanıcı yanıtı bekleniyor).
+- Kurum eşleştirme (kullanıcı yanıtı 2026-11-29): Gazi → Gazi Üniversitesi Hastanesi (yeni, Ankara), Ankara Üniversitesi → İbn-i Sina, Bayındır → Bayındır Söğütözü, Sincan → Sincan EAH (yeni), Cebeci → Cebeci Hastanesi (yeni; Cebeci Kalp Merkezi onun birimi), GATA → Gülhane EAH (yeni). Yalnız tek adaylı kayıtlar bağlandı (219 iş); çok adaylı 4 iş ve EŞH kuyrukta.

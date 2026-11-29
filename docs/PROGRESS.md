@@ -163,3 +163,4 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Sonraki: B-208 kararı, B-212, B-210 kalanı.
 - B-212 profesyonel görünüm (tasarım değişkenleri, kontrast AA, odak halkası, 44px dokunma, tek toast/durum bileşeni, mobil taşmalar) + bulut B-210 (rapor 2000 uyarısı, CSV kaçışı) birleştirildi ve YAYINDA. İnceleme: engel yok; küçükler (toast hata algısı kurum adlarına takılıyordu, pano CSV kaçışı, koyu tema toast kontrastı) orkestratörde düzeltildi. Testler 439 PASS.
 - B-213 uygulandı (DECISIONS 2026-11-29): 214 eski plan iptal, 4 hoca kaydı 3 kişiye birleştirildi (kişi 69), tekrarlar korundu. Açık plan sayısı 34.
+- Kurum eşleştirme uygulandı: kurum 29→33, kuruma bağlı iş 694→913 (+219). Sabah soruları (yapı) yanıtlandı; kalan: Marmara Üniv. (tek başına), Abant, Medicana, Nomed/ASZ/Zirve bayi mi, Etlik onkoloji, KVC Anestezi ayrı mı.
