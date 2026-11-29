@@ -91,6 +91,29 @@ Amaç: Hastaneden çıkınca konuşarak, ek veri girişi olmadan faaliyet kaydı
 - Planlanan/gerçekleşen: ekranda "Yaptım / Planla" seçimi; varsayılan "Yaptım".
 - LLM ile çıkarma (B-301) ücretli olduğundan bu aşamada yok; yalnızca öneri olarak sonraya.
 
+## B-205 Fırsat / teklif / ihale takibi (sade)
+Amaç: Satış fırsatını ayrı ekran/sekme açmadan, mevcut kart (`faaliyetler`) üzerinde izlemek; yönetici aşamaya göre huniyi ve tahmini cirosunu görsün (docs/DECISIONS.md: Trello benzeri, karışık olmasın, sekme yok). Migration 014 (taslak): kartta opsiyonel `firsat_asama`, `tahmini_tutar`, `teklif_tarihi`, `ihale_tarihi`, `rakip`, `kayip_nedeni`. Yeni tablo yok.
+
+**Hikâyeler**
+1. **Saha:** "Kartı açınca küçük bir 'Fırsat' bölümünden aşamayı seçeyim, tutarı yazayım; başka zorunlu alan olmasın."
+2. **Saha:** "Dikte/yazıda 'teklif verdik', 'ihaleye girdik' dediysem aşama önerilsin, ben onaylayayım."
+3. **Yönetici:** "Panelde aşamaya göre fırsat hunisini (adet + toplam tahmini tutar) ve açık fırsatların toplam tahmini cirosunu göreyim."
+4. **Saha/Yönetici:** "'Bu hafta' önerilerinde teklif/ihale tarihi yaklaşan fırsatları göreyim."
+5. **Yönetici:** "Kaybedilenlerde neden ve rakip kayıtlı olsun; sonra bakıp öğreneyim."
+
+**Kabul kriterleri**
+- Aşamalar: ilgi, demo, teklif, ihale (açık); kazanıldı, kaybedildi (kapalı). Boş = fırsat değil. Hiçbir alan zorunlu değil.
+- Tutar TL, ≥ 0; rakip ≤ 200, kayıp nedeni ≤ 500 karakter (DB check ile).
+- Ürün kombinasyonu kartın mevcut ürün alanından gelir; ayrı giriş yok.
+- Kartta "Fırsat" bölümü katlanabilir, varsayılan kapalı (aşama boşsa); sekme/yeni ekran yok. Pano/liste kartında yalnızca küçük aşama rozeti (+ varsa tutar).
+- Kaybedildi seçilince kayıp nedeni ve rakip alanı görünür; diğer aşamalarda rakip opsiyonel.
+- Çözümleyici yalnızca ÖNERİR ("teklif" -> teklif, "ihale/şartname" -> ihale, "demo" -> demo); onaylanmamış öneri yazılmaz.
+- Yönetici paneli: dönem/kişi filtresine uyan açık fırsatlar için aşamaya göre adet ve toplam tahmini tutar (huni); kazanılan/kaybedilen ayrı satır. Tutarı boş fırsat adette sayılır, toplamda 0 kabul edilir.
+- "Bu hafta" önerisi: açık fırsatta teklif/ihale tarihi önümüzdeki 7 gün içinde veya geçmişte ise listelenir (geçmiş = "tarihi geçti").
+- RLS değişmez (`private.izinli_mi()`); geçmiş ve Realtime mevcut yapıdan gelir.
+
+**Kapsam dışı:** teklif PDF/belge üretimi, teknik şartname dosyaları ve yükleme, bayi performans puanı, olasılık/ağırlıklı ciro tahmini, bayi ↔ hastane ilişki modeli, para birimi çevrimi, ayrı fırsat tablosu/ekranı.
+
 ## İlkeler
 - **Veri girişini azalt:** Serbest metinden kurum, kişi ve ürün önerisi çıkarılsın; ama kullanıcı onaylasın.
 - **Planlanan ≠ gerçekleşen:** Kartın "Tamamlandı"da olması içindeki her talebin kapandığı anlamına gelmez.
