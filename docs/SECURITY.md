@@ -21,3 +21,8 @@
 - **Kişi verisi:** Hekim ve personel adları iş iletişimi verisi olarak tutulur. Erişim izinli kullanıcılarla sınırlıdır, silme talebi işlenebilir olmalı.
 - **Trello verisi:** Trello JSON'ları repoya ve dokümanlara konmaz; yalnızca özet istatistik yazılır.
 - **AI asistan:** Kullanıcının kendi oturumu ve RLS yetkisiyle sorgu yapar, servis anahtarıyla değil. Harici LLM'e gönderilen veri en aza indirilir.
+
+## Yedekleme (2026-11-30)
+- Supabase projesinde otomatik yedek yok (`supabase backups list`: backups boş, PITR kapalı; ücretsiz plan).
+- Geçici çözüm: `tools/yedek.ps1` tüm public tabloları JSON olarak `Belgeler\VelamedYedek\<tarih>` klasörüne yazar (son 30 yedek tutulur). Kişisel veri içerir; repoya girmez. İlk yedek 2026-11-30 alındı ve sayılar doğrulandı.
+- Kalıcı çözüm seçenekleri: Supabase Pro planı (günlük yedek, ücretli) ya da yedek betiğinin Windows Görev Zamanlayıcı ile günlük çalıştırılması.

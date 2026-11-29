@@ -171,3 +171,4 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-208: migration 015 (kişi-kurum tutarlılık tetikleyicileri; faaliyetler, faaliyet_kisileri, cihazlar) uygulandı; mevcut uyuşmazlık 0; canlı test uyumlu OK / uyumsuz P0001 'Kişi bu kuruma ait değil'. Migration 014 (fırsat alanları) uygulandı; arayüzü yapılıyor.
 - B-205 fırsat takibi YAYINDA (kart rozeti, detayda Fırsat bölümü, Türkçe tutar girişi, çözümleyici önerisi, yönetici hunisi, Bu hafta kuralı; P0001 için anlaşılır mesaj). İnceleme: engel yok. QA gerçek GEÇTİ (1.387 kayıt md5 aynı). Testler 581 PASS.
 - B-204: uygulama adı 'Velamed' (sayfa başlığı ve giriş ekranı; kullanıcı kararı).
+- B-005: Supabase'de yedek YOK bulundu; tools/yedek.ps1 ile yerel tam yedek alındı (Belgeler\VelamedYedek). Günlük otomatik yedek için kullanıcı onayı soruldu.
