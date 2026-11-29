@@ -1,6 +1,6 @@
 // B-211 "Bu hafta" önerileri: pano üstünde, yazıp-ekle kutusunun altında yatay şerit (sekme değil, DECISIONS sade). Kurala dayalı, AI/dış servis yok; her öneride NEDEN yazar.
 // Kurallar (kök kurum = ust_id zincirinin tepesi; aynı kurum tek öneri, nedenler birleşir): a) cihazı olan, son ziyaret ≥45 gün; b) geciken açık iş (son 90 gün);
-// c) demo bitişi ≤7 gün/geçmiş; d) hoca (≥3 görüşme) ile 60+ gün görüşülmemiş; e) son 6 ayda ≥4 ziyaret ama bu ay yok. İleri tarihli planı olan kurumda a/d/e susar.
+// c) demo bitişi ≤7 gün/geçmiş; d) hoca (≥3 görüşme) ile 60+ gün görüşülmemiş; e) son 6 ayda ≥4 ziyaret ama bu ay yok; f) açık fırsatta teklif/ihale tarihi ≤7 gün/geçmiş (B-205). İleri tarihli planı olan kurumda a/d/e susar.
 // Puan: cihaz + gecikme süresi + geçmiş sıklık. Ekle → yazıp-ekle önizlemesini doldurur (kaydetmez). Gizle → 14 gün (localStorage). Kart → haritada hastane kartı.
 // Kişiselleştirme: ben() (kurumun il sorumlusu / kurumda kaydı / cihaz sorumlusu); "Herkes" seçilebilir. Eski şema (kurumlar/faaliyetler yok): şerit gizli.
 const OE={tum:false,tm:null,son:null,gt:null},OMX=6,OUZ=45,
@@ -16,11 +16,14 @@ oGz=()=>{const g=oLs('oGz')||{},t=Date.now();let d=0;Object.keys(g).forEach(k=>{
 // Ortak toplama (oHes ve yönetici paneli oUz aynı kuralla çalışır): kök kurum başına son ziyaret, ileri plan, geciken, cihaz, demo; kişi başına görüşme
 function oTop(c){const Fc=c.F||{},KUc=c.KU||{},KIc=c.KI||{},CHc=c.CH||{},Dc=c.D||{},FK=c.FK||{},b=c.b||'',bg=c.bg||bugun(),o=oDt(bg),
 s6=ymd(czD(o,-183)),g90=ymd(czD(o,-90)),y7=ymd(czD(o,7)),ay=bg.slice(0,8)+'01',A={},P={},
-a=k=>A[k]=A[k]||{son:'',n6:0,nay:0,ben:false,ileri:false,gec:[],ch:[],dm:[]},
+a=k=>A[k]=A[k]||{son:'',n6:0,nay:0,ben:false,ileri:false,gec:[],ch:[],dm:[],fs:[]},
 kk=f=>oKk(KUc,f.kurum_id)||(f.kisi_id&&KIc[f.kisi_id]?oKk(KUc,KIc[f.kisi_id].kurum_id):null);
 Object.values(Fc).forEach(f=>{const k=kk(f),gt=f.durum==='gerceklesti'?pTr(f.gerceklesen_tarih||f.created_at):'';
 if(gt)[...new Set([f.kisi_id,...(FK[f.id]||[])])].forEach(i=>{if(!i||!KIc[i])return;const p=P[i]=P[i]||{n:0,son:'',ben:false};p.n++;if(gt>p.son)p.son=gt;if(b&&f.sorumlu===b)p.ben=true});
 if(!k)return;const x=a(k);if(b&&f.sorumlu===b)x.ben=true;
+// B-205 kural f: açık fırsatta (ilgi/demo/teklif/ihale, iptal değil) teklif/ihale tarihi ≤ bugün+7 (geçmiş dahil); kartta en yakın gelecek, yoksa en yeni geçmiş tarih
+if(FAA.includes(f.firsat_asama)&&f.durum!=='iptal'){const D=[['Teklif',pTr(f.teklif_tarihi)],['İhale',pTr(f.ihale_tarihi)]].filter(z=>z[1]&&z[1]<=y7).map(z=>({l:z[0],g:oG(bg,z[1])})),u=D.filter(z=>z.g>=0).sort((p,q)=>p.g-q.g)[0]||D.sort((p,q)=>q.g-p.g)[0];
+if(u)x.fs.push({...u,a:f.firsat_asama,tl:fsTl(f.tahmini_tutar),ben:!b||f.sorumlu===b})}
 if(gt){if(gt>x.son)x.son=gt;if(gt>=s6)x.n6++;if(gt>=ay)x.nay++}
 else if(f.durum==='planlandi'){const t=pTr(f.planlanan_tarih)||pTr(f.takip_tarihi);if(!t)return;if(t>=bg)x.ileri=true;else if(t>=g90&&(!b||f.sorumlu===b))x.gec.push(oG(t,bg))}});
 Object.values(CHc).forEach(h=>{if(h.ust_id&&CHc[h.ust_id]||h.parca_tipi&&!['monitor','buyuk_cihaz'].includes(h.parca_tipi))return;const k=oKk(KUc,h.kurum_id);if(!k||h.durum==='ofiste')return;
@@ -29,8 +32,9 @@ return{A,P,a,KUc,KIc,Dc,b,bg}}
 function oHes(c){const{A,P,a,KUc,KIc,Dc,b,bg}=oTop(c);
 const H={};Object.keys(P).forEach(i=>{const p=P[i],k=oKk(KUc,KIc[i].kurum_id);if(!k||p.n<3)return;const g=oG(p.son,bg);if(g<60)return;(H[k]=H[k]||[]).push({i,g,n:p.n,ben:p.ben,s:15+Math.min(p.n,10)*2+Math.min(g,365)/12});a(k)});
 const R=[];Object.keys(A).forEach(k=>{const u=KUc[k],x=A[k];if(!u)return;const il=Dc[u.il]&&(Dc[u.il].s||Dc[u.il].sorumlu),me=!b||x.ben||il===b;
-const hs=(H[k]||[]).filter(h=>me||h.ben).sort((p,q)=>q.s-p.s),N=[];let p=0,y=false,tur='ziyaret',ki=null;if(!me&&!hs.length)return;
+const hs=(H[k]||[]).filter(h=>me||h.ben).sort((p,q)=>q.s-p.s),fs=x.fs.filter(z=>me||z.ben).sort((p,q)=>p.g-q.g),N=[];let p=0,y=false,tur='ziyaret',ki=null;if(!me&&!hs.length&&!fs.length)return;
 const gs=x.son?oG(x.son,bg):null;
+if(fs.length){const z=fs[0];N.push(FAS[z.a]+' fırsatı · '+z.l+(z.g<0?' tarihi geçti ('+(-z.g)+' gün)':z.g===0?' bugün':' '+z.g+' gün sonra')+(z.tl?' · '+z.tl:'')+(fs.length>1?' (+'+(fs.length-1)+' fırsat)':''));p+=40+(z.g<0?10:0)+(fs.length-1)*5;y=true}
 if(me&&oUzK(x,gs)){N.push(oUr(x.ch)+' · '+(gs===null?'ziyaret kaydı yok':'son ziyaret '+gs+' gün önce'));p+=30+Math.min(x.ch.length,10)*4+Math.min(gs===null?120:gs,180)/4}
 if(x.gec.length){const m=Math.max(...x.gec);N.push(x.gec.length+' geciken iş'+(m>1?' (en eskisi '+m+' gün)':''));p+=25+x.gec.length*6+m/3;y=true}
 if(me&&x.dm.length){const g=Math.min(...x.dm.map(h=>oG(bg,pTr(h.demo_bitis)))),s=x.dm.map(h=>h.seri_no||h.urun).filter(Boolean).slice(0,2).join(', ');

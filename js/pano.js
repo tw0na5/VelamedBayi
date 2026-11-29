@@ -10,7 +10,7 @@ pT=f=>pTr(f.planlanan_tarih)||pTr(f.takip_tarihi),pB=f=>pTr(f.gerceklesen_tarih|
 pGr=f=>{const t=pT(f),b=bugun();return!t?'yok':t<b?'gec':t===b?'bug':t<=haftaSonu()?'haf':'son'},
 pKu=f=>(KU[f.kurum_id]||{}).ad||'',pKi=f=>(KI[f.kisi_id]||{}).ad||'',pSo=s=>SOR.includes(s)?s:'',
 pBas=f=>{const t=(f.ozet||(f.ham_metin||'').split('\n')[0]||'').trim();return t?t.length>140?t.slice(0,140)+'…':t:FTUR[f.tur]||'Kart'},
-pAra=f=>norm([f.ozet,f.ham_metin,f.notlar,f.sonraki_adim,(f.urunler||[]).join(' '),pKu(f),pKi(f),FTUR[f.tur]].filter(Boolean).join(' ')),
+pAra=f=>norm([f.ozet,f.ham_metin,f.notlar,f.sonraki_adim,FAS[f.firsat_asama],f.rakip,(f.urunler||[]).join(' '),pKu(f),pKi(f),FTUR[f.tur]].filter(Boolean).join(' ')),
 pUc=u=>{const i=URN.indexOf(u);return'u'+(i<0?6:i)},
 pFl=f=>(!PN.ur||(f.urunler||[]).includes(PN.ur))&&(!PN.tu||f.tur===PN.tu)&&(!PN.ku||norm(pKu(f)).includes(PN.ku))&&(!PN.bn||f.sorumlu===ben()),
 pM=n=>(n||'').split(/\s*[;|]\s*|\n/).map(s=>s.trim()).filter(Boolean),pIz=(f,t)=>pM(f.dogrulama_notu).some(s=>s.startsWith('['+t)),
@@ -26,8 +26,8 @@ pIlU=(f,k)=>{const a=pA(f,'il'),u=KU[k||f.kurum_id];return!!a&&!!u&&norm(a)!==no
 pUy=f=>f.dogrulama_gerekli===true&&pAc(f),
 // Bu kartın sonraki adımı için açık takip kartı var mı (çift takip kartı engeli)
 pTkV=f=>!!f.sonraki_adim&&Object.values(F).some(g=>g.id!==f.id&&pAc(g)&&g.ozet===f.sonraki_adim.slice(0,140)&&(g.kurum_id||null)===(f.kurum_id||null)),
-PDL={ozet:'Özet',durum:'Durum',sorumlu:'Sorumlu',tur:'Tür',kurum_id:'Kurum',kisi_id:'Kişi',urunler:'Ürünler',planlanan_tarih:'Planlanan tarih',gerceklesen_tarih:'Gerçekleşen tarih',sonraki_adim:'Sonraki adım',takip_tarihi:'Takip tarihi',notlar:'Notlar'},
-pV=(k,v)=>Array.isArray(v)?v.slice().sort().join('|'):/tarih/.test(k)?pTr(v):v??null;
+PDL={ozet:'Özet',durum:'Durum',sorumlu:'Sorumlu',tur:'Tür',kurum_id:'Kurum',kisi_id:'Kişi',urunler:'Ürünler',planlanan_tarih:'Planlanan tarih',gerceklesen_tarih:'Gerçekleşen tarih',sonraki_adim:'Sonraki adım',takip_tarihi:'Takip tarihi',notlar:'Notlar',firsat_asama:'Fırsat aşaması',tahmini_tutar:'Tahmini tutar',teklif_tarihi:'Teklif tarihi',ihale_tarihi:'İhale tarihi',rakip:'Rakip',kayip_nedeni:'Kayıp nedeni'},
+pV=(k,v)=>Array.isArray(v)?v.slice().sort().join('|'):k==='tahmini_tutar'?(v==null||v===''?null:+v):/tarih/.test(k)?pTr(v):v??null;
 // ---- Pano çizimi ----
 function pnRen(){clearTimeout(PN.tm);PN.tm=setTimeout(pnCiz,40)}
 function pnAc0(){pnCiz();if(matchMedia('(min-width:861px)').matches&&!pnDlg.open&&document.activeElement===document.body)yM.focus()}
@@ -55,9 +55,11 @@ e.ondrop=ev=>{ev.preventDefault();e.classList.remove('over');const id=PN.dr;PN.d
 pnC.innerHTML='';pnC.appendChild(fr);pnSt.textContent=`${na} açık iş`+(ng?` · ${ng} gecikmiş`:'')+(q?` · aramada ${nq} kart`:'');
 const n=[PN.ur,PN.tu,PN.ku,PN.bn,PN.so].filter(Boolean).length;pnFB.textContent='Filtre'+(n?` (${n})`:'');pnSo.hidden=!PN.so;pnSo.textContent='Yalnız '+(PN.so||'')+(PN.so&&PN.bk?' · Sadece benim kapatıldı':'')+' ✕';
 if(fk&&!pnDlg.open){const x=pnC.querySelector(fk);if(x)x.focus()}pdTaze();if(PN.yeni){const x=pnC.querySelector(`[data-id="${PN.yeni}"]`);if(x&&x.scrollIntoView)x.scrollIntoView({block:'nearest',inline:'nearest'});PN.yeni=null}}
+// B-205 fırsat rozeti: aşama + kısa tutar; kapalı (kazanıldı/kaybedildi) soluk
+const pFr=f=>{const a=f.firsat_asama;if(!FAS[a])return'';const t=fsTl(f.tahmini_tutar);return`<span class="pill fsr fs-${a}${FAA.includes(a)?'':' fsk'}" title="Fırsat: ${FAS[a]}${t?' · tahmini '+(+f.tahmini_tutar).toLocaleString('tr-TR')+' TL':''}">${FAS[a]}${t?' · '+t:''}</span>`};
 function pnKart(f){const e=document.createElement('div'),a=pAc(f),g=a&&pGr(f),t=a?pT(f):pB(f),km=[pKu(f),pKi(f)].filter(Boolean).join(' · ');
 e.className='card pk'+(g==='gec'?' gec':'')+(a?'':' bit')+(PN.yeni===f.id?' yeni':'');e.dataset.id=f.id;e.tabIndex=0;e.setAttribute('role','button');e.draggable=true;
-e.innerHTML=`<div class="tt"></div>${km?'<div class="pkm"></div>':''}<div class="meta">${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}${f.tur&&f.tur!=='ziyaret'?`<span>${esc(FTUR[f.tur]||f.tur)}</span>`:''}${t?`<span class="pill${g==='gec'?' late':g==='bug'?' today':''}">${a?'':'✓ '}${fmt(t)}</span>`:''}${f.durum==='iptal'?'<span class="pill">İptal</span>':''}${pUy(f)?'<span class="pill dgr pkw" title="Kontrol gerekli: öneri bekliyor" aria-label="Kontrol gerekli">⚠</span>':''}</div>${a?'<button type="button" class="pkok" title="Tamamlandı olarak işaretle" aria-label="Tamamlandı">✓</button>':''}`;
+e.innerHTML=`<div class="tt"></div>${km?'<div class="pkm"></div>':''}<div class="meta">${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}${f.tur&&f.tur!=='ziyaret'?`<span>${esc(FTUR[f.tur]||f.tur)}</span>`:''}${t?`<span class="pill${g==='gec'?' late':g==='bug'?' today':''}">${a?'':'✓ '}${fmt(t)}</span>`:''}${f.durum==='iptal'?'<span class="pill">İptal</span>':''}${pFr(f)}${pUy(f)?'<span class="pill dgr pkw" title="Kontrol gerekli: öneri bekliyor" aria-label="Kontrol gerekli">⚠</span>':''}</div>${a?'<button type="button" class="pkok" title="Tamamlandı olarak işaretle" aria-label="Tamamlandı">✓</button>':''}`;
 e.querySelector('.tt').textContent=pBas(f);if(km)e.querySelector('.pkm').textContent=km;
 e.onclick=ev=>{if(ev.target.closest('.pkok')){ev.stopPropagation();pnTm(f.id);return}pnAc(f.id)};e.onkeydown=k=>{if(k.target===e&&(k.key==='Enter'||k.key===' ')){k.preventDefault();pnAc(f.id)}};
 e.ondragstart=ev=>{PN.dr=f.id;e.classList.add('drag');ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',f.id)}catch(_){}};
@@ -132,7 +134,18 @@ pdPl.value=pTr(f.planlanan_tarih);pdGe.value=pTr(f.gerceklesen_tarih);pdSn.value
 const h=!!f.ham_metin&&f.ham_metin.trim()!==(f.ozet||'').trim();pdHw.hidden=!h;pdHm.textContent=h?f.ham_metin:'';
 const a=pAc(f);pdTm.hidden=pdTkW.hidden=!a;pdTkC.checked=!!f.sonraki_adim;pdYT.hidden=a||!f.sonraki_adim||pTkV(f);pdYT.disabled=false;pdYT.textContent='Takip kartı aç';
 const u=!!f.kaynak_url&&/^https:\/\/trello\.com\//.test(f.kaynak_url);pdLk.hidden=!u;if(u)pdLk.href=f.kaynak_url;else pdLk.removeAttribute('href');
-pdMt.textContent=[f.kaynak==='trello'?'Trello aktarımı':'',f.created_at?'Oluşturulma: '+new Date(f.created_at).toLocaleDateString('tr-TR'):''].filter(Boolean).join(' · ');pdEr.textContent='';pdOnr(f);pdGec(f)}
+pdMt.textContent=[f.kaynak==='trello'?'Trello aktarımı':'',f.created_at?'Oluşturulma: '+new Date(f.created_at).toLocaleDateString('tr-TR'):''].filter(Boolean).join(' · ');pdEr.textContent='';pdFsD(f);pdOnr(f);pdGec(f)}
+// B-205 Fırsat bölümü: satırda sütun yoksa (eski şema) gizli; aşama boşsa kapalı. Kayıp nedeni yalnız "kaybedildi"de görünür.
+pdFa.insertAdjacentHTML('beforeend',Object.entries(FAS).map(([v,l])=>`<option value="${v}">${l}</option>`).join(''));
+const pdFsO_=()=>{const a=pdFa.value;pdFkW.hidden=a!=='kaybedildi';const t=fsTl(pdFt.value);pdFsO.textContent=a?'· '+FAS[a]+(t?' · '+t:''):''};
+function pdFsD(f){const v='firsat_asama' in f;pdFs.hidden=!v;if(!v)return;pdFa.value=FAS[f.firsat_asama]?f.firsat_asama:'';pdFt.value=f.tahmini_tutar==null?'':+f.tahmini_tutar;
+pdFtt.value=pTr(f.teklif_tarihi);pdFit.value=pTr(f.ihale_tarihi);pdFr.value=f.rakip||'';pdFkn.value=f.kayip_nedeni||'';pdFs.open=!!pdFa.value;pdFsO_()}
+pdFa.addEventListener('change',()=>{pdFsO_();if(pdFa.value)pdFs.open=true});pdFt.addEventListener('input',pdFsO_);
+// Fırsat farkı r'ye eklenir; geçersiz tutar → false (hata gösterilir)
+function pdFsF(f,o,r,s){if(!('firsat_asama' in f))return true;const a=pdFa.value||null,tv=pdFt.value.trim(),n=tv===''?null:+tv;
+if(pdFt.validity&&pdFt.validity.badInput||n!==null&&!(n>=0&&n<1e11)){pdFs.open=true;pdEr.textContent='Tahmini tutar 0 veya pozitif bir sayı olmalı (TL).';return false}
+s('firsat_asama',a);if(pV('tahmini_tutar',o.tahmini_tutar)!==n)r.tahmini_tutar=n;s('teklif_tarihi',pdFtt.value||null);s('ihale_tarihi',pdFit.value||null);s('rakip',pdFr.value.trim()||null);
+s('kayip_nedeni',a==='kaybedildi'?pdFkn.value.trim()||null:null);return true}
 // Başka ekrandan (realtime) değişen ya da silinen açık kart: düzenleme yoksa panel yenilenir
 function pdTaze(){if(!pnDlg.open||!PN.id)return;const f=F[PN.id];if(!f){pdEr.textContent="Bu kart başka bir ekranda silindi.";return}if(PN.dt||f.updated_at===PN.ua)return;if(PN.ki||pdDg.contains(document.activeElement))return;const a=document.activeElement&&document.activeElement.id;pdDol(f);const x=a&&document.getElementById(a);if(x&&pnDlg.contains(x))x.focus()}
 // Değişen alanlar; kurum/kişi metni listeden seçilmemişse null (hata gösterilir)
@@ -141,7 +154,7 @@ function pdFark(){const f=F[PN.id];if(!f)return null;const o=PN.s0||f;if(!PN.ku_
 const r={},s=(k,v)=>{if((o[k]??null)!==v)r[k]=v},d=(k,el)=>{if(el.value!==pTr(o[k]))r[k]=el.value?isoGun(el.value):null};
 s('ozet',pdOz.value.trim()||null);s('durum',pdDu.value);s('sorumlu',pdSo.value||null);s('tur',pdTu.value);s('kurum_id',PN.ku_);s('kisi_id',PN.ki_);
 const U=[...PN.us];if(U.slice().sort().join('|')!==(o.urunler||[]).slice().sort().join('|'))r.urunler=U;d('planlanan_tarih',pdPl);d('gerceklesen_tarih',pdGe);
-s('sonraki_adim',pdSn.value.trim()||null);s('takip_tarihi',pdTk.value||null);s('notlar',pdNo.value.trim()||null);
+s('sonraki_adim',pdSn.value.trim()||null);s('takip_tarihi',pdTk.value||null);s('notlar',pdNo.value.trim()||null);if(!pdFsF(f,o,r,s))return null;
 // Elle bağlanan kurum/kişi bekleyen öneriyi kapatır
 if('dogrulama_notu' in f){const p=pOn(f);let n=f.dogrulama_notu;if(r.kurum_id&&p.includes('kurum'))n=pIzE(n,'kurum onaylandı',KU[r.kurum_id].ad);if(r.kisi_id&&p.includes('kisi'))n=pIzE(n,'kişi onaylandı',KI[r.kisi_id].ad);
 if(n!==f.dogrulama_notu){r.dogrulama_notu=n;if(!pOn({...f,...r}).length)r.dogrulama_gerekli=false}}const C=Object.keys(r).filter(k=>PDL[k]&&pV(k,f[k])!==pV(k,o[k])&&pV(k,f[k])!==pV(k,r[k]));

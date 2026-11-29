@@ -186,6 +186,8 @@ input,select,textarea{border-color:var(--lni);border-radius:var(--r1)}#yM{border
 /* Tek bildirim (toast) ve tek durum (boş/yükleniyor/hata) biçimi; görsel doğrulama düzeltmeleri */
 .tst{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:var(--sp2);width:max-content;max-width:min(560px,calc(100vw - 32px));padding:var(--sp2) var(--sp2) var(--sp2) var(--sp4);background:var(--fg);color:var(--bg);border-radius:var(--r2);box-shadow:var(--sh3);font-size:var(--fs-sm)}.tst.on{display:flex}#tsM{flex:1;overflow-wrap:anywhere}.tst.hata{background:var(--y);color:var(--on)}.tst .b{background:transparent;color:inherit;border-color:currentColor}.tst .x{color:inherit;min-width:32px}
 .durum{color:var(--mut);font-size:var(--fs-sm);padding:var(--sp3) var(--sp2)}.durum.yuk::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:6px;vertical-align:-1px;border:2px solid var(--line);border-top-color:var(--t);border-radius:50%;animation:dnd 1s linear infinite}@keyframes dnd{to{transform:rotate(1turn)}}.durum.hata{color:var(--y)}.durum.hata .b{margin-left:var(--sp2)}
+.rpt tr.yhT td{font-weight:700;border-top:2px solid var(--line)}.rpt tr.yhK td{color:var(--mut)}
+.fsr{border-color:var(--t);color:var(--t);font-weight:600}.fsr.fs-kazanildi{border-color:var(--h);color:var(--h)}.fsk{opacity:.55}.pdfs{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.pdfs>summary{cursor:pointer;font-weight:600}.pdfs[open]>summary{margin-bottom:6px}.pdfs>label,.pdfs>.two{margin-top:6px}
 .pk .tt{padding-right:34px}.skf input,.skf select{box-sizing:border-box;min-width:0}#yM::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:640px){#cQ{flex:1 1 100%}}@media(pointer:coarse){.pk .tt{padding-right:44px}}@media print{.tst{display:none!important}}
 </style>
 </head><body>
@@ -220,6 +222,7 @@ input,select,textarea{border-color:var(--lni);border-radius:var(--r1)}#yM{border
 <div class="two"><label>Tür<select id="yTur"></select></label><label>Sorumlu<select id="yS"></select></label></div>
 <div class="ytg" id="yDurW" role="group" aria-label="Durum"><button type="button" class="b" id="yYap" aria-pressed="true">Yaptım</button><button type="button" class="b" id="yPla" aria-pressed="false">Planla</button><input type="date" id="yPlT" aria-label="Planlanan tarih" hidden></div>
 <div class="two"><label>Sonraki adım<input id="ySon" maxlength="300" placeholder="İsteğe bağlı"></label><label>Takip tarihi<input type="date" id="yTk"></label></div>
+<div class="two" id="yFaW" hidden><label>Fırsat aşaması<select id="yFa"></select></label><span></span></div>
 <div class="err" id="yErr"></div><div class="row"><button class="b" type="button" id="yVaz">Vazgeç</button><span class="sp"></span><button class="b p" type="button" id="yKay">Kaydet</button></div></div>
 <div id="yOk" hidden><span class="stats" id="yOkM"></span><button class="b" type="button" id="yGeri" hidden>Geri al</button></div></div><div id="yTkL" hidden></div></section>
 <section id="oS" hidden aria-label="Bu hafta önerileri"><div class="oh"><button class="b" type="button" id="oKat" aria-expanded="true" aria-controls="oL"><b>Bu hafta</b> <small id="oSay"></small></button><select id="oKs" aria-label="Kimin önerileri"><option value="">Benim</option><option value="*">Herkes</option></select><span class="stats">Kurala dayalı öneri; kayıt değildir</span><span class="sp"></span><button class="b" type="button" id="oTum" hidden>Tümü</button></div><div class="ol" id="oL"></div></section>
@@ -253,6 +256,8 @@ input,select,textarea{border-color:var(--lni);border-radius:var(--r1)}#yM{border
 <div class="two"><label>Sonraki adım<input id="pdSn" maxlength="300"></label><label>Takip tarihi<input type="date" id="pdTk"></label></div>
 <div class="two"><label>Yapıldığı tarih<input type="date" id="pdGe"></label><span></span></div>
 <label>Notlar<textarea id="pdNo" rows="3" maxlength="5000"></textarea></label>
+<details id="pdFs" class="pdfs" hidden><summary>Fırsat <small class="stats" id="pdFsO"></small></summary><div class="two"><label>Aşama<select id="pdFa"><option value="">Fırsat değil</option></select></label><label>Tahmini tutar (TL, KDV hariç)<input id="pdFt" type="number" min="0" step="any" inputmode="decimal" placeholder="Örn. 250000"></label></div>
+<div class="two"><label>Teklif tarihi<input type="date" id="pdFtt"></label><label>İhale tarihi<input type="date" id="pdFit"></label></div><label>Rakip<input id="pdFr" maxlength="200" placeholder="İsteğe bağlı"></label><label id="pdFkW" hidden>Kayıp nedeni<textarea id="pdFkn" rows="2" maxlength="500"></textarea></label></details>
 <details id="pdHw" hidden><summary class="stats">Yazılan metin</summary><div class="ftx pdhm" id="pdHm"></div></details>
 <div class="row"><a id="pdLk" target="_blank" rel="noopener noreferrer" hidden>Trello kartını aç ↗</a><span class="sp"></span><span class="stats" id="pdMt"></span></div>
 <div class="err" id="pdEr" aria-live="polite"></div>
