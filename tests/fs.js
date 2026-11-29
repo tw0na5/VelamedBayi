@@ -55,6 +55,8 @@ __rt.faaliyetler({eventType:'UPDATE',new:Object.assign({},F.z3,{firsat_asama:'de
 ok(card('z3').querySelector('.fsr')&&card('z3').querySelector('.fsr').textContent==='Demo · 5 B₺','realtime: rozet guncellendi');
 // ---- Çözümleyici ----
 const C=s=>coz(s,{KU,KI}).firsat;ok(C('Bilkent KVC teklif verdik')==='teklif'&&C('Şartname geldi')==='ihale'&&C('ihaleye girdik, teklif de verdik')==='ihale'&&C('demo yaptık')===''&&C('')==='','coz firsat: teklif/sartname/ihale/demo-yok');
+// Tur 2: aynı gün aynı kurum tekrar kaydında çıkan uyarı bu testte 'ayrı kaydet' ile geçilir
+new MutationObserver(()=>{const b=!yCf.hidden&&yCf.querySelector('[data-c="ayri"]');if(b)b.click()}).observe(yCf,{childList:true,attributes:true});
 kySifir();ty(yM,'Bilkent KVC teklif verdik');await w(350);ok(!yFaW.hidden&&yFa.value==='teklif'&&yFa.classList.contains('oner'),'hizli kayit: asama onerildi (kesik cizgi)');
 key(yM,'Enter');ok(!yDet.hidden,'onizleme acik');key(yM,'Enter');await w(100);ok(__last.t==='faaliyetler'&&__last.r.firsat_asama==='teklif','onizlemede gorulen oneri kaydedildi');
 ok(yFa.value===''&&KY.man.fa===undefined&&!yFa.classList.contains('oner'),'kayit sonrasi asama ve elle secim sifirlandi');chg(yFa,'kazanildi');ok(KY.man.fa===1,'elle secim isaretlendi');ty(yM,'Bilkent KVC ziyaret');await w(350);key(yM,'Enter');key(yM,'Enter');await w(100);ok(__last.r.firsat_asama==='kazanildi','elle secilen asama yazildi');ok(yFa.value===''&&KY.man.fa===undefined,'elle secim kayittan sonra sifirlandi');ty(yM,'Bilkent KVC ziyaret 2');await w(350);key(yM,'Enter');key(yM,'Enter');await w(100);ok(!('firsat_asama' in __last.r),'sonraki kayda onaysiz asama gitmedi: '+J(__last.r));

@@ -102,7 +102,7 @@ const yBoy=()=>{yM.style.height='auto';yM.style.height=Math.max(52,Math.min(yM.s
 yM.addEventListener('input',()=>{yBoy();if(!yM.value.trim()&&!yDet.hidden&&!yKu.value&&!yKi.value){yDet.hidden=true;yOnz.hidden=false}});
 yM.addEventListener('keydown',k=>{if(k.key==='Enter'&&!k.shiftKey&&!k.ctrlKey&&!k.metaKey){k.preventDefault();if(yDet.hidden)yAc();else yKay.click()}else if(k.key==='Escape'&&!yDet.hidden){k.preventDefault();yVaz.click()}});
 yOnz.onclick=yAc;yVaz.onclick=()=>{kySifir();yDet.hidden=true;yOnz.hidden=false;yBoy();yM.focus()};
-{const k0=yKay.onclick;yKay.onclick=async()=>{const n=KY.son;await k0();if(KY.son&&KY.son!==n){const f=F[KY.son];yDet.hidden=true;yOnz.hidden=false;yBoy();if(f){PN.yeni=f.id;if(!pAc(f))PN.ac[pSo(f.sorumlu)]=true;yOkM.textContent+=` Kart: ${f.sorumlu||'Atanmamış'} · ${pAc(f)?'açık':'Tamamlanan'}.`}pnCiz();if(!vPano.hidden)yM.focus()}}}
+{const k0=yKay.onclick;yKay.onclick=async()=>{const n=KY.son;await k0();if(KY.son&&KY.son!==n){const f=F[KY.son];yDet.hidden=true;yOnz.hidden=false;yBoy();if(f){PN.yeni=f.id;(KY.sonL||[f.id]).forEach(i=>{const g=F[i];if(g&&!pAc(g))PN.ac[pSo(g.sorumlu)]=true});yOkM.textContent+=` Kart: ${f.sorumlu||'Atanmamış'} · ${pAc(f)?'açık':'Tamamlanan'}.`}pnCiz();if(!vPano.hidden)yM.focus()}}}
 // ---- Detay paneli ----
 pdTu.innerHTML=Object.entries(FTUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const pdKiY=()=>{pdKi.disabled=!PN.ku_;pdKi.placeholder=PN.ku_?'Kişi ara ya da ekle':'Önce kurum seçin'};
