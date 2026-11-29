@@ -32,7 +32,7 @@
 | B-200 | Haftalık faaliyet raporu (planlanan/gerçekleşen), PDF | ✔ iterasyon 6 (Rapor sekmesi, CSV + yazdır/PDF; main'e alma onay bekliyor) |
 | B-210 | ◐ Bitti: bayat '2000 faaliyet' uyarısı kaldırıldı, CSV `rpQ` boşlukla başlayan formülü de kaçırıyor (bulut 2026-11-29). Kalan: sunucudan haftaya göre sorgu, geçmiş hafta takip durumu bugüne göre, `loadF` select('*') ham_metin'i belleğe alıyor, `ozet` ayrı alan | ✔ 2026-11-29 (bulut) |
 | B-201 | Mobilde hızlı faaliyet kaydı ekranı | ☐ |
-| B-202 | Yönetici dashboard'u (ürün × kurum × aşama) | ☐ |
+| B-202 | Yönetici dashboard'u (ürün × kurum × aşama) | ✔ 2026-11-29 |
 | B-203 | JS'yi modüllere bölmek (`js/*.js`) | ☐ |
 | B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ☐ kullanıcı kararı |
 | B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ☐ |
