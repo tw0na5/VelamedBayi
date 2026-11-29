@@ -173,3 +173,4 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - B-204: uygulama adı 'Velamed' (sayfa başlığı ve giriş ekranı; kullanıcı kararı).
 - B-005: Supabase'de yedek YOK bulundu; tools/yedek.ps1 ile yerel tam yedek alındı (Belgeler\VelamedYedek). Günlük otomatik yedek için kullanıcı onayı soruldu.
 - B-005: günlük yerel yedek görevi kuruldu (Görev Zamanlayıcı 'Velamed Gunluk Yedek', 02:00, StartWhenAvailable).
+- B-303 demo→satış dönüşümü (yönetici paneli bölümü; ürün bazında teklif/satış/kayıp oranları, kayıp nedenleri, şu an demodaki cihazlar) YAYINDA. Yalnız okuma/gösterim; testler 603 PASS (y.js 77). Fırsat aşamaları girildikçe dolar.

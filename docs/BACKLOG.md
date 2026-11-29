@@ -46,7 +46,7 @@
 | B-300 | Velamed asistanı. Supabase Edge Function + LLM; kullanıcının RLS yetkisiyle sorgular, kaynak kayıt gösterir. Ücretli API, onay gerekiyor. | ☐ |
 | B-301 | Sesli not ve doğal dilden faaliyet kaydı | ☐ |
 | B-302 | Ziyaret sıklığı uyarıları ve rota önerisi | ☐ |
-| B-303 | Demo → satış dönüşüm analizi | ☐ |
+| B-303 | Demo → satış dönüşüm analizi | ✔ 2026-11-30 (yönetici panelinde) |
 
 ## Kullanıcı istekleri 2026-11-29 gece (öncelikli)
 | No | İş | Durum |

@@ -30,7 +30,27 @@ Object.values(CHc).forEach(h=>{if(h.durum==='demoda'&&yoCh(h,CHc)&&(!k||h.soruml
 const srt=O=>Object.entries(O).sort((x,y)=>y[1]-x[1]||String(x[0]).localeCompare(String(y[0]),'tr')),Ms=[];for(let i=11;i>=0;i--){const d=new Date(o.getFullYear(),o.getMonth()-i,1,12),a=ymd(d).slice(0,7);Ms.push({a,ad:YAY[d.getMonth()]+(d.getMonth()===0||i===11?' '+String(d.getFullYear()).slice(2):''),n:MS[a]||0})}
 const HA=FAA.map(a=>HU[a]);
 return{A,Z,bg,k,g,ku:ku.size,ho:ho.size,ac,gc,dm,H:{v:hv,L:HA,ac:{n:HA.reduce((x,h)=>x+h.n,0),t:HA.reduce((x,h)=>x+h.t,0)},kz:HU.kazanildi,kb:HU.kaybedildi},P:[...S,...(!k&&(P[''].g||P[''].a)?['']:[])].map(s=>Object.assign(P[s],{ku:P[s].ku.size})),T:srt(T),U:srt(U),K:srt(KS).slice(0,10).map(([id,n])=>({k:id,ad:(KUc[id]||{}).ad||'',il:(KUc[id]||{}).il||'',n})),M:Ms}}
+// B-303 Demo → satış dönüşümü (saf; test: yoDm({F,KU,KI,CH,k,d,bg})). Vaka = dönemde gerçekleşen 'demo' faaliyeti × kök kurum × ürün (urunler boşsa '_'); kişi filtresi demo faaliyetinin sorumlusuna uygulanır.
+// Vakanın ilk demo günü t; aynı kurum+ürün kartlarından fırsat günü (ihale>teklif>kart günü) t'den sonra ve t+12 ay içinde olanlar sayılır (iptal hariç). Teklif = teklif/ihale/kazanıldı aşaması, satış = kazanıldı, kayıp = kaybedildi (oranlar bağımsız).
+// v=false: eşleşen hiç fırsat kartı yok → oran gösterilmez (sahte sayı yok). D: şu an demodaki cihazlar (arşiv/parça hariç), bitişe göre.
+function yoDm(c){const Fc=c.F||{},KUc=c.KU||{},KIc=c.KI||{},CHc=c.CH||{},k=c.k||'',bg=c.bg||bugun(),{A,Z}=yoAr(c.d||'a',bg),VK={},FR={};
+const kk=f=>oKk(KUc,f.kurum_id)||(f.kisi_id&&KIc[f.kisi_id]?oKk(KUc,KIc[f.kisi_id].kurum_id):null),ur=f=>[...new Set(f.urunler&&f.urunler.length?f.urunler:['_'])];
+Object.values(Fc).forEach(f=>{const r=kk(f);if(!r)return;
+if(f.tur==='demo'&&f.durum==='gerceklesti'&&(!k||f.sorumlu===k)){const t=pTr(f.gerceklesen_tarih||f.created_at);if(t&&t>=A&&t<=Z)ur(f).forEach(u=>{const q=r+'|'+u;if(!VK[q]||t<VK[q].t)VK[q]={r,u,t,tk:0,kz:0,kb:0,kn:new Set(),fr:0}})}
+if(FAS[f.firsat_asama]&&f.durum!=='iptal')(FR[r]=FR[r]||[]).push(f)});
+const T={n:0,tk:0,kz:0,kb:0},UU={},KN={};let v=false;
+Object.values(VK).forEach(q=>{const e=ymd(new Date(+q.t.slice(0,4),+q.t.slice(5,7)-1+12,+q.t.slice(8,10),12));
+(FR[q.r]||[]).forEach(f=>{if(!ur(f).includes(q.u))return;const t=pTr(f.ihale_tarihi)||pTr(f.teklif_tarihi)||pTr(f.gerceklesen_tarih||f.planlanan_tarih||f.created_at);if(!t||t<=q.t||t>e)return;
+q.fr=1;const a=f.firsat_asama;if(a==='teklif'||a==='ihale'||a==='kazanildi')q.tk=1;if(a==='kazanildi')q.kz=1;if(a==='kaybedildi'){q.kb=1;q.kn.add(String(f.kayip_nedeni||'').trim()||'Belirtilmemiş')}});
+if(q.fr)v=true;const u=UU[q.u]=UU[q.u]||{u:q.u,n:0,tk:0,kz:0,kb:0};[T,u].forEach(x=>{x.n++;x.tk+=q.tk;x.kz+=q.kz;x.kb+=q.kb});q.kn.forEach(n=>KN[n]=(KN[n]||0)+1)});
+const D=Object.values(CHc).filter(h=>h.durum==='demoda'&&yoCh(h,CHc)&&(!k||h.sorumlu===k)).map(h=>{const r=oKk(KUc,h.kurum_id),b=pTr(h.demo_bitis);return{k:r||'',ad:r&&KUc[r]?KUc[r].ad||'':'',u:h.urun||'',b,g:!!b&&b<bg}}).sort((x,y)=>!x.b-!y.b||(x.b<y.b?-1:x.b>y.b?1:0));
+return{A,Z,k,v,n:T.n,tk:T.tk,kz:T.kz,kb:T.kb,U:Object.values(UU).sort((x,y)=>y.n-x.n||String(x.u).localeCompare(String(y.u),'tr')),KN:Object.entries(KN).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'tr')),D}}
 // ---- Ekran ----
+const yoPc=(n,d)=>d?Math.round(n*100/d):0,yoUA=u=>u==='_'?'Ürün belirtilmemiş':URL_[u]||u;
+function yoDmH(M,kr,ch){let h=`<h3>Demo → satış dönüşümü <small class="stats">demo yapılan kurum × ürün; demodan sonra 12 ay içinde aynı kurum ve üründe açılan fırsat kartları</small></h3>`;
+if(!kr)h+=yoBos('Kurum kayıtları alınamadığı için hesaplanamadı.');else if(!M.n)h+=yoBos('Bu dönemde demo yok.');else if(!M.v)h+=yoBos('Bu dönemde '+M.n+' demo vakası var. Fırsat aşaması girildikçe dolacak.');
+else{const p=(n,d)=>'%'+yoPc(n,d)+' ('+n+')';h+=rpTb(['Ürün','Demo vakası','Teklife dönüştü','Satışa dönüştü','Kaybedildi'],[{u:'',n:M.n,tk:M.tk,kz:M.kz,kb:M.kb},...M.U].map((x,i)=>`<tr${i?'':' class="yhT"'}>${yoTd('Ürün',i?yoUA(x.u):'Toplam')}${yoTd('Demo vakası',x.n)}${yoTd('Teklife dönüştü',p(x.tk,x.n))}${yoTd('Satışa dönüştü',p(x.kz,x.n))}${yoTd('Kaybedildi',p(x.kb,x.n))}</tr>`))}
+h+=`<div class="yog"><div><h3>Kayıp nedeni</h3>${M.KN.length?yoBar(M.KN,M.kb):yoBos('Kaybedilen demo yok.')}</div><div><h3>Şu an demoda olan cihazlar</h3>`+(!ch?yoBos('Cihaz kayıtları henüz yüklenmedi.'):!M.D.length?yoBos('Şu an demoda cihaz yok.'):rpTb(['Kurum','Ürün','Demo bitişi'],M.D.map(x=>`<tr>${yoTd('Kurum',x.ad||'Kurum belirtilmemiş')}${yoTd('Ürün',x.u||'—')}<td data-l="Demo bitişi"${x.g?' class="late"':''}>${x.b?esc(fmt(x.b))+(x.g?' (geçti)':''):'—'}</td></tr>`)))+`</div></div>`;return h}
 const yoBx=(n,l,c,t)=>`<div class="cbx${c?' '+c:''}"${t?` title="${esc(t)}"`:''}><b>${n}</b><small>${l}</small></div>`,yoBos=m=>`<div class="durum bos">${esc(m||'Bu dönemde kayıt yok.')}</div>`,
 yoTd=(l,v)=>`<td data-l="${l}">${esc(String(v??''))}</td>`,
 // Yatay çubuk: etiket + çubuk + sayı ve yüzde (renk tek başına anlam taşımaz)
@@ -57,6 +77,7 @@ h+=`<div class="yog"><div><h3>Faaliyet türü</h3>${yoBar(V.T.map(([t,n])=>[FTUR
 const kt=(L,f,b)=>!L.length?yoBos(b):rpTb(f[0],L.map(x=>`<tr class="yor" data-k="${esc(x.k)}" tabindex="0" role="button" aria-label="${esc(x.ad)}: haritada aç">${f[1](x)}</tr>`));
 h+=`<div class="yog"><div><h3>En çok faaliyet (ilk 10)</h3>${kr?kt(V.K,[['Kurum','İl','Faaliyet'],x=>yoTd('Kurum',x.ad)+yoTd('İl',x.il)+yoTd('Faaliyet',x.n)]):dur('hata',kuErr||'Kurum kayıtları alınamadı.',yoKR())}</div>`+
 `<div><h3>Uzun süredir gidilmeyen, cihazı olan <small class="stats">(${OUZ}+ gün, ileri planı yok)</small></h3>${uz===null?dur('yuk','Cihazlar yükleniyor…'):uz===false?CRM===false?dur('hata',kuErr||'Kurum kayıtları alınamadı.',yoKR()):dur('hata',typeof caErr!=='undefined'&&caErr||'Cihaz kayıtları alınamadı.','ch'):kt(uz,[['Kurum','Cihaz','Son ziyaret'],x=>yoTd('Kurum',x.ad+(x.il?' · '+x.il:''))+yoTd('Cihaz',x.u)+yoTd('Son ziyaret',x.gs===null?'Kayıt yok':x.gs+' gün önce')],'Bu ölçüte uyan kurum yok.')}</div></div>`;
+h+=yoDmH(yoDm({F,KU,KI,CH:ch?CH:{},k,d,bg:V.bg}),kr,ch);
 h+=`<h3>Aylık eğilim <small class="stats">son 12 ay, gerçekleşen${k?' · '+esc(k):''}</small></h3>${yoSv(V.M)}`;
 yoI.innerHTML=h}
 function yoAc(){vYon.hidden=false;yoCiz()}
@@ -70,6 +91,10 @@ const kr=CRM===true,ch=typeof CA!=='undefined'&&CA===true;r.push(['Özet','Gerç
 V.P.forEach(p=>r.push(['Kişi',p.s||'Atanmamış',p.g,p.a,p.gc,kr?p.ku:'',p.son?fmt(p.son):'']));V.T.forEach(([t,n])=>r.push(['Faaliyet türü',FTUR[t]||t,n]));V.U.forEach(([u,n])=>r.push(['Ürün',u==='_'?'Ürün belirtilmemiş':URL_[u]||u,n]));
 if(V.H.v)yoHu(V.H).forEach(([l,n,t])=>r.push(['Fırsat hunisi (tutar TL)',l,n,'','','',String(Math.round(t*100)/100).replace('.',',')]));
 V.K.forEach(x=>r.push(['En çok faaliyet',x.ad,x.n,'','','',x.il]));uz.forEach(x=>r.push(['Uzun süredir gidilmeyen (cihazlı)',x.ad,x.n,'','','',x.gs===null?'Ziyaret kaydı yok':x.gs+' gün önce · '+x.u]));V.M.forEach(m=>r.push(['Aylık',m.a,m.n]));
+const M=yoDm({F,KU,KI,CH:ch?CH:{},k:yoK.value,d:yoD.value,bg:V.bg}),pc=(n,d)=>'%'+yoPc(n,d)+' ('+n+')';
+if(!kr)r.push(['Demo dönüşümü','Kurum kayıtları alınamadı','','','','','']);else{r.push(['Demo dönüşümü','Toplam',M.n,'','','',M.v?'Teklif '+pc(M.tk,M.n)+' · Satış '+pc(M.kz,M.n)+' · Kayıp '+pc(M.kb,M.n):M.n?'Fırsat aşaması girildikçe dolacak':'Bu dönemde demo yok']);
+if(M.v){M.U.forEach(x=>r.push(['Demo dönüşümü',yoUA(x.u),x.n,'','','','Teklif '+pc(x.tk,x.n)+' · Satış '+pc(x.kz,x.n)+' · Kayıp '+pc(x.kb,x.n)]));M.KN.forEach(([n,s])=>r.push(['Demo kayıp nedeni',n,s]))}}
+if(ch)M.D.forEach(x=>r.push(['Şu an demoda',(x.ad||'Kurum belirtilmemiş')+' · '+(x.u||'—'),'','','','',x.b?fmt(x.b)+(x.g?' (geçti)':''):'Bitiş yok']));
 const csv=[['Bölüm','Kalem','Sayı / Gerçekleşen','Açık','Geciken','Ziyaret edilen kurum','Son faaliyet / Bilgi'],...r].map(x=>x.map(yoQ).join(';')).join('\r\n'),a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download='yonetici-'+V.A+'_'+V.Z+(V.k?'-'+norm(V.k):'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
 yoP.onclick=()=>{document.body.classList.add('yoPr');print()};

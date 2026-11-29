@@ -5,6 +5,7 @@ try{localStorage.removeItem('yoF')}catch(_){}
 try{await w(700);
 if(MODE==='old'){mnB.click();ok(mYon.hidden,'eski sema: menude Yonetici gizli');mnB.click();show('yonetici');ok(vYon.hidden&&!vPano.hidden,'eski sema: #yonetici panoya duser');
 ok(J(yoHes({F:{},bg:'2026-11-29'}).P.map(p=>p.g))==='[0,0,0,0]','eski sema: bos veriyle hesap hatasiz');ok(J(oUz({F:{},KU:{},bg:'2026-11-29'}))==='[]','eski sema: oUz bos');
+ok(yoDm({F:{x:{id:'x',tur:'demo',durum:'gerceklesti',created_at:'2026-11-02'}},bg:'2026-11-29'}).n===0,'eski sema: demo dönüşümü kurumsuz/fırsatsız hatasiz');
 ok(yoHes({F:{x:{id:'x',durum:'gerceklesti',created_at:'2026-11-02',sorumlu:'Tuna'}},bg:'2026-11-29'}).g===1,'eski sema: kurumsuz/urunsuz faaliyet sayilir')}
 else{const bg='2026-11-29';
 // ---- Saf hesap ----
@@ -35,6 +36,34 @@ ok(yoQ('=1+1')==='"\'=1+1"'&&yoQ(' +1')==='"\' +1"'&&yoQ('＝SUM(A1)')==='"\'＝
 // Atanmamış satırı: sorumlusu boş/listede olmayan faaliyetler toplamı tutturur; kişi filtresinde yok
 {const Fa=Object.assign({},Ft,{u1:g('u1',{sorumlu:null,gerceklesen_tarih:'2026-11-12'}),u2:g('u2',{sorumlu:'Eski Kişi',durum:'planlandi',planlanan_tarih:'2026-11-01'})}),V=yoHes({F:Fa,KU:KUt,KI:KIt,CH:CHt,FK:FKt,d:'a',bg}),pa=V.P.find(p=>p.s==='');
 ok(pa&&pa.g===1&&pa.a===1&&pa.gc===1&&V.P.reduce((a,p)=>a+p.g,0)===V.g&&V.P.reduce((a,p)=>a+p.a,0)===V.ac,'Atanmamis satiri toplami tutturur: '+J(pa));ok(!yoHes({F:Fa,bg,d:'a',k:'Tuna'}).P.some(p=>!p.s)&&!H('','a').P.some(p=>!p.s),'Atanmamis yalniz gerektiginde')}
+// ---- B-303 demo → satış dönüşümü (saf yoDm) ----
+{const K2={A:{id:'A',il:'Ankara',ad:'Bilkent'},A1:{id:'A1',il:'Ankara',ad:'Bilkent YB',ust_id:'A'},B:{id:'B',il:'Ankara',ad:'Etlik'},C:{id:'C',il:'İstanbul',ad:'Cerrahpaşa'}},F2={},
+a=(id,o)=>{F2[id]=Object.assign({id,durum:'gerceklesti'},o)},dm=(id,o)=>a(id,Object.assign({tur:'demo'},o)),op=(id,o)=>a(id,Object.assign({tur:'ziyaret'},o));
+dm('d1',{sorumlu:'Tuna',kurum_id:'A1',urunler:['Narcotrend'],gerceklesen_tarih:'2026-03-10T10:00:00'});dm('d2',{sorumlu:'Hakan',kurum_id:'B',urunler:['Narcotrend','SafeLM'],gerceklesen_tarih:'2026-05-01'});
+dm('d3',{sorumlu:'Tuna',kurum_id:'C',gerceklesen_tarih:'2026-06-01'});dm('d4',{sorumlu:'Tuna',kurum_id:'A',urunler:['Narcotrend'],gerceklesen_tarih:'2026-07-01'});dm('d5',{sorumlu:'Tuna',kurum_id:'A',urunler:['Narcotrend'],gerceklesen_tarih:'2025-12-01'});
+dm('d6',{sorumlu:'Tuna',kurum_id:'B',urunler:['X'],durum:'planlandi',planlanan_tarih:'2026-08-01'});
+const Y=(k,d,F)=>yoDm({F:F||F2,KU:K2,KI:{},CH:{},k,d:d||'y',bg});
+ok(Y('').v===false&&Y('').n===4&&Y('').tk===0,'fırsat kartı yok: v=false, 4 vaka (ayni kok kurum+urun tek vaka, planli demo/donem disi sayilmaz): '+J([Y('').v,Y('').n]));
+op('o1',{kurum_id:'A1',urunler:['Narcotrend'],firsat_asama:'kazanildi',gerceklesen_tarih:'2026-09-01'});op('o2',{kurum_id:'B',urunler:['Narcotrend'],firsat_asama:'ihale',teklif_tarihi:'2026-06-15',ihale_tarihi:'2026-10-01',gerceklesen_tarih:'2026-05-02'});
+op('o3',{kurum_id:'B',urunler:['SafeLM'],firsat_asama:'kaybedildi',kayip_nedeni:' Fiyat ',gerceklesen_tarih:'2026-07-01'});op('o4',{kurum_id:'C',firsat_asama:'ihale',ihale_tarihi:'2027-06-02'});op('o5',{kurum_id:'C',firsat_asama:'kazanildi',gerceklesen_tarih:'2026-05-20'});
+op('o6',{kurum_id:'C',firsat_asama:'teklif',teklif_tarihi:'2026-07-01',durum:'iptal'});op('o7',{kurum_id:'B',urunler:['SafeLM'],firsat_asama:'ilgi',gerceklesen_tarih:'2026-08-01'});op('o8',{kurum_id:'A',urunler:['SafeLM'],firsat_asama:'kazanildi',gerceklesen_tarih:'2026-09-01'});
+const Vt=Y('');ok(Vt.v&&Vt.n===4&&Vt.tk===2&&Vt.kz===1&&Vt.kb===1,'toplam: 4 vaka, teklif 2 (kazanildi dahil), kazanildi 1, kaybedildi 1: '+J([Vt.n,Vt.tk,Vt.kz,Vt.kb]));
+ok(J(Vt.U.map(x=>[x.u,x.n,x.tk,x.kz,x.kb]))===J([['Narcotrend',2,2,1,0],['SafeLM',1,0,0,1],['_',1,0,0,0]]),'urun bazinda: '+J(Vt.U.map(x=>[x.u,x.n,x.tk,x.kz,x.kb])));
+ok(J(Vt.KN)===J([['Fiyat',1]]),'kayip nedeni dagilimi (kirpilir)');ok(yoPc(1,2)===50&&yoPc(1,3)===33&&yoPc(0,0)===0,'yuzde yardimcisi, sifira bolme yok');
+ok(Y('').U.find(x=>x.u==='SafeLM').tk===0,'urun eslesmesi: baska urunun karti (o8 SafeLM kurum A, vaka yok) sayilmaz; ilgi asamasi teklif degil');
+// 12 ay penceresi: d1 demosu 2026-03-10 → pencere 2027-03-10 dahil, 03-11 hariç; demodan once/ayni gun sayilmaz
+F2.o1.gerceklesen_tarih='2027-03-10';ok(Y('').kz===1,'pencere sonu dahil');F2.o1.gerceklesen_tarih='2027-03-11';ok(Y('').kz===0&&Y('').tk===1,'pencere disi (12 ay + 1 gun) sayilmaz');
+F2.o1.gerceklesen_tarih='2026-03-10';ok(Y('').kz===0,'ayni gun sayilmaz');F2.o1.gerceklesen_tarih='2026-03-09';ok(Y('').kz===0,'demodan once sayilmaz');F2.o1.gerceklesen_tarih='2026-09-01';ok(Y('').kz===1,'geri alindi');
+ok(Y('','y').n===4&&Y('','a').n===0&&Y('','a').v===false,'donem filtresi: Kasim 2026 demo yok');
+const Yt=Y('Tuna'),Yh=Y('Hakan');ok(J([Yt.n,Yt.tk,Yt.kz,Yt.kb])==='[2,1,1,0]','kisi Tuna (A|Narcotrend, C|_): '+J([Yt.n,Yt.tk,Yt.kz,Yt.kb]));
+ok(J([Yh.n,Yh.tk,Yh.kz,Yh.kb])==='[2,1,0,1]'&&J(Yh.KN)===J([['Fiyat',1]]),'kisi Hakan: '+J([Yh.n,Yh.tk,Yh.kz,Yh.kb]));ok(Y('Erkan').n===0,'demosu olmayan kisi: 0');
+F2.o3.kayip_nedeni='';ok(J(Y('').KN)===J([['Belirtilmemiş',1]]),'bos kayip nedeni "Belirtilmemiş"');
+ok(yoDm({F:{},bg}).n===0&&yoDm({F:{},bg}).v===false&&yoDm({bg}).D.length===0,'bos veri hatasiz');
+const C2={c1:{id:'c1',urun:'Narcotrend',parca_tipi:'monitor',durum:'demoda',kurum_id:'A1',sorumlu:'Tuna',demo_bitis:'2026-11-20'},c2:{id:'c2',urun:'SafeLM',durum:'demoda',kurum_id:'B',sorumlu:'Hakan',demo_bitis:'2026-12-05T00:00:00'},
+c3:{id:'c3',durum:'demoda',kurum_id:'B',arsiv_tarihi:'2026-11-01'},c4:{id:'c4',urun:'Z',durum:'demoda',kurum_id:'C',sorumlu:'Hakan'},c5:{id:'c5',durum:'satildi',kurum_id:'A',demo_bitis:'2026-11-01'},c6:{id:'c6',parca_tipi:'modul',ust_id:'c1',durum:'demoda',kurum_id:'A'}},
+Dm=k=>yoDm({F:F2,KU:K2,KI:{},CH:C2,k,bg}).D;
+ok(J(Dm('').map(x=>[x.k,x.u,x.b,x.g]))===J([['A','Narcotrend','2026-11-20',true],['B','SafeLM','2026-12-05',false],['C','Z','',false]]),'demodaki cihazlar: kok kurum, bitise gore, gecmis isaretli, arsiv/parca/satildi haric, bitissiz sonda: '+J(Dm('')));
+ok(Dm('Tuna').length===1&&Dm('Tuna')[0].ad==='Bilkent','cihaz kisi filtresi, kok kurum adi')}
 // ---- Ekran ----
 const t=bugun(),tg=ymd(czD(new Date(),-1));KU.yz={id:'yz',il:'Ankara',ad:'=HYPERLINK("x")',tur:'hastane'};KU.yx={id:'yx',il:'Ankara',ad:'<img src=x onerror=window.__x=1>',tur:'hastane'};
 F.y1={id:'y1',tur:'ziyaret',durum:'gerceklesti',sorumlu:'Hakan',kurum_id:'k3',gerceklesen_tarih:t+'T09:00:00',created_at:t,urunler:['SafeLM']};F.y2={id:'y2',tur:'demo',durum:'gerceklesti',sorumlu:'Tuna',kurum_id:'yz',gerceklesen_tarih:t+'T10:00:00',created_at:t};
@@ -45,6 +74,8 @@ yoD.value='y';yoD.dispatchEvent(new Event('change'));const bx=()=>[...yoI.queryS
 ok(bx().length===6&&+bx()[0]>=3,'6 ozet kutucugu: '+bx().join(','));ok(JSON.parse(localStorage.getItem('yoF'))[0]==='y','secim saklanir');
 ok(yoI.querySelectorAll('tr.yor[data-s]').length===4&&yoI.querySelector('.yob .ybr b')&&/\d/.test(yoI.querySelector('.ybr b').textContent),'kisi tablosu 4 satir, cubuklarda sayi etiketi');
 ok(yoI.querySelector('svg.yosv')&&yoI.querySelectorAll('svg.yosv rect').length===12&&yoI.querySelectorAll('svg.yosv text.yst').length===12,'aylik SVG 12 sutun + etiket');
+ok(/Demo → satış dönüşümü/.test(yoI.textContent)&&/Şu an demoda olan cihazlar/.test(yoI.textContent)&&/Kayıp nedeni/.test(yoI.textContent),'Demo → satış bölümü gorunur');
+{const c0=CRM;CRM=false;yoCiz();ok(/Kurum kayıtları alınamadığı için hesaplanamadı/.test(yoI.textContent),'CRM false: demo bolumu mesaj verir');CRM=c0;yoCiz()}
 ok(!yoI.querySelector('img')&&!window.__x&&/<img src=x/.test(yoI.textContent),'XSS kacisi');ok(!/undefined|NaN/.test(yoI.textContent),'metinde undefined/NaN yok');
 yoK.value='Erkan';yoD.value='h';yoK.dispatchEvent(new Event('change'));ok(/Bu dönemde kayıt yok/.test(yoI.textContent)&&yoI.querySelectorAll('tr.yor[data-s]').length===1,'bos donem: "Bu dönemde kayıt yok", tek kisi satiri');
 yoK.value='';yoD.value='a';yoK.dispatchEvent(new Event('change'));
@@ -55,6 +86,7 @@ await w(120);ok(+bx()[0]===g0,'realtime: 300 ms dolmadan yeniden cizmez');await 
 let blob=null;const cu=URL.createObjectURL;URL.createObjectURL=b=>{blob=b;return'blob:x'};const ac=HTMLAnchorElement.prototype.click;let dn='';HTMLAnchorElement.prototype.click=function(){dn=this.download};
 yoX.click();URL.createObjectURL=cu;HTMLAnchorElement.prototype.click=ac;const tx=blob?await blob.text():'',bom=blob?[...new Uint8Array(await blob.slice(0,3).arrayBuffer())].join():'';ok(bom==="239,187,191","CSV UTF-8 BOM");
 ok(/^"Bölüm";"Kalem"/.test(tx)&&/"Özet";"Gerçekleşen faaliyet";"\d+"/.test(tx)&&/"Kişi";"Tuna"/.test(tx)&&/"Aylık";"\d{4}-\d{2}";/.test(tx),'CSV bolumleri: ozet, kisi, aylik: '+tx.slice(0,80));
+ok(/"Demo dönüşümü";"Toplam";"\d+";/.test(tx),'CSV: Demo dönüşümü toplam satiri');
 ok(tx.includes('"\'=HYPERLINK(""x"")"')&&!/;"=HYPERLINK/.test(tx),'CSV formul kacisi (kurum adi)');ok(/^yonetici-\d{4}-\d{2}-01_\d{4}-\d{2}-\d{2}\.csv$/.test(dn),'CSV dosya adi: '+dn);
 // Kurumlar yüklenemedi (CRM false): sonsuz "yükleniyor" yok, hata + Tekrar dene; CSV'de bilinmeyen boş
 {const c0=CRM,e0=kuErr,l0=loadC;CRM=false;kuErr='Kurumlar alınamadı: ağ';F.u9={id:'u9',tur:'ziyaret',durum:'gerceklesti',sorumlu:'',gerceklesen_tarih:t+'T08:00:00',created_at:t};yoCiz();
