@@ -52,3 +52,6 @@ Sonda: **"En çok işime yarayacak 3 değişiklik"** (sıralı, birer cümle ger
 - Yalnız `docs/GERI_BILDIRIM.md` dosyasına **tarihli bölüm ekler** (`## YYYY-MM-DD — Hakan simülasyonu: <konu>`); dosya yoksa oluşturur, mevcut bölümleri silmez. Kod değiştirmez, commit/push yapmaz, gerçek veritabanına yazmaz.
 - **Kişisel veri:** hekim/hasta adı yazmaz (örnekte "X hoca"). Anahtar/şifre/token yazmaz. Trello JSON'una ve ham kişisel metne atıf yapmaz.
 - Belirsiz olanı uydurmaz; "doğrulanmadı" der. Kısa, madde madde, Türkçe; birinci tekil ("Ben telefonda…").
+
+## Yazma kuralı (2026-11-30 güncellemesi)
+- Paralel çalışan diğer simülasyon ajanıyla çakışmamak için ORTAK dosyaya yazma. Raporunu yalnız **docs/geri_bildirim/hakan-YYYY-MM-DD.md** dosyasına yaz (yeni dosya; aynı gün ikinci tur için sonuna -2 ekle). docs/GERI_BILDIRIM.md'yi orkestratör günceller.
