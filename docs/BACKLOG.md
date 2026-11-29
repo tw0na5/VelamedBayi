@@ -35,7 +35,7 @@
 | B-202 | Yönetici dashboard'u (ürün × kurum × aşama) | ✔ 2026-11-29 |
 | B-203 | JS'yi modüllere bölmek (`js/*.js`) | ☐ |
 | B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ☐ kullanıcı kararı |
-| B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ☐ |
+| B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ✔ 2026-11-29 (kart içi fırsat alanları) |
 | B-206 | PWA: ana ekrana ekleme, çevrimdışı okuma, zayıf bağlantıda kayıt (16 PWA/Mobil) | ✔ 2026-11-29 |
 | B-207 | Pano aramasında aksansız arama (`isik` → `Işık`): visible() norm kullanmıyor | ✔ bulut oturumu 3 |
 | B-208 | Kart kişisinin kartın kurumuna ait olduğunu veritabanında zorlamak | ✔ 2026-11-29 (DB tetikleyici, aynı hastane ağacı) |

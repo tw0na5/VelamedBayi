@@ -26,7 +26,7 @@ ok(!card('z3').querySelector('.fsr')&&card('z4').querySelector('.fsr.fsk')&&card
 ty(pnQ,'kaybedildi');await w(220);ok(!!card('z4')&&!card('z1'),'arama asama adini bulur');ty(pnQ,'');await w(220);
 // Detay
 card('z3').click();ok(!pdFs.hidden&&!pdFs.open&&pdFa.value===''&&pdFkW.hidden,'asamasiz: bolum gorunur ama kapali');pdKapat();
-card('z1').click();ok(!pdFs.hidden&&pdFs.open&&pdFa.value==='teklif'&&pdFt.value==='250000'&&pdFtt.value===gun(3)&&pdFkW.hidden&&/Teklif · 250 B₺/.test(pdFsO.textContent),'teklif: bolum acik, alanlar dolu, kayip nedeni gizli');
+card('z1').click();ok(!pdFs.hidden&&pdFs.open&&pdFa.value==='teklif'&&pdFt.value==='250.000'&&pdFtt.value===gun(3)&&pdFkW.hidden&&/Teklif · 250 B₺/.test(pdFsO.textContent),'teklif: bolum acik, alanlar dolu, kayip nedeni gizli');
 pdF.requestSubmit();await w(40);ok(!pnDlg.open,'degisiklik yok: yazmadan kapandi');
 card('z1').click();ty(pdFt,'300000');pdF.requestSubmit();await w(60);ok(J(__last.r)==='{"tahmini_tutar":300000}'&&F.z1.tahmini_tutar===300000,'yalniz tutar gonderildi: '+J(__last.r));
 card('z1').click();chg(pdFa,'kaybedildi');ok(!pdFkW.hidden,'kaybedildi secilince kayip nedeni gorunur');ty(pdFkn,' Fiyat yuksek ');ty(pdFr,'Rakip B');pdF.requestSubmit();await w(60);
@@ -36,6 +36,20 @@ ok(J(__last.r)==='{"firsat_asama":"ihale","kayip_nedeni":null}','asama kaybedild
 card('z1').click();chg(pdFa,'');ty(pdFt,'');ty(pdFr,'');ty(pdFtt,'');pdF.requestSubmit();await w(60);
 ok(J(__last.r)==='{"firsat_asama":null,"tahmini_tutar":null,"teklif_tarihi":null,"rakip":null}','Firsat degil + bos alanlar → null: '+J(__last.r));
 card('z1').click();const l0=__last;ty(pdFt,'-5');pdF.requestSubmit();await w(40);ok(__last===l0&&pnDlg.open&&/Tahmini tutar/.test(pdEr.textContent),'negatif tutar: yazilmadi, hata');ty(pdFt,'');pdKapat();
+// Türkçe tutar ayrıştırma/gösterim
+ok(fsP('250.000')===250000&&fsP('250.000,50')===250000.5&&fsP('1,5')===1.5&&fsP('250000.50')===250000.5&&fsP(' 250 000 ')===250000&&fsP('1.250.000')===1250000&&fsP('')===null&&isNaN(fsP('abc'))&&isNaN(fsP('1,2,3'))&&isNaN(fsP('-5'))&&isNaN(fsP('25.00.0')),'fsP turkce ayristirma');
+ok(fsG(250000.5)==='250.000,50'&&fsG(250000)==='250.000'&&fsG('1250000.00')==='1.250.000'&&fsG(null)==='','fsG turkce gosterim: '+fsG(250000.5));
+card('z1').click();chg(pdFa,'teklif');ty(pdFt,'250.000,50');ok(/Teklif · 250 B₺/.test(pdFsO.textContent),'ozet satiri turkce girisi okur: '+pdFsO.textContent);pdF.requestSubmit();await w(60);ok(J(__last.r)==='{"firsat_asama":"teklif","tahmini_tutar":250000.5}','turkce tutar sayi olarak gonderildi: '+J(__last.r));
+card('z1').click();ok(pdFt.value==='250.000,50','detayda turkce gosterim: '+pdFt.value);const l1=__last;pdF.requestSubmit();await w(40);ok(__last===l1&&!pnDlg.open,'ayni tutar: fark yok, yazilmadi');
+card('z1').click();ty(pdFt,'250000.50');pdF.requestSubmit();await w(40);ok(__last===l1&&!pnDlg.open,'250000.50 = ayni sayi: yazilmadi');
+card('z1').click();ty(pdFt,'12,5abc');pdF.requestSubmit();await w(40);ok(__last===l1&&pnDlg.open&&/Tahmini tutar geçersiz/.test(pdEr.textContent),'gecersiz tutar: yazilmadi, hata');ty(pdFt,'');pdKapat();
+// P0001 kişi-kurum tutarlılığı mesajı
+const PM='Seçili kişi bu kuruma ait değil; kişiyi değiştirin ya da kaldırın.';ok(fsE({code:'P0001',message:'x'})===PM&&cMsg({code:'P0001',message:'x'})===PM&&fsE({code:'23514'})==='Geçersiz alan değeri.'&&fsE({message:'m'})==='m','P0001 mesaji (fsE, cMsg)');
+{const of=sb.from;sb.from=t=>{const b=of(t),e={error:{code:'P0001',message:'raw'}},s={select:()=>({single:()=>Promise.resolve(e)})};b.insert=()=>s;b.update=()=>({eq:()=>Object.assign(Promise.resolve(e),s,{is:()=>Promise.resolve(e)})});return b};
+card('z1').click();ty(pdOz,'P0001 dene');pdF.requestSubmit();await w(60);ok(pdEr.textContent==='Kaydedilemedi: '+PM,'detay kaydi P0001: '+pdEr.textContent);
+const tx=await pnTkA({...F.z1,sonraki_adim:'demo yap'});ok(tx===PM,'takip karti P0001: '+tx);sb.from=of;pdKapat()}
+// Takip kartı fırsat alanlarını kopyalamaz
+{const x=await pnTkA({...F.z1,sonraki_adim:'demo yap',firsat_asama:'teklif',tahmini_tutar:5e5,teklif_tarihi:gun(1),ihale_tarihi:gun(2),rakip:'R',kayip_nedeni:'K'});ok(x&&x.id&&!Object.keys(__last.r).some(k=>k in Z),'takip karti firsat alanlarini kopyalamaz: '+J(Object.keys(__last.r)));delete F[x.id];DB.faaliyetler=DB.faaliyetler.filter(f=>f.id!==x.id);ilKart()}
 // Realtime: başka ekranda aşama değişince kart rozeti güncellenir
 __rt.faaliyetler({eventType:'UPDATE',new:Object.assign({},F.z3,{firsat_asama:'demo',tahmini_tutar:5000,updated_at:'2026-11-29T01:00:00Z'})});await w(120);
 ok(card('z3').querySelector('.fsr')&&card('z3').querySelector('.fsr').textContent==='Demo · 5 B₺','realtime: rozet guncellendi');
@@ -43,6 +57,7 @@ ok(card('z3').querySelector('.fsr')&&card('z3').querySelector('.fsr').textConten
 const C=s=>coz(s,{KU,KI}).firsat;ok(C('Bilkent KVC teklif verdik')==='teklif'&&C('Şartname geldi')==='ihale'&&C('ihaleye girdik, teklif de verdik')==='ihale'&&C('demo yaptık')===''&&C('')==='','coz firsat: teklif/sartname/ihale/demo-yok');
 kySifir();ty(yM,'Bilkent KVC teklif verdik');await w(350);ok(!yFaW.hidden&&yFa.value==='teklif'&&yFa.classList.contains('oner'),'hizli kayit: asama onerildi (kesik cizgi)');
 key(yM,'Enter');ok(!yDet.hidden,'onizleme acik');key(yM,'Enter');await w(100);ok(__last.t==='faaliyetler'&&__last.r.firsat_asama==='teklif','onizlemede gorulen oneri kaydedildi');
+ok(yFa.value===''&&KY.man.fa===undefined&&!yFa.classList.contains('oner'),'kayit sonrasi asama ve elle secim sifirlandi');chg(yFa,'kazanildi');ok(KY.man.fa===1,'elle secim isaretlendi');ty(yM,'Bilkent KVC ziyaret');await w(350);key(yM,'Enter');key(yM,'Enter');await w(100);ok(__last.r.firsat_asama==='kazanildi','elle secilen asama yazildi');ok(yFa.value===''&&KY.man.fa===undefined,'elle secim kayittan sonra sifirlandi');ty(yM,'Bilkent KVC ziyaret 2');await w(350);key(yM,'Enter');key(yM,'Enter');await w(100);ok(!('firsat_asama' in __last.r),'sonraki kayda onaysiz asama gitmedi: '+J(__last.r));
 kySifir();yDet.hidden=true;ty(yM,'Bilkent KVC şartname geldi');await w(350);ok(yFa.value==='ihale','sartname → ihale onerisi');key(yM,'Enter',{ctrlKey:true});await w(100);
 ok(__last.r.ham_metin==='Bilkent KVC şartname geldi'&&!('firsat_asama' in __last.r),'Ctrl+Enter (onizleme kapali): gorulmemis oneri yazilmadi '+J(__last.r));
 kySifir();ty(yM,'Bilkent KVC teklif verdik');await w(350);key(yM,'Enter');chg(yFa,'');key(yM,'Enter');await w(100);ok(!('firsat_asama' in __last.r)&&KY.man.fa===undefined,'kullanici "Firsat degil" secti: yazilmadi');

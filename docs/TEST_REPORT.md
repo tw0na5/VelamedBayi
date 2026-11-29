@@ -237,3 +237,13 @@ Not: ilk iki koşu test betiği hatasıyla durdu (dizi insert'te farklı anahtar
 - Gerçek veri: 421 cihaz, 0 arşivli; md5(id||durum||kurum_id||arsiv_tarihi) önce/sonra aynı (ddb061a5…).
 - Not: ilk betik denemesinde PS5 dizi yanıtını tek nesne saydı ve durdu (yazma yok, yalnız insert); aynı 3 TEST kaydıyla devam edildi.
 - `tests/run.sh` (Edge headless, 16 grup): 449 PASS, 0 FAIL, çıkış 0.
+
+## B-205 fırsat alanları canlı veritabanı testi (2026-11-29, gelistirme/iterasyon-6, commit 528a6c6, QA ajanı) – GEÇTİ
+- `tests/run.sh` (Edge headless, 20 grup ok+old): 564 PASS, 0 FAIL, 20/20 grup sonuç döktü, konsol hatası yok, çıkış 0.
+- Gerçek Supabase, qa-test hesabı, yalnız kendi `TEST QA faaliyet` kaydı; tüm PATCH/DELETE `id=eq.<kendi id>`, önce aynı filtreyle SELECT (1 satır), `Prefer: return=representation`, dönen 1 satır.
+- `firsat_asama='teklif'`, `tahmini_tutar=250000.50`, `teklif_tarihi=2026-12-05` → 200. `tahmini_tutar` ham JSON'da **number** (`250000.50`, tırnaksız; PostgREST numeric ölçeğini korur).
+- Geçersiz aşama `xyz` → 400/23514 `faaliyetler_firsat_asama_chk`; `-1` → 23514 `faaliyetler_tahmini_tutar_chk`; rakip 201 karakter → 23514 `faaliyetler_rakip_len_chk`; 200 karakter → kabul.
+- `kaybedildi` + `kayip_nedeni` → 200; beş alan `null`'a dönüş → 200, hepsi null.
+- Temizlik: DELETE 1 satır, kalan 0 (iki çalıştırma, iki kayıt; ikisi de silindi).
+- Gerçek veri: önce/sonra 1.387 faaliyet, fırsat alanı dolu 0, TEST önekli 0, md5(id||durum||coalesce(kurum_id)) aynı (f4a93b2e…).
+- Not: ilk betik PS5 tek elemanlı dizi açması yüzünden insert sonrası durdu (yazma yok); kayıt `ozet=eq.` ile bulunup aynı id ile devam edildi. PS5'te 400 gövdesi `ErrorDetails`'ta boş; yanıt akışından okundu.

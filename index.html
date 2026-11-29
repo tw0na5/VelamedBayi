@@ -256,7 +256,7 @@ input,select,textarea{border-color:var(--lni);border-radius:var(--r1)}#yM{border
 <div class="two"><label>Sonraki adım<input id="pdSn" maxlength="300"></label><label>Takip tarihi<input type="date" id="pdTk"></label></div>
 <div class="two"><label>Yapıldığı tarih<input type="date" id="pdGe"></label><span></span></div>
 <label>Notlar<textarea id="pdNo" rows="3" maxlength="5000"></textarea></label>
-<details id="pdFs" class="pdfs" hidden><summary>Fırsat <small class="stats" id="pdFsO"></small></summary><div class="two"><label>Aşama<select id="pdFa"><option value="">Fırsat değil</option></select></label><label>Tahmini tutar (TL, KDV hariç)<input id="pdFt" type="number" min="0" step="any" inputmode="decimal" placeholder="Örn. 250000"></label></div>
+<details id="pdFs" class="pdfs" hidden><summary>Fırsat <small class="stats" id="pdFsO"></small></summary><div class="two"><label>Aşama<select id="pdFa"><option value="">Fırsat değil</option></select></label><label>Tahmini tutar (TL, KDV hariç)<input id="pdFt" type="text" inputmode="decimal" autocomplete="off" placeholder="Örn. 250.000 ya da 250.000,50"></label></div>
 <div class="two"><label>Teklif tarihi<input type="date" id="pdFtt"></label><label>İhale tarihi<input type="date" id="pdFit"></label></div><label>Rakip<input id="pdFr" maxlength="200" placeholder="İsteğe bağlı"></label><label id="pdFkW" hidden>Kayıp nedeni<textarea id="pdFkn" rows="2" maxlength="500"></textarea></label></details>
 <details id="pdHw" hidden><summary class="stats">Yazılan metin</summary><div class="ftx pdhm" id="pdHm"></div></details>
 <div class="row"><a id="pdLk" target="_blank" rel="noopener noreferrer" hidden>Trello kartını aç ↗</a><span class="sp"></span><span class="stats" id="pdMt"></span></div>

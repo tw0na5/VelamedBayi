@@ -8,6 +8,11 @@ const FAS={ilgi:'İlgi',demo:'Demo',teklif:'Teklif',ihale:'İhale',kazanildi:'Ka
 fsV=()=>Object.values(F).some(f=>'firsat_asama' in f),
 // Kısa tutar: 250000 → "250 B₺", 1250000 → "1,3 M₺"
 fsTl=v=>{if(v==null||v===''||isNaN(+v))return'';const n=+v,f=(x,d)=>x.toLocaleString('tr-TR',{maximumFractionDigits:d});return n>=999500?f(n/1e6,1)+' M₺':n>=1e3?f(n/1e3,0)+' B₺':f(n,0)+' ₺'};
+// Türkçe tutar: "250.000"→250000, "250.000,50"→250000.5, "1,5"→1.5, "250000.50"→250000.5; boş→null, geçersiz→NaN. fsG: 250000.5→"250.000,50"
+const fsP=s=>{s=String(s??'').replace(/\s/g,'');if(!s)return null;if(s.includes(','))return/^\d{1,3}(\.\d{3})*,\d+$|^\d+,\d+$/.test(s)?+s.replace(/\./g,'').replace(',','.'):NaN;if(/^\d{1,3}(\.\d{3})+$/.test(s))return+s.replace(/\./g,'');return/^\d+(\.\d+)?$/.test(s)?+s:NaN},
+fsG=v=>{if(v==null||v===''||isNaN(+v))return'';const n=+v;return n.toLocaleString('tr-TR',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0})},
+// P0001: kişi-kurum tutarlılık tetikleyicisi (migration 015)
+fsE=e=>e.code==='P0001'?'Seçili kişi bu kuruma ait değil; kişiyi değiştirin ya da kaldırın.':e.code==='23514'?'Geçersiz alan değeri.':e.message;
 // ---- Çözümleme (saf fonksiyon; test: coz(metin,{KU,KI,now})) ----
 const CZ={gen:new Set('hastanesi hastane hast universitesi universite fakultesi tip egitim arastirma merkezi merkez ve devlet ozel klinik klinigi klinikleri saglik bilimleri ile the of dr prof doc uzm op hoca hocam bey hanim'.split(' ')),
 ay:'ocak subat mart nisan mayis haziran temmuz agustos eylul ekim kasim aralik'.split(' '),gun:['pazar','pazartesi','sali','carsamba','persembe','cuma','cumartesi'],
@@ -113,7 +118,7 @@ if(pl)row.planlanan_tarih=isoGun(yPlT.value);else row.gerceklesen_tarih=new Date
 // Fırsat aşaması: yalnız sütun varsa ve kullanıcı önizlemeyi gördüyse (Ctrl+Enter ile kapalı önizlemeden gelen öneri yazılmaz)
 if(!yFaW.hidden&&yFa.value&&(!yDet.hidden||KY.man.fa))row.firsat_asama=yFa.value;
 yKay.disabled=true;yKay.textContent='Kaydediliyor…';const {data,error}=await sb.from('faaliyetler').insert(row).select().single();yKay.disabled=false;yKay.textContent='Kaydet';
-if(error){yErr.textContent='Kaydedilemedi: '+(error.code==='23514'?'Geçersiz alan değeri.':error.message);return}
+if(error){yErr.textContent='Kaydedilemedi: '+fsE(error);return}
 F[data.id]=data;KY.son=data.id;kySifir();kyTk();ilKart();yOk.hidden=false;yOkM.textContent='Kaydedildi'+(KU[data.kurum_id]?': '+KU[data.kurum_id].ad:'')+'.';yGeri.hidden=false;
 clearTimeout(KY.gt);KY.gt=setTimeout(()=>{yGeri.hidden=true;KY.son=null},1e4);yM.focus()};
 // Geri al: yalnızca bu oturumda az önce oluşturulan kayıt, 10 sn içinde

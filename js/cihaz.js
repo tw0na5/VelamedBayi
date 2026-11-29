@@ -10,7 +10,7 @@ cKok=c=>{let x=c,i=0;while(x.ust_id&&CH[x.ust_id]&&i++<10)x=CH[x.ust_id];return 
 cKuA=id=>{const k=id&&KU[id];return k?k.ad+' ('+k.il+')':''},cKiA=h=>{const p=h&&h.kisi_id&&KI[h.kisi_id];return p?p.ad:''},
 cDw=h=>!!h.demo_bitis&&!['ofiste','satildi'].includes(h.durum)&&h.demo_bitis<=ymd(czD7()),czD7=()=>{const d=new Date();d.setDate(d.getDate()+7);return d},
 cBas=s=>(CPT[s.h.parca_tipi]||s.h.parca_tipi)+' '+(s.h.seri_no||'(seri no yok)')+(s.h.lot?' · Lot '+s.h.lot:''),
-cMsg=e=>e.code==='23514'?'Geçersiz değer (demo bitişi başlangıçtan önce olamaz).':e.message;
+cMsg=e=>e.code==='23514'?'Geçersiz değer (demo bitişi başlangıçtan önce olamaz).':e.code==='P0001'?'Seçili kişi bu kuruma ait değil; kişiyi değiştirin ya da kaldırın.':e.message;
 // Setler (önbellekli; CH değişince cInv)
 function cSets(){if(cS)return cS;const M={};Object.values(CH).forEach(c=>{const k=cKok(c);(M[k.id]=M[k.id]||[]).push(c)});
 cS=Object.keys(M).map(id=>{const h=CH[id],p=[h,...M[id].filter(c=>c!==h).sort(cPo)];return{h,p,set:['monitor','buyuk_cihaz'].includes(h.parca_tipi)||p.length>1,dg:!!h.dogrulama_gerekli}})

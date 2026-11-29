@@ -56,7 +56,7 @@ pnC.innerHTML='';pnC.appendChild(fr);pnSt.textContent=`${na} açık iş`+(ng?` �
 const n=[PN.ur,PN.tu,PN.ku,PN.bn,PN.so].filter(Boolean).length;pnFB.textContent='Filtre'+(n?` (${n})`:'');pnSo.hidden=!PN.so;pnSo.textContent='Yalnız '+(PN.so||'')+(PN.so&&PN.bk?' · Sadece benim kapatıldı':'')+' ✕';
 if(fk&&!pnDlg.open){const x=pnC.querySelector(fk);if(x)x.focus()}pdTaze();if(PN.yeni){const x=pnC.querySelector(`[data-id="${PN.yeni}"]`);if(x&&x.scrollIntoView)x.scrollIntoView({block:'nearest',inline:'nearest'});PN.yeni=null}}
 // B-205 fırsat rozeti: aşama + kısa tutar; kapalı (kazanıldı/kaybedildi) soluk
-const pFr=f=>{const a=f.firsat_asama;if(!FAS[a])return'';const t=fsTl(f.tahmini_tutar);return`<span class="pill fsr fs-${a}${FAA.includes(a)?'':' fsk'}" title="Fırsat: ${FAS[a]}${t?' · tahmini '+(+f.tahmini_tutar).toLocaleString('tr-TR')+' TL':''}">${FAS[a]}${t?' · '+t:''}</span>`};
+const pFr=f=>{const a=f.firsat_asama;if(!FAS[a])return'';const t=fsTl(f.tahmini_tutar);return`<span class="pill fsr fs-${a}${FAA.includes(a)?'':' fsk'}" title="Fırsat: ${FAS[a]}${t?' · tahmini '+fsG(f.tahmini_tutar)+' TL':''}">${FAS[a]}${t?' · '+t:''}</span>`};
 function pnKart(f){const e=document.createElement('div'),a=pAc(f),g=a&&pGr(f),t=a?pT(f):pB(f),km=[pKu(f),pKi(f)].filter(Boolean).join(' · ');
 e.className='card pk'+(g==='gec'?' gec':'')+(a?'':' bit')+(PN.yeni===f.id?' yeni':'');e.dataset.id=f.id;e.tabIndex=0;e.setAttribute('role','button');e.draggable=true;
 e.innerHTML=`<div class="tt"></div>${km?'<div class="pkm"></div>':''}<div class="meta">${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}${f.tur&&f.tur!=='ziyaret'?`<span>${esc(FTUR[f.tur]||f.tur)}</span>`:''}${t?`<span class="pill${g==='gec'?' late':g==='bug'?' today':''}">${a?'':'✓ '}${fmt(t)}</span>`:''}${f.durum==='iptal'?'<span class="pill">İptal</span>':''}${pFr(f)}${pUy(f)?'<span class="pill dgr pkw" title="Kontrol gerekli: öneri bekliyor" aria-label="Kontrol gerekli">⚠</span>':''}</div>${a?'<button type="button" class="pkok" title="Tamamlandı olarak işaretle" aria-label="Tamamlandı">✓</button>':''}`;
@@ -73,12 +73,12 @@ const {error}=await sb.from('faaliyetler').update({sorumlu:s}).eq('id',id);if(er
 // Tamamla: detay açıksa kaydedilmemiş düzenlemeler de aynı yazımda gider; tk = takip kartı aç
 async function pnTm(id,tk){const f=F[id];if(!f||!pAc(f))return;const ic=PN.id===id&&pnDlg.open;let r={durum:'gerceklesti',gerceklesen_tarih:new Date().toISOString()};
 if(ic){const x=pdFark();if(!x)return;r={...x,...r}}const o={durum:f.durum,gerceklesen_tarih:f.gerceklesen_tarih??null},b=ic?pdTm:null;if(b)b.disabled=true;
-const er=await pnYaz(id,r);if(b)b.disabled=false;if(er){const m='Kaydedilemedi: '+er.message;if(ic)pdEr.textContent=m;else pnMsg(m);return}
+const er=await pnYaz(id,r);if(b)b.disabled=false;if(er){const m='Kaydedilemedi: '+fsE(er);if(ic)pdEr.textContent=m;else pnMsg(m);return}
 const u={id,o,tk:null,tu:null};let m='Tamamlandı.';if(tk){if(!F[id].sonraki_adim)m+=' Takip kartı için sonraki adım yazın.';else if(pTkV(F[id]))m+=' Takip kartı zaten açık.';else{const x=await pnTkA(F[id]);if(x&&x.id){u.tk=x.id;u.tu=x.updated_at;m+=' Takip kartı açıldı.'}else m+=' Takip kartı açılamadı: '+x}}
 pnMsg(m,u);if(ic){PN.dt=false;pdDol(F[id])}}
 async function pnTkA(f){const c=coz(f.sonraki_adim,{}),t=f.takip_tarihi||c.plan||c.takip,
 r={tur:c.tur||'ziyaret',durum:'planlandi',kurum_id:f.kurum_id||null,kisi_id:f.kisi_id||null,urunler:f.urunler||[],ozet:f.sonraki_adim.slice(0,140),sorumlu:pSo(f.sorumlu)||ben()||null,kaynak:'manuel',planlanan_tarih:t?isoGun(t):null};
-const {data,error}=await sb.from('faaliyetler').insert(r).select().single();if(error)return error.message;F[data.id]=data;PN.yeni=data.id;ilKart();return data}
+const {data,error}=await sb.from('faaliyetler').insert(r).select().single();if(error)return fsE(error);F[data.id]=data;PN.yeni=data.id;ilKart();return data}
 // Geri al: silinen kart aynı id ve tüm alanlarıyla geri eklenir; takip kartı yalnız açıldığından beri düzenlenmediyse silinir
 async function pnGu(){const u=PN.un;if(!u)return;
 if(u.sil){const {data,error}=await sb.from('faaliyetler').insert(u.sil).select().single();if(error){pnMsg('Geri alınamadı: '+error.message,u);return}F[u.sil.id]=data&&data.id?data:u.sil;PN.yeni=u.sil.id;ilKart();pnMsg('Kart geri getirildi.');return}
@@ -137,13 +137,13 @@ const u=!!f.kaynak_url&&/^https:\/\/trello\.com\//.test(f.kaynak_url);pdLk.hidde
 pdMt.textContent=[f.kaynak==='trello'?'Trello aktarımı':'',f.created_at?'Oluşturulma: '+new Date(f.created_at).toLocaleDateString('tr-TR'):''].filter(Boolean).join(' · ');pdEr.textContent='';pdFsD(f);pdOnr(f);pdGec(f)}
 // B-205 Fırsat bölümü: satırda sütun yoksa (eski şema) gizli; aşama boşsa kapalı. Kayıp nedeni yalnız "kaybedildi"de görünür.
 pdFa.insertAdjacentHTML('beforeend',Object.entries(FAS).map(([v,l])=>`<option value="${v}">${l}</option>`).join(''));
-const pdFsO_=()=>{const a=pdFa.value;pdFkW.hidden=a!=='kaybedildi';const t=fsTl(pdFt.value);pdFsO.textContent=a?'· '+FAS[a]+(t?' · '+t:''):''};
-function pdFsD(f){const v='firsat_asama' in f;pdFs.hidden=!v;if(!v)return;pdFa.value=FAS[f.firsat_asama]?f.firsat_asama:'';pdFt.value=f.tahmini_tutar==null?'':+f.tahmini_tutar;
+const pdFsO_=()=>{const a=pdFa.value;pdFkW.hidden=a!=='kaybedildi';const t=fsTl(fsP(pdFt.value));pdFsO.textContent=a?'· '+FAS[a]+(t?' · '+t:''):''};
+function pdFsD(f){const v='firsat_asama' in f;pdFs.hidden=!v;if(!v)return;pdFa.value=FAS[f.firsat_asama]?f.firsat_asama:'';pdFt.value=fsG(f.tahmini_tutar);
 pdFtt.value=pTr(f.teklif_tarihi);pdFit.value=pTr(f.ihale_tarihi);pdFr.value=f.rakip||'';pdFkn.value=f.kayip_nedeni||'';pdFs.open=!!pdFa.value;pdFsO_()}
 pdFa.addEventListener('change',()=>{pdFsO_();if(pdFa.value)pdFs.open=true});pdFt.addEventListener('input',pdFsO_);
 // Fırsat farkı r'ye eklenir; geçersiz tutar → false (hata gösterilir)
-function pdFsF(f,o,r,s){if(!('firsat_asama' in f))return true;const a=pdFa.value||null,tv=pdFt.value.trim(),n=tv===''?null:+tv;
-if(pdFt.validity&&pdFt.validity.badInput||n!==null&&!(n>=0&&n<1e11)){pdFs.open=true;pdEr.textContent='Tahmini tutar 0 veya pozitif bir sayı olmalı (TL).';return false}
+function pdFsF(f,o,r,s){if(!('firsat_asama' in f))return true;const a=pdFa.value||null,n=fsP(pdFt.value);
+if(n!==null&&!(n>=0&&n<1e11)){pdFs.open=true;pdEr.textContent='Tahmini tutar geçersiz: 0 veya pozitif bir sayı yazın (örn. 250.000 ya da 250.000,50).';return false}
 s('firsat_asama',a);if(pV('tahmini_tutar',o.tahmini_tutar)!==n)r.tahmini_tutar=n;s('teklif_tarihi',pdFtt.value||null);s('ihale_tarihi',pdFit.value||null);s('rakip',pdFr.value.trim()||null);
 s('kayip_nedeni',a==='kaybedildi'?pdFkn.value.trim()||null:null);return true}
 // Başka ekrandan (realtime) değişen ya da silinen açık kart: düzenleme yoksa panel yenilenir
@@ -160,7 +160,7 @@ if('dogrulama_notu' in f){const p=pOn(f);let n=f.dogrulama_notu;if(r.kurum_id&&p
 if(n!==f.dogrulama_notu){r.dogrulama_notu=n;if(!pOn({...f,...r}).length)r.dogrulama_gerekli=false}}const C=Object.keys(r).filter(k=>PDL[k]&&pV(k,f[k])!==pV(k,o[k])&&pV(k,f[k])!==pV(k,r[k]));
 if(C.length&&!confirm('Bu alan başka biri tarafından değiştirildi: '+C.map(k=>PDL[k]).join(', ')+'. Üzerine yazılsın mı?')){pdEr.textContent='Kaydedilmedi. Güncel hali görmek için kartı kapatıp yeniden açın.';return null}return r}
 pdF.onsubmit=async e=>{e.preventDefault();pdEr.textContent='';const r=pdFark();if(!r)return;if(!Object.keys(r).length){PN.dt=false;pnDlg.close();return}
-pdKy.disabled=true;const er=await pnYaz(PN.id,r);pdKy.disabled=false;if(er){pdEr.textContent='Kaydedilemedi: '+(er.code==='23514'?'Geçersiz alan değeri.':er.message);return}PN.dt=false;pnMsg('Kaydedildi.');pnDlg.close()};
+pdKy.disabled=true;const er=await pnYaz(PN.id,r);pdKy.disabled=false;if(er){pdEr.textContent='Kaydedilemedi: '+fsE(er);return}PN.dt=false;pnMsg('Kaydedildi.');pnDlg.close()};
 pdF.addEventListener('input',e=>{if(e.target!==pdKu&&e.target!==pdKi&&!e.target.closest('#pdDg'))PN.dt=true});pdF.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!e.target.closest('.cbl,#pdDg'))PN.dt=true});
 pdTm.onclick=()=>pnTm(PN.id,pdTkC.checked);
 pdYT.onclick=async()=>{const f=F[PN.id];if(!f||pTkV(f)){pdYT.hidden=true;return}pdYT.disabled=true;const x=await pnTkA(f);if(x&&x.id){pdYT.hidden=true;pnMsg('Takip kartı açıldı.')}else{pdYT.disabled=false;pdEr.textContent='Takip kartı açılamadı: '+x}};
