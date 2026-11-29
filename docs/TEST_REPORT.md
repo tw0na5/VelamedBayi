@@ -226,3 +226,14 @@ Not: ilk iki koşu test betiği hatasıyla durdu (dizi insert'te farklı anahtar
 - Kozmetik: cihaz satırında sonda fazladan " · " (`js/cihaz.js:52`, `s.h.urun+' · '+cBas(s)+' · '`).
 
 **Sonuç: GEÇTİ** (kozmetik 1 bulgu, yayına engel değil).
+
+## B-214 cihaz arşivi canlı veritabanı testi (2026-11-29, gelistirme/iterasyon-6, commit 44af979, QA ajanı) – GEÇTİ
+- Yöntem: qa-test hesabıyla PostgREST (PowerShell); her PATCH/DELETE `id=in.(3 TEST id)` + önce SELECT (3 satır) + `Prefer: return=representation` sayım kontrolü. Okumalar CLI `--read-only`.
+- Ekle: TEST QA monitör + 2 parça (ust_id=monitör) → 3 "ilk kayıt" hareketi.
+- `arsiv_tarihi=now` → 3 satır güncellendi; 3 "Listeden kaldırıldı" hareketi; `arsiv_tarihi=is.null` sorgusunda 0 görünüyor.
+- `arsiv_tarihi=not.is.null` (supabase-js `.not('arsiv_tarihi','is',null)`) PostgREST'te çalışıyor: tam 3 satır (yalnız TEST kayıtları).
+- Geri al (`null`) → 3 satır; 3 "Geri alındı" hareketi; aktif sorguda yeniden 3; not.is.null 0.
+- Temizlik: DELETE 3 satır, kalan 0, hareketler cascade ile 0. Metinler `private.degisiklikler` üzerinden doğrulandı (PS5 yanıtı UTF-8 çözmediği için).
+- Gerçek veri: 421 cihaz, 0 arşivli; md5(id||durum||kurum_id||arsiv_tarihi) önce/sonra aynı (ddb061a5…).
+- Not: ilk betik denemesinde PS5 dizi yanıtını tek nesne saydı ve durdu (yazma yok, yalnız insert); aynı 3 TEST kaydıyla devam edildi.
+- `tests/run.sh` (Edge headless, 16 grup): 449 PASS, 0 FAIL, çıkış 0.
