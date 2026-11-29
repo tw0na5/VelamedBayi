@@ -899,3 +899,16 @@ alter table public.faaliyetler add column if not exists ekip text[];
 alter table public.faaliyetler drop constraint if exists faaliyetler_ekip_chk;
 alter table public.faaliyetler add constraint faaliyetler_ekip_chk check (ekip is null or ekip <@ array['Yıldırım','Tuna','Hakan','Erkan']::text[]);
 create index if not exists faaliyetler_ekip_idx on public.faaliyetler using gin (ekip) where ekip is not null;
+
+-- ===== Migration 017 (uygulandı 2026-11-30, yerel CLI) =====
+create or replace function public.faaliyet_ekip_temizle() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.ekip is not null then
+    new.ekip := (select array_agg(distinct x order by x) from unnest(new.ekip) x where x is distinct from new.sorumlu);
+  end if;
+  return new;
+end $$;
+drop trigger if exists faaliyetler_ekip_temizle on public.faaliyetler;
+create trigger faaliyetler_ekip_temizle before insert or update of ekip, sorumlu on public.faaliyetler
+for each row execute function public.faaliyet_ekip_temizle();
