@@ -30,6 +30,10 @@ ty(pnQ,'zeta');await w(220);ok(!!card('c2')&&!card('a1')&&/aramada 1 kart/.test(
 // Filtre
 pnFB.click();ok(!pnF.hidden,'filtre acildi');pnFu.value='Casibrain BR-100';pnFu.onchange();ok(!!card('a1')&&!card('a2')&&/\(1\)/.test(pnFB.textContent),'urun filtresi');pnFx.click();
 pnFb.checked=true;pnFb.onchange();ok(pnC.querySelectorAll('.pcol').length===1&&col('Tuna'),'sadece benim');pnFx.click();ty(pnFk,'ege');ok(!!card('a4')&&!card('a1'),'kurum filtresi');pnFx.click();pnFB.click();
+// B-202 düzeltme: yalnız X açıkken sayaçlar o kişiye göre; "Sadece benim" ile çakışırsa kapanır, çipte bilgi
+{const na=s=>+((col(s).querySelector('h3 small')||{}).textContent||'0').replace(/\D/g,'');PN.so='Hakan';pnCiz();const nh=na('Hakan');ok(new RegExp('^'+nh+' açık iş').test(pnSt.textContent),'yalniz Hakan: sayac '+nh+': '+pnSt.textContent);
+PN.bn=true;pnFb.checked=true;pnCiz();ok(!PN.bn&&!pnFb.checked&&J([...pnC.querySelectorAll('.pcol')].map(c=>c.dataset.s))==='["Hakan"]'&&/Sadece benim kapatıldı/.test(pnSo.textContent),'so+bn cakisma: bn kapandi, pano bos degil: '+pnSo.textContent);
+pnFb.checked=true;pnFb.onchange();ok(PN.bn&&!PN.so&&pnSo.hidden&&col('Tuna')&&pnC.querySelectorAll('.pcol').length===1,'sonradan Sadece benim secilirse yalniz X kalkar');pnFx.click();ok(!/kapatıldı/.test(pnSo.textContent)&&!PN.so,'temizle')}
 // Yazıp ekle
 ok(yDet.hidden&&!yOnz.hidden,'onizleme kapali');ty(yM,"Bilkent KVC'de Hija hocayla görüştüm, Casibrain demo, haftaya ara");key(yM,'Enter');
 ok(!yDet.hidden&&KY.ku==='k3'&&KY.ki==='p2'&&KY.ur.has('Casibrain BR-100')&&yTur.value==='demo'&&yS.value==='Tuna','Enter -> onizleme alanlari dolu');key(yM,'Enter');await w(80);

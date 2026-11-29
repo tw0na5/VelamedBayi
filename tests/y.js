@@ -32,6 +32,9 @@ ok(J(U('Tuna'))==='[]'&&U('Yıldırım').length===1,'oUz kisisellestirme oHes il
 Ft.p1=g('p1',{sorumlu:'Hakan',kurum_id:'C',durum:'planlandi',planlanan_tarih:'2026-12-10'});ok(!U('').length,'ileri plan varsa listelenmez (kural a)');delete Ft.p1;
 const oh=oHes({F:Ft,KU:KUt,KI:KIt,CH:CHt,D:Dt,b:'',bg}).find(o=>o.k==='C');ok(oh&&/son ziyaret 273 gün önce/.test(oh.N.join()),'oneri ile tutarli: '+(oh&&J(oh.N)));
 ok(yoQ('=1+1')==='"\'=1+1"'&&yoQ(' +1')==='"\' +1"'&&yoQ('＝SUM(A1)')==='"\'＝SUM(A1)"'&&yoQ('\t@x')==='"\'\t@x"'&&yoQ('|cmd')==='"\'|cmd"'&&yoQ('-3')==='"\'-3"'&&yoQ(5)==='"5"'&&yoQ('a"b')==='"a""b"','CSV kacisi (=,+,tam genislik,sekme,|,")');
+// Atanmamış satırı: sorumlusu boş/listede olmayan faaliyetler toplamı tutturur; kişi filtresinde yok
+{const Fa=Object.assign({},Ft,{u1:g('u1',{sorumlu:null,gerceklesen_tarih:'2026-11-12'}),u2:g('u2',{sorumlu:'Eski Kişi',durum:'planlandi',planlanan_tarih:'2026-11-01'})}),V=yoHes({F:Fa,KU:KUt,KI:KIt,CH:CHt,FK:FKt,d:'a',bg}),pa=V.P.find(p=>p.s==='');
+ok(pa&&pa.g===1&&pa.a===1&&pa.gc===1&&V.P.reduce((a,p)=>a+p.g,0)===V.g&&V.P.reduce((a,p)=>a+p.a,0)===V.ac,'Atanmamis satiri toplami tutturur: '+J(pa));ok(!yoHes({F:Fa,bg,d:'a',k:'Tuna'}).P.some(p=>!p.s)&&!H('','a').P.some(p=>!p.s),'Atanmamis yalniz gerektiginde')}
 // ---- Ekran ----
 const t=bugun(),tg=ymd(czD(new Date(),-1));KU.yz={id:'yz',il:'Ankara',ad:'=HYPERLINK("x")',tur:'hastane'};KU.yx={id:'yx',il:'Ankara',ad:'<img src=x onerror=window.__x=1>',tur:'hastane'};
 F.y1={id:'y1',tur:'ziyaret',durum:'gerceklesti',sorumlu:'Hakan',kurum_id:'k3',gerceklesen_tarih:t+'T09:00:00',created_at:t,urunler:['SafeLM']};F.y2={id:'y2',tur:'demo',durum:'gerceklesti',sorumlu:'Tuna',kurum_id:'yz',gerceklesen_tarih:t+'T10:00:00',created_at:t};
@@ -53,6 +56,13 @@ let blob=null;const cu=URL.createObjectURL;URL.createObjectURL=b=>{blob=b;return
 yoX.click();URL.createObjectURL=cu;HTMLAnchorElement.prototype.click=ac;const tx=blob?await blob.text():'',bom=blob?[...new Uint8Array(await blob.slice(0,3).arrayBuffer())].join():'';ok(bom==="239,187,191","CSV UTF-8 BOM");
 ok(/^"Bölüm";"Kalem"/.test(tx)&&/"Özet";"Gerçekleşen faaliyet";"\d+"/.test(tx)&&/"Kişi";"Tuna"/.test(tx)&&/"Aylık";"\d{4}-\d{2}";/.test(tx),'CSV bolumleri: ozet, kisi, aylik: '+tx.slice(0,80));
 ok(tx.includes('"\'=HYPERLINK(""x"")"')&&!/;"=HYPERLINK/.test(tx),'CSV formul kacisi (kurum adi)');ok(/^yonetici-\d{4}-\d{2}-01_\d{4}-\d{2}-\d{2}\.csv$/.test(dn),'CSV dosya adi: '+dn);
+// Kurumlar yüklenemedi (CRM false): sonsuz "yükleniyor" yok, hata + Tekrar dene; CSV'de bilinmeyen boş
+{const c0=CRM,e0=kuErr,l0=loadC;CRM=false;kuErr='Kurumlar alınamadı: ağ';F.u9={id:'u9',tur:'ziyaret',durum:'gerceklesti',sorumlu:'',gerceklesen_tarih:t+'T08:00:00',created_at:t};yoCiz();
+ok(!/Cihazlar yükleniyor/.test(yoI.textContent)&&yoI.querySelectorAll('[data-re="ku"]').length===2&&/Atanmamış/.test(yoI.textContent),'CRM false: hata + Tekrar dene, Atanmamis satiri');
+let b2=null;const cu2=URL.createObjectURL,ac2=HTMLAnchorElement.prototype.click;URL.createObjectURL=b=>{b2=b;return'blob:x'};HTMLAnchorElement.prototype.click=function(){};yoX.click();URL.createObjectURL=cu2;HTMLAnchorElement.prototype.click=ac2;const t2=b2?await b2.text():'';
+ok(/"Özet";"Ziyaret edilen kurum";""/.test(t2)&&/"Özet";"Görüşülen hoca";""/.test(t2)&&/"Kişi";"Tuna";"\d+";"\d+";"\d+";"";/.test(t2)&&/"Kişi";"Atanmamış"/.test(t2),'CSV: bilinmeyen bos, Atanmamis satiri');
+let lc=0;loadC=async()=>{lc++;CRM=c0};yoI.querySelector('[data-re="ku"]').click();await w(30);ok(lc===1&&CRM===c0&&!yoI.querySelector('[data-re="ku"]'),'Tekrar dene loadC cagirir, panel duzelir');
+loadC=l0;kuErr=e0;delete F.u9;yoCiz()}
 // Yazdır
 yoP.click();ok(document.body.classList.contains('yoPr')&&window.__pr===1,'Yazdir: print + yoPr');dispatchEvent(new Event('afterprint'));ok(!document.body.classList.contains('yoPr'),'afterprint temizler');
 // Dar ekran tek sütun

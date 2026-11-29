@@ -34,9 +34,9 @@ function pnAc0(){pnCiz();if(matchMedia('(min-width:861px)').matches&&!pnDlg.open
 function pnCiz(){clearTimeout(PN.tm);if(vPano.hidden)return;
 vKayit.hidden=FA===false;if(FA!==true){pnC.innerHTML=FA===null?dur('yuk','Kartlar yükleniyor…'):dur('hata',faErr,faR());pnSt.textContent='';return}
 const ae=document.activeElement,fk=ae&&pnC.contains(ae)?ae.dataset.id?`[data-id="${ae.dataset.id}"]`:ae.dataset.t!=null?`[data-t="${ae.dataset.t}"]`:'':'';
-const b=ben(),q=PN.q,s30=ymd(czD(new Date(),-30)),S=[...(b?[b]:[]),...SOR.filter(s=>s!==b)],C={};S.forEach(s=>C[s]={a:[],k:[]});let na=0,ng=0,nq=0;
-Object.values(F).forEach(f=>{if(!pFl(f)||q&&!pAra(f).includes(q))return;const s=pSo(f.sorumlu);C[s]=C[s]||{a:[],k:[]};if(q)nq++;
-if(pAc(f)){C[s].a.push(f);na++;if(pGr(f)==='gec')ng++}else if(q||pB(f)>=s30)C[s].k.push(f)});
+const b=ben();if(PN.so&&PN.bn&&b&&PN.so!==b){PN.bn=false;pnFb.checked=false;PN.bk=1}const q=PN.q,s30=ymd(czD(new Date(),-30)),S=[...(b?[b]:[]),...SOR.filter(s=>s!==b)],C={};S.forEach(s=>C[s]={a:[],k:[]});let na=0,ng=0,nq=0;
+Object.values(F).forEach(f=>{if(!pFl(f)||q&&!pAra(f).includes(q))return;const s=pSo(f.sorumlu),v=!PN.so||s===PN.so;C[s]=C[s]||{a:[],k:[]};if(q&&v)nq++;
+if(pAc(f)){C[s].a.push(f);if(v){na++;if(pGr(f)==="gec")ng++}}else if(q||pB(f)>=s30)C[s].k.push(f)});
 const fr=document.createDocumentFragment();
 [...S,...(C['']?['']:[])].forEach(s=>{if(PN.bn&&b&&s!==b||PN.so&&s!==PN.so)return;const c=C[s],e=document.createElement('section'),ad=s||'Atanmamış';e.className='col pcol';e.dataset.s=s;e.setAttribute('aria-label',ad);
 e.innerHTML=`<h3><span class="pch">${s?`<span class="dot" style="background:var(${R[s]})"></span>`:''}<span></span></span><small title="Açık iş">${c.a.length} açık</small></h3>`;e.querySelector('.pch span:last-child').textContent=ad+(s&&s===b?' (ben)':'');
@@ -53,7 +53,7 @@ if(ac){c.k.sort((x,y)=>pB(y).localeCompare(pB(x)));const M=q?50:c.k.length;c.k.s
 e.ondragover=ev=>{if(!PN.dr||!s)return;ev.preventDefault();e.classList.add('over')};e.ondragleave=ev=>{if(!e.contains(ev.relatedTarget))e.classList.remove('over')};
 e.ondrop=ev=>{ev.preventDefault();e.classList.remove('over');const id=PN.dr;PN.dr=null;let d='';try{d=ev.dataTransfer.getData('text/plain')}catch(_){}if(id&&s&&F[id]&&(!d||d===id))pnSor(id,s)};fr.appendChild(e)});
 pnC.innerHTML='';pnC.appendChild(fr);pnSt.textContent=`${na} açık iş`+(ng?` · ${ng} gecikmiş`:'')+(q?` · aramada ${nq} kart`:'');
-const n=[PN.ur,PN.tu,PN.ku,PN.bn,PN.so].filter(Boolean).length;pnFB.textContent='Filtre'+(n?` (${n})`:'');pnSo.hidden=!PN.so;pnSo.textContent='Yalnız '+(PN.so||'')+' ✕';
+const n=[PN.ur,PN.tu,PN.ku,PN.bn,PN.so].filter(Boolean).length;pnFB.textContent='Filtre'+(n?` (${n})`:'');pnSo.hidden=!PN.so;pnSo.textContent='Yalnız '+(PN.so||'')+(PN.so&&PN.bk?' · Sadece benim kapatıldı':'')+' ✕';
 if(fk&&!pnDlg.open){const x=pnC.querySelector(fk);if(x)x.focus()}pdTaze();if(PN.yeni){const x=pnC.querySelector(`[data-id="${PN.yeni}"]`);if(x&&x.scrollIntoView)x.scrollIntoView({block:'nearest',inline:'nearest'});PN.yeni=null}}
 function pnKart(f){const e=document.createElement('div'),a=pAc(f),g=a&&pGr(f),t=a?pT(f):pB(f),km=[pKu(f),pKi(f)].filter(Boolean).join(' · ');
 e.className='card pk'+(g==='gec'?' gec':'')+(a?'':' bit')+(PN.yeni===f.id?' yeni':'');e.dataset.id=f.id;e.tabIndex=0;e.setAttribute('role','button');e.draggable=true;
@@ -91,10 +91,10 @@ document.addEventListener('click',e=>{if(!mnL.hidden&&!e.target.closest('.mnw'))
 // ---- Filtre çubuğu ----
 pnFu.innerHTML+=URN.map(u=>`<option value="${esc(u)}">${esc(URL_[u]||u)}</option>`).join('');pnFt.innerHTML+=Object.entries(FTUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 pnFB.onclick=()=>{pnF.hidden=!pnF.hidden;pnFB.setAttribute('aria-expanded',!pnF.hidden);if(!pnF.hidden)pnKl.innerHTML=Object.values(KU).sort(byAd).map(k=>`<option value="${esc(k.ad)}">`).join('')};
-const pnFo=()=>{PN.ur=pnFu.value;PN.tu=pnFt.value;PN.ku=norm(pnFk.value);PN.bn=pnFb.checked;pnCiz()};[pnFu,pnFt,pnFb].forEach(x=>x.onchange=pnFo);pnFk.oninput=pnFo;
+const pnFo=()=>{PN.ur=pnFu.value;PN.tu=pnFt.value;PN.ku=norm(pnFk.value);if(pnFb.checked&&!PN.bn&&PN.so&&PN.so!==ben())PN.so='';PN.bn=pnFb.checked;PN.bk=0;pnCiz()};[pnFu,pnFt,pnFb].forEach(x=>x.onchange=pnFo);pnFk.oninput=pnFo;
 pnFx.onclick=()=>{pnFu.value=pnFt.value=pnFk.value='';pnFb.checked=false;PN.so='';pnFo()};
 // B-202: yönetici panelinden "yalnız bu kişi" (PN.so); çip tıklanınca kalkar
-pnSo.onclick=()=>{PN.so='';pnCiz()};
+pnSo.onclick=()=>{PN.so='';PN.bk=0;pnCiz()};
 // ---- Yazıp ekle: kayit.js formu; Enter → önizleme (coz), ikinci Enter/Kaydet → ekle ----
 const yBoy=()=>{yM.style.height='auto';yM.style.height=Math.max(52,Math.min(yM.scrollHeight+2,innerHeight*.4))+'px'},yAc=()=>{if(!yM.value.trim()){yM.focus();return}clearTimeout(KY.tm);kyCoz();yDet.hidden=false;yOnz.hidden=true};
 yM.addEventListener('input',()=>{yBoy();if(!yM.value.trim()&&!yDet.hidden&&!yKu.value&&!yKi.value){yDet.hidden=true;yOnz.hidden=false}});
