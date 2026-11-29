@@ -1,4 +1,4 @@
-# VelamedBayi – Bayi Sorumluluk Haritası
+# VelamedBayi – Velamed (saha, CRM, cihaz ve pano uygulaması)
 
 Velamed'in bayi/il sorumluluk haritası ve iş panosu. Kullanıcı arayüzü ve tüm yazışmalar **Türkçe**.
 

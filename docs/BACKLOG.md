@@ -34,7 +34,7 @@
 | B-201 | Mobilde hızlı faaliyet kaydı ekranı | ☐ |
 | B-202 | Yönetici dashboard'u (ürün × kurum × aşama) | ✔ 2026-11-29 |
 | B-203 | JS'yi modüllere bölmek (`js/*.js`) | ☐ |
-| B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ☐ kullanıcı kararı |
+| B-204 | Uygulama adı: "Bayi Sorumluluk Haritası" → kapsamı yansıtan ad | ✔ 2026-11-29: "Velamed" |
 | B-205 | Fırsat pipeline'ı, teklif, ihale ve şartname takibi | ✔ 2026-11-29 (kart içi fırsat alanları) |
 | B-206 | PWA: ana ekrana ekleme, çevrimdışı okuma, zayıf bağlantıda kayıt (16 PWA/Mobil) | ✔ 2026-11-29 |
 | B-207 | Pano aramasında aksansız arama (`isik` → `Işık`): visible() norm kullanmıyor | ✔ bulut oturumu 3 |
