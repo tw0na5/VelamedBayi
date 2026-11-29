@@ -167,3 +167,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Çakışma kontrolü temiz. main (376a9eb) güncel; UYGULANMADI notlu migration yok.
 - Kalan işler kullanıcı kararı/onayı ister, bu yüzden yeni geliştirme yapılmadı: B-208 (kural kararı), B-213 (kullanıcı onaylı birleştirme), B-214 (davranış değişikliği), B-204 (ad), B-300/301 (ücretli API), B-005 (panel). B-210 kalanı (`ham_metin` select kısıtı) pano/harita/kayıt tarafından kullanıldığı için düşük getirili ve riskli bulundu.
 - Sonraki: kullanıcı B-208/B-213/B-214 için karar versin; ya da B-202 (yönetici dashboard) başlatılabilir.
+
+## Bulut oturumu 2026-11-29 (branch `gelistirme/iterasyon-10`) — bekleme, kod değişmedi
+- Çakışma kontrolü temiz (90 dk içinde commit yok). main (376a9eb) güncel; UYGULANMADI notlu migration yok. Önceki oturumdan sonra yeni kullanıcı kararı yok.
+- Yeni geliştirme yapılmadı: kalan işler (B-208, B-213, B-214, B-204, B-300/301, B-005, B-007 audit silme) karar/onay ister. Ajan çağrılmadı.
+- Sonraki: kullanıcı karar versin; yoksa B-202 (yönetici dashboard) ya da B-206 (PWA) başlatılabilir.
