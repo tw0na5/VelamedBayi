@@ -2,6 +2,7 @@
 <html lang="tr"><head>
 <title>Bayi Sorumluluk Haritası</title>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1f6fd1"><link rel="apple-touch-icon" href="/ikonlar/ikon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
 <style>
 /* Harita solda, detay paneli sağda; dar ekranda alt alta */
@@ -487,7 +488,7 @@ rf.hidden=true;lf.hidden=false;start(r.data.session)};
 lf.onsubmit=async e=>{e.preventDefault();lerr.textContent='';const u=norm(lu.value);
 const {data,error}=await sb.auth.signInWithPassword({email:u.includes('@')?u:u+DOMAIN,password:lp.value});
 if(error){lerr.textContent='Kullanıcı adı veya şifre hatalı.';return}start(data.session)};
-out.onclick=async()=>{await sb.auth.signOut();location.reload()};
+out.onclick=async()=>{await sb.auth.signOut();try{const w=navigator.serviceWorker&&navigator.serviceWorker.controller;w&&w.postMessage('temizle');await Promise.all((await caches.keys()).map(k=>caches.delete(k)))}catch(e){}location.reload()};
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
 paint();sb.auth.getSession().then(({data})=>start(data.session));
 </script>
@@ -495,4 +496,5 @@ paint();sb.auth.getSession().then(({data})=>start(data.session));
 <script src="js/cihaz.js"></script><script src="js/stok.js"></script>
 <script src="js/rapor.js"></script>
 <script src="js/pano.js"></script><script src="js/harita.js"></script><script src="js/oneri.js"></script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body></html>

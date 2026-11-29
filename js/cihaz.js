@@ -3,7 +3,7 @@
 const CH={},CDR={ofiste:'Ofiste',demoda:'Demoda',sahada_kullanimda:'Sahada',satildi:'Satıldı',serviste:'Serviste',bilinmiyor:'Bilinmiyor'},
 CPT={monitor:'Monitör',modul:'Modül',kanal_kablosu:'Kanal kablosu',guc_kablosu:'Güç kablosu',modul_kablosu:'Modül kablosu',parmak_probu:'Parmak probu',buyuk_cihaz:'Ana cihaz',kucuk_cihaz:'Küçük cihaz',kamera_kolu:'Kamera kolu',diger:'Diğer'},
 CPO=Object.keys(CPT),CF={u:'',d:'',q:'',dg:false,dw:false},cAc=new Set(),cKp=new Set();
-let CA=null,caErr='',cS=null,cEd=null,cKu=null,cKd=false,cHq=0,cRt=0,cQt=0;
+let CA=null,caErr='',cS=null,cEd=null,cKu=null,cKd=false,cHq=0,cRt=0,cQt=0,cAr=true;// cAr: arsiv_tarihi sütunu var (migration 013); yoksa eski davranış (gerçek silme)
 const sNo=s=>norm(String(s||'')).replace(/[^a-z0-9]/g,''),cE=s=>esc(String(s??'')),cInv=()=>{cS=null},
 cPo=(a,b)=>CPO.indexOf(a.parca_tipi)-CPO.indexOf(b.parca_tipi)||String(a.seri_no||'').localeCompare(String(b.seri_no||''),'tr',{numeric:true}),
 cKok=c=>{let x=c,i=0;while(x.ust_id&&CH[x.ust_id]&&i++<10)x=CH[x.ust_id];return x},
@@ -132,14 +132,17 @@ const A=data||[],I=A.filter(h=>h.aciklama==='ilk kayıt'),L=A.filter(h=>h.acikla
 const ku=k=>k?cKuA(k)||'kayıtlı olmayan kurum':'kurum yok',du=d=>CDR[d]||d||'—';
 cfH.innerHTML=L.length?L.map(h=>`<div class="fti"><div class="meta"><span>${h.tarih?new Date(h.tarih).toLocaleString('tr-TR'):''}</span>${h.aciklama?`<span class="pill">${cE(h.aciklama)}</span>`:''}</div><div class="ftx">${h.eski_durum!=null&&h.eski_durum!==h.yeni_durum?cE(du(h.eski_durum))+' → ':''}${cE(du(h.yeni_durum))}${h.eski_kurum_id!==h.yeni_kurum_id&&h.eski_durum!=null?' · '+cE(ku(h.eski_kurum_id))+' → '+cE(ku(h.yeni_kurum_id)):' · '+cE(ku(h.yeni_kurum_id))}</div>${h.konum_notu?`<div class="stats ftx">${cE(h.konum_notu)}</div>`:''}</div>`).join('')+(A.length>=200?'<span class="stats">Son 200 hareket gösteriliyor.</span>':''):'<div class="durum bos">Hareket kaydı yok.</div>'}
 // Yükleme: 1000 satır sınırı nedeniyle sayfalı (range), en çok 20 sayfa
-async function loadCh(){const A=[];let e=null;for(let i=0;i<20;i++){const {data,error}=await sb.from('cihazlar').select('*').order('id').range(i*1000,i*1000+999);if(error){e=error;break}A.push(...data);if(data.length<1000)break}
+// Arşivdekiler (arsiv_tarihi dolu) yüklenmez; sütun yoksa (eski şema) filtresiz yüklenir
+const cNoAr=e=>e&&(e.code==='42703'||/arsiv_tarihi/.test(e.message||''));
+async function loadCh(){const A=[];let e=null;for(let i=0;i<20;i++){let q=sb.from('cihazlar').select('*');if(cAr)q=q.is('arsiv_tarihi',null);const {data,error}=await q.order('id').range(i*1000,i*1000+999);
+if(error){if(cAr&&cNoAr(error)){cAr=false;A.length=0;i=-1;continue}e=error;break}A.push(...data);if(data.length<1000)break}
 if(e){CA=false;const yok=e.code==='PGRST205'||e.code==='42P01'||/schema cache|does not exist/i.test(e.message||'');caErr=yok?'Cihaz kayıtları bu veritabanında yok.':'Cihazlar alınamadı: '+e.message;
 tCihaz.hidden=yok;if(yok&&!vCihaz.hidden)show('map');else if(!yok&&location.hash==='#cihaz'&&vCihaz.hidden)show('cihaz');else cRen();ilKart();return}
 Object.keys(CH).forEach(k=>delete CH[k]);A.forEach(c=>CH[c.id]=c);cInv();CA=true;tCihaz.hidden=false;if(!vCihaz.hidden)cRen();else if(location.hash==='#cihaz')show('cihaz');ilKart()}
 sb.channel('cihazlar').on('postgres_changes',{event:'*',schema:'public',table:'cihazlar'},p=>{if(CA!==true)return;const x=p.new&&p.new.id?p.new:p.old;
-if(p.eventType==='DELETE')delete CH[p.old.id];else CH[p.new.id]=p.new;cInv();clearTimeout(cRt);cRt=setTimeout(()=>{cRen();ilKart();if(cDlg.open&&cEd){const s=cSets().by[cEd];if(!s){cfErr.textContent='Bu cihaz başka bir ekranda silindi ya da başka bir cihaza bağlandı.';return}cDgD(s);cPL(s);if(s.p.some(c=>c.id===x.id))cHis(cEd)}},200)}).subscribe();
+if(p.eventType==='DELETE'||p.new.arsiv_tarihi)delete CH[x.id];else CH[p.new.id]=p.new;cInv();clearTimeout(cRt);cRt=setTimeout(()=>{cRen();ilKart();if(cDlg.open&&cEd){const s=cSets().by[cEd];if(!s){cfErr.textContent='Bu cihaz başka bir ekranda listeden kaldırıldı ya da başka bir cihaza bağlandı.';return}cDgD(s);cPL(s);if(s.p.some(c=>c.id===x.id))cHis(cEd)}},200)}).subscribe();
 tCihaz.onclick=()=>show('cihaz');addEventListener('hashchange',()=>{if(location.hash==='#cihaz'&&vCihaz.hidden)show('cihaz')});
-// Ekle / Kaldır. Ekle: yalnız ana kayıt (parça eklenmez), kaynak='manuel'; aynı ürün+seri no istemcide uyarılır (indeks tekil değil). Kaldır: tek onaylı gerçek silme (bağlı parçalar dahil), 10 sn Geri al (aynı id'lerle).
+// Ekle / Kaldır. Ekle: yalnız ana kayıt (parça eklenmez), kaynak='manuel'; aynı ürün+seri no istemcide uyarılır (indeks tekil değil). Kaldır: arşive alma (eski şemada gerçek silme), 10 sn Geri al; arşivdeki seri no eklenirken geri getirme önerilir.
 const CUR=['Casibrain BR-100','Narcotrend','SafeLM Videoskop','Nutrivent','Ağrı monitörü'],cW1=u=>norm(u).split(/\s+/)[0];let cnKu=null,cnDup=null,cUn=null,cGu=null;
 cSt.insertAdjacentHTML('beforebegin','<button class="b p" type="button" id="cAdB" hidden>+ Cihaz ekle</button>');
 cfX.parentNode.insertAdjacentHTML('afterbegin','<button class="b" type="button" id="cfRm">Kaldır</button>');
@@ -160,18 +163,28 @@ cnF.onsubmit=async e=>{e.preventDefault();const u=cnUv(),sn=cnS.value.trim();cnE
 if(!u){cnErr.textContent='Ürün adını yazın.';return}if(!sn){cnErr.textContent='Seri no gerekli.';return}if(cnK.value.trim()&&!cnKu){cnErr.textContent='Kurumu listeden seçin ya da alanı boşaltın.';return}
 const d=Object.values(CH).find(c=>norm(c.urun)===norm(u)&&sNo(c.seri_no)===sNo(sn));
 if(d&&cnDup!==d.id){cnDup=d.id;cnW.innerHTML=`Bu ürün ve seri no ile kayıt zaten var: <b>${cE(d.urun+' · '+cPn(d))}</b> · ${cE(CDR[d.durum]||d.durum)}${d.kurum_id?' · '+cE(cKuA(d.kurum_id)||'kayıtlı olmayan kurum'):''} <button class="b" type="button" data-k="${cE(cKok(d).id)}">Mevcut kaydı aç</button> Yine de eklemek için tekrar "Ekle"ye basın.`;cnW.hidden=false;return}
+if(cAr){cnSv.disabled=true;const q=await sb.from('cihazlar').select('*').not('arsiv_tarihi','is',null).limit(1000);cnSv.disabled=false;const A=q.data||[],a=!q.error&&A.find(c=>!c.ust_id&&norm(c.urun)===norm(u)&&sNo(c.seri_no)===sNo(sn));
+if(a&&confirm(`Bu seri no arşivde var — geri getirilsin mi?\n${a.urun} ${a.seri_no} (${CDR[a.durum]||a.durum})\n\nTamam: arşivdeki kayıt bağlı parçalarıyla geri gelir. İptal: yeni kayıt açılır.`)){cnSv.disabled=true;const ids=[a.id,...A.filter(c=>c.ust_id===a.id).map(c=>c.id)],er=await cGeri(ids);cnSv.disabled=false;
+if(er){cnErr.textContent='Geri getirilemedi: '+er;return}cnDlg.close();cMsgS(a.urun+' '+a.seri_no+' arşivden geri getirildi.');return}}
 const r={urun:u,parca_tipi:cnTp(u),seri_no:sn,lot:cnL.value.trim()||null,durum:cnD.value,kurum_id:cnKu,sorumlu:cnSo.value||null,notlar:cnN.value.trim()||null,kaynak:'manuel'};
 cnSv.disabled=true;const {data,error}=await sb.from('cihazlar').insert(r).select().single();cnSv.disabled=false;if(error){cnErr.textContent='Eklenemedi: '+cMsg(error);return}
 CH[data.id]=data;cInv();cnDlg.close();cRen();ilKart();cMsgS(data.urun+' '+data.seri_no+' eklendi.')};
-cfRm.onclick=async()=>{const s=cSets().by[cEd];if(!s)return;const h=s.h,ad=h.urun+' '+(h.seri_no||'(seri no yok)');if(!confirm(ad+' listeden kaldırılsın mı?\n\nCihazın hareket geçmişi ve işlere bağlantısı da silinir; Geri al bunları geri getirmez.'))return;
+// Kaldır: arşive alma (arsiv_tarihi=şimdi, tüm set tek update; geçmiş korunur, tetikleyici hareket yazar). Eski şemada (sütun yok) gerçek silme.
+cfRm.onclick=async()=>{const s=cSets().by[cEd];if(!s)return;const h=s.h,ad=h.urun+' '+(h.seri_no||'(seri no yok)');
+if(!confirm(cAr?ad+' listeden kaldırılsın mı?':ad+' listeden kaldırılsın mı?\n\nCihazın hareket geçmişi ve işlere bağlantısı da silinir; Geri al bunları geri getirmez.'))return;
 cfRm.disabled=true;cfErr.textContent='';const R=s.p.map(x=>Object.assign({},x)),D=[];let er='';
-for(const x of [...s.p].reverse()){const {data,error}=await sb.from('cihazlar').delete().eq('id',x.id).select();if(error){er=cMsg(error);break}if(Array.isArray(data)&&!data.length){er='kayıt silinemedi (yetki ya da zaten silinmiş)';break}D.push(x.id)}
-D.forEach(id=>delete CH[id]);cInv();cfRm.disabled=false;const U=R.filter(x=>D.includes(x.id));
+if(cAr){const ids=s.p.map(x=>x.id),{data,error}=await sb.from('cihazlar').update({arsiv_tarihi:new Date().toISOString()}).in('id',ids).select();
+if(error)er=cMsg(error);else{(data||[]).forEach(c=>D.push(c.id));if(!D.length)er='kayıt kaldırılamadı (yetki ya da zaten kaldırılmış)';else if(D.length<ids.length)er=`bağlı kayıtlardan ${ids.length-D.length} tanesi kaldırılamadı`}}
+else for(const x of [...s.p].reverse()){const {data,error}=await sb.from('cihazlar').delete().eq('id',x.id).select();if(error){er=cMsg(error);break}if(Array.isArray(data)&&!data.length){er='kayıt silinemedi (yetki ya da zaten silinmiş)';break}D.push(x.id)}
+D.forEach(id=>delete CH[id]);cInv();cfRm.disabled=false;const U=cAr?{a:1,ids:D}:R.filter(x=>D.includes(x.id));
 if(er){cRen();ilKart();if(CH[h.id])cfErr.textContent=(D.length?'Kısmen kaldırıldı. ':'')+'Kaldırılamadı: '+er;else{cDlg.close();cMsgS('Kısmen kaldırıldı: '+er,U)}return}
 cDlg.close();cRen();ilKart();cMsgS(ad+' listeden kaldırıldı.',U)};
-// Geri al: önce kök(ler), sonra bağlı parçalar aynı id ve alanlarla; hareket geçmişi (cascade) geri gelmez, yeni "ilk kayıt" ile başlar
-cGu=async()=>{const u=cUn;if(!u)return;cUn=null;const P=u.filter(x=>!x.ust_id||!u.some(y=>y.id===x.ust_id)),C=u.filter(x=>!P.includes(x));let er='';
-for(const g of [P,C])if(g.length&&!er){const {data,error}=await sb.from('cihazlar').insert(g).select();if(error)er=cMsg(error);else(data&&data.length?data:g).forEach(c=>CH[c.id]=c)}
+// Arşivden geri getir (aynı id'ler, arsiv_tarihi=null); dönen satırlar önbelleğe
+async function cGeri(ids){const {data,error}=await sb.from('cihazlar').update({arsiv_tarihi:null}).in('id',ids).select();if(error)return cMsg(error);
+(data||[]).forEach(c=>CH[c.id]=c);cInv();cRen();ilKart();return!data||!data.length?'kayıt bulunamadı (yetki ya da kalıcı silinmiş)':data.length<ids.length?`${ids.length-data.length} bağlı kayıt geri getirilemedi`:''}
+// Geri al: arşiv modunda aynı id'ler arşivden çıkar. Eski şemada önce kök(ler), sonra bağlı parçalar aynı id ve alanlarla insert edilir
+cGu=async()=>{const u=cUn;if(!u)return;cUn=null;let er='';if(u.a)er=await cGeri(u.ids);else{const P=u.filter(x=>!x.ust_id||!u.some(y=>y.id===x.ust_id)),C=u.filter(x=>!P.includes(x));
+for(const g of [P,C])if(g.length&&!er){const {data,error}=await sb.from('cihazlar').insert(g).select();if(error)er=cMsg(error);else(data&&data.length?data:g).forEach(c=>CH[c.id]=c)}}
 cInv();cRen();ilKart();cMsgS(er?'Geri alınamadı: '+er:'Geri alındı.')};
 // start() bu dosya yüklenmeden çalışmış olabilir
 if(me.textContent)loadCh()

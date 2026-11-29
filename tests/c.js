@@ -42,7 +42,7 @@ cfOk.click();await w(80);ok(CH.m4.dogrulama_gerekli===false&&J(__in.ids)===J(['m
 show('map');sel('Ankara');kuAc='k3';ilKur();ok(/Bu kurumdaki cihazlar/.test(kurs.textContent)&&/Monitör BR-1002/.test(kurs.textContent)&&/Monitör BR-1003/.test(kurs.textContent)&&!/parça/.test(kurs.textContent),'kurum panelinde cihazlar: '+kurs.textContent.slice(0,200));
 const r=[...kurs.querySelectorAll('.krow')].find(x=>/BR-1003/.test(x.textContent));r.click();ok(!vCihaz.hidden&&cL.querySelector('[data-o="m3"]').getAttribute('aria-expanded')==='true','kurumdan sete gidildi');
 // hata durumu: tekrar dene
-const of=sb.from;sb.from=t=>t==='cihazlar'?{select:()=>({order:()=>({range:()=>Promise.resolve({error:{message:'ağ hatası'}})})})}:of(t);await loadCh();ok(!cYok.hidden&&/ağ hatası/.test(cYok.textContent)&&!tCihaz.hidden,'genel hata: mesaj + sekme acik');
+const of=sb.from;sb.from=t=>{if(t!=='cihazlar')return of(t);const o={select:()=>o,is:()=>o,order:()=>o,range:()=>Promise.resolve({error:{message:'ağ hatası'}})};return o};await loadCh();ok(!cYok.hidden&&/ağ hatası/.test(cYok.textContent)&&!tCihaz.hidden,'genel hata: mesaj + sekme acik');
 sb.from=of;cYok.querySelector("[data-re]").click();await w(80);ok(CA===true&&cYok.hidden&&rows().length===6,'tekrar dene yukledi');
 // karışık durumlu set (bir parça serviste): yalnız değişen alan yazılır, parçalar korunur
 DB.cihazlar.push({id:'s1',urun:'Casibrain BR-100',parca_tipi:'monitor',seri_no:'BR-2001',set_no:'9',durum:'ofiste',kurum_id:'k1',demo_bitis:'2026-12-01'},
@@ -65,10 +65,25 @@ const nC=DB.cihazlar.length;cAdB.click();cnU.value='Casibrain BR-100';cnU.onchan
 cnW.querySelector('[data-k="m1"]').click();ok(!cnDlg.open&&cL.querySelector('[data-o="m1"]').getAttribute('aria-expanded')==='true','mevcut kayit acildi');
 cAdB.click();cnU.value='SafeLM';cnU.onchange();ok(!cnTw.hidden,'SafeLM tip secimi');cnT.value='kamera_kolu';cnS.value='';cnF.requestSubmit();await w(30);ok(/Seri no/.test(cnErr.textContent)&&DB.cihazlar.length===nC,'seri no zorunlu');
 cnS.value='VS-77';cnF.requestSubmit();await w(80);ok(Object.values(CH).some(c=>c.seri_no==='VS-77'&&c.parca_tipi==='kamera_kolu'&&c.urun==='SafeLM'),'SafeLM tip kaydedildi');
-// kaldır: tek onay, bağlı parçalar da silinir; geri al aynı id'lerle
-window.confirm=m=>(cm=m,false);cOpen('m1');cfRm.click();await w(50);ok(/^Casibrain BR-100 BR-1001 listeden kaldırılsın mı\?\n\n.*Geri al bunları geri getirmez/.test(cm)&&CH.m1&&cDlg.open,'kaldir onayi red: dokunulmadi: '+cm);
-window.confirm=m=>(cm=m,true);cfRm.click();await w(100);ok(!CH.m1&&!CH.m1a&&!CH.m1b&&!DB.cihazlar.some(c=>/^m1/.test(c.id))&&!cDlg.open&&!rows().includes('m1')&&!tsG.hidden&&/kaldırıldı/.test(tsM.textContent),'set parcalariyla silindi, Geri al gorunur');
-tsG.click();await w(100);ok(CH.m1&&CH.m1a&&CH.m1a.ust_id==='m1'&&CH.m1b.lot==='L9'&&DB.cihazlar.filter(c=>/^m1/.test(c.id)).length===3&&rows().includes('m1')&&tsG.hidden&&/Geri alındı/.test(tsM.textContent),'geri alindi ayni id');
+// kaldır: arşive alma (tek update.in, tüm set); geri al aynı id'ler arsiv_tarihi=null
+window.confirm=m=>(cm=m,false);cOpen('m1');cfRm.click();await w(50);ok(cm==='Casibrain BR-100 BR-1001 listeden kaldırılsın mı?'&&CH.m1&&cDlg.open,'kaldir onayi red: dokunulmadi: '+cm);
+window.confirm=m=>(cm=m,true);const nD=DB.cihazlar.length;cfRm.click();await w(100);ok(!CH.m1&&!CH.m1a&&!CH.m1b&&DB.cihazlar.length===nD&&DB.cihazlar.filter(c=>/^m1/.test(c.id)).every(c=>c.arsiv_tarihi)&&J(__in.ids)===J(['m1','m1a','m1b'])&&!cDlg.open&&!rows().includes('m1')&&!tsG.hidden&&/kaldırıldı/.test(tsM.textContent),'set arsive alindi (silinmedi), Geri al gorunur');
+await loadCh();ok(!CH.m1&&__sel.includes('cihazlar'),'arsivdekiler yuklenmez');
+tsG.click();await w(100);ok(CH.m1&&CH.m1a&&CH.m1a.ust_id==='m1'&&CH.m1b.lot==='L9'&&__in.r.arsiv_tarihi===null&&DB.cihazlar.filter(c=>/^m1/.test(c.id)&&!c.arsiv_tarihi).length===3&&rows().includes('m1')&&tsG.hidden&&/Geri alındı/.test(tsM.textContent),'geri alindi ayni id (arsiv_tarihi null)');
+// kısmi arşiv: bir parça yetkisiz (mock'ta yok) → kısmi mesaj
+const sv=DB.cihazlar.find(c=>c.id==='m1b');DB.cihazlar=DB.cihazlar.filter(c=>c!==sv);cOpen('m1');cfRm.click();await w(100);ok(/Kısmen kaldırıldı/.test(tsM.textContent)&&!CH.m1,'kismi arsiv mesaji: '+tsM.textContent);DB.cihazlar.push(sv);tsG.click();await w(100);ok(CH.m1&&CH.m1a,'kismi geri alindi');
+// realtime: arşive alınan kayıt çıkar, null'a dönen eklenir
+__rt.cihazlar({eventType:'UPDATE',new:Object.assign({},CH.v1,{arsiv_tarihi:'2026-11-29T10:00:00Z'}),old:{id:'v1'}});await w(300);ok(!CH.v1&&!rows().includes('v1'),'realtime arsiv: listeden cikti');
+__rt.cihazlar({eventType:'UPDATE',new:Object.assign({},DB.cihazlar.find(c=>c.id==='v1'),{arsiv_tarihi:null}),old:{id:'v1'}});await w(300);ok(CH.v1&&rows().includes('v1'),'realtime geri alma: listeye dondu');
+// arşivdeki seri no eklenirken: geri getir (yeni kayıt açılmaz) / iptal: yeni kayıt
+DB.cihazlar.filter(c=>/^m3/.test(c.id)).forEach(c=>c.arsiv_tarihi='2026-11-01T00:00:00Z');DB.cihazlar.push({id:'m3a',urun:'Casibrain BR-100',parca_tipi:'modul',seri_no:'MD-3',ust_id:'m3',durum:'ofiste',arsiv_tarihi:'2026-11-01T00:00:00Z'});await loadCh();ok(!CH.m3&&!CH.m3a,'m3 arsivde');
+const nA=DB.cihazlar.length;window.confirm=m=>(cm=m,true);cAdB.click();cnU.value='Casibrain BR-100';cnU.onchange();cnS.value='br1003';cnF.requestSubmit();await w(150);
+ok(/^Bu seri no arşivde var — geri getirilsin mi\?/.test(cm)&&DB.cihazlar.length===nA&&CH.m3&&CH.m3a&&!DB.cihazlar.find(c=>c.id==='m3').arsiv_tarihi&&J(__in.ids)===J(['m3','m3a'])&&!cnDlg.open&&/arşivden geri getirildi/.test(tsM.textContent),'arsivdeki seri no geri getirildi: '+cm);
+DB.cihazlar.find(c=>c.id==='m3a').arsiv_tarihi='2026-11-01';delete CH.m3a;cInv();DB.cihazlar.push({id:'z9',urun:'Casibrain BR-100',parca_tipi:'monitor',seri_no:'BR-7777',durum:'ofiste',arsiv_tarihi:'2026-11-01'});
+window.confirm=m=>(cm=m,false);cAdB.click();cnU.value='Casibrain BR-100';cnU.onchange();cnS.value='BR-7777';cnF.requestSubmit();await w(150);ok(DB.cihazlar.length===nA+2&&Object.values(CH).some(c=>c.seri_no==='BR-7777'&&c.id!=='z9')&&!CH.z9,'iptal: yeni kayit acildi');
+// eski şema: arsiv_tarihi sütunu yok → filtresiz yükle, kaldır gerçek silme
+const of2=sb.from;sb.from=t=>{const b=of2(t);if(t!=='cihazlar')return b;const i=b.is;b.is=()=>({order:()=>({range:()=>Promise.resolve({error:{code:'42703',message:'column cihazlar.arsiv_tarihi does not exist'}})})});return b};
+await loadCh();ok(cAr===false&&CA===true&&CH.z9,'sutun yok: filtresiz yuklendi');sb.from=of2;cOpen('z9');window.confirm=m=>(cm=m,true);cfRm.click();await w(100);ok(/Geri al bunları geri getirmez/.test(cm)&&!DB.cihazlar.some(c=>c.id==='z9')&&!CH.z9,'eski sema: gercek silme');cAr=true;await loadCh();
 // Hoca adı (cihazlar.kisi_id → kisiler.ad): cihaz satırı, kurum paneli, arama; kişi yoksa gösterilmez
 CH.m2.kisi_id='p2';CH.m3.kisi_id='pYok';cInv();show('cihaz');cQ.value='';CF.q='';cRen();const r2=cL.querySelector('.cr[data-id="m2"] .crt'),r3=cL.querySelector('.cr[data-id="m3"] .crt');ok(r2&&/ · Hija Yılmaz/.test(r2.textContent),'cihaz satirinda hoca: '+(r2&&r2.textContent));ok(r3&&!/pYok|undefined/.test(r3.textContent),'kisi yoksa hoca gosterilmez');
 CF.q='hija';cRen();ok(rows().join()==='m2','hoca adiyla arama');CF.q='';cRen();const kc=chKur('k3');ok(/BR-1002 · Hija Yılmaz/.test(kc.textContent),'kurum panelinde hoca: '+kc.textContent);
