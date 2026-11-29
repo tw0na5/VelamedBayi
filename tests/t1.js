@@ -4,7 +4,7 @@ try{await w(400);const sy=t=>{const s=t._say;return s&&!s.hidden?s.textContent:'
 if(MODE==='old'){ok(FA===false,'eski sema FA=false');ok(typeof kvH==='function'&&kvH('12345678901'),'kvH eski semada da var');
 ty(kA,'x'.repeat(8500));ok(/Kalan karakter: 1\.500/.test(sy(kA)),'kart aciklama sayaci '+sy(kA));ty(kA,'');ok(!sy(kA),'kisa metinde sayac gizli')}
 else{const c={KU,KI,now:new Date(2026,10,25)},tr=s=>coz(s,c).tur;
-ok(tr("Ege Klinik'e cihazı bıraktım")==='teslim','biraktim teslim');ok(tr('Monitör depoya bırakıldı')==='teslim','birakildi teslim');ok(tr('Cihaz teslim ettim')==='teslim','teslim ettim');ok(tr('Ege Klinik monitör verildi')==='teslim','verildi teslim');
+ok(tr("Ege Klinik'e cihazı bıraktım")==='teslim','biraktim teslim');ok(tr('Monitör depoya bırakıldı')==='teslim','birakildi teslim');ok(tr('Cihaz teslim ettim')==='teslim','teslim ettim');ok(tr('Ege Klinik monitör verildi')==='teslim','verildi teslim');ok(tr('Bilkent 2 sensör bıraktım')==='teslim','sensor biraktim teslim');['Dr. X hocaya broşür bıraktım','kartvizit bıraktım','mesaj bıraktım','bilgisi verildi','haber verildi','söz verildi'].forEach(s=>ok(tr(s)!=='teslim','teslim degil: '+s+' → '+tr(s)));
 ok(tr('Bilkent teklif verildi')!=='teslim'&&tr('Bilkent eğitim verildi')==='egitim','teklif/egitim verildi teslim degil '+tr('Bilkent teklif verildi'));
 ok(kvH('TC 12345678901')&&kvH('tel 0532 123 45 67')&&kvH('5321234567')&&kvH('hastaya bağlandı')&&kvH('Yatak no 12')&&kvH('protokol numarası 55'),'kvkk desenleri yakalanir');
 ok(!kvH("Bilkent Şehir Hastanesi'nde demo")&&!kvH('15.03.2026 12.30 ziyaret')&&!kvH('250.000 TL teklif')&&!kvH('',null),'kvkk yanlis pozitif yok');

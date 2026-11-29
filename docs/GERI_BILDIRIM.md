@@ -75,3 +75,4 @@
 - **Tur 1 (küçük, ikisinin ortak ağrısı):** kurumsuz kayıt (ofis/depo/imza), telefonda yatay taşma, elle kayıtta KVKK uyarısı (TC no, telefon, "hasta"), raporu kopyala/paylaş (WhatsApp metni), "bıraktım/bırakıldı" → teslim, not uzunluğu sayacı.
 - **Tur 2 (orta):** çok satırlı yapıştırma → her satır ayrı kart (önizlemeli); aynı kurum aynı gün çift kayıt uyarısı + "birlikte gidilen" (faaliyet ekip alanı).
 - **Tur 3 (orta-büyük):** kayda birden çok hoca (faaliyet_kisileri arayüzü), demo kartına cihaz bağlama ve cihaz el değiştirme geçmişi, stokta birim, sensör stoku.
+- **Tur 1 tamam (2026-11-30):** kurumsuz kayıt, elle kayıtta KVKK uyarısı, rapor kopyala/paylaş, teslim tanıma (yalnız nesne bağlamıyla: "cihaz/sensör/numune… bıraktım"; "broşür bıraktım", "bilgi verildi" teslim sayılmaz), not karakter sayacı. Telefonda yatay taşma gerçek 375 px'te ölçüldü: yok (simülasyondaki taşma headless pencere kaynaklı); kalıcı test eklendi.
