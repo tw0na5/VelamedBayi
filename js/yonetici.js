@@ -19,13 +19,14 @@ M0=ymd(new Date(o.getFullYear(),o.getMonth()-11,1,12)),P={},T={},U={},KS={},MS={
 [...S,...(k?[]:[''])].forEach(s=>P[s]={s,g:0,a:0,gc:0,ku:new Set(),son:''});
 const kk=f=>oKk(KUc,f.kurum_id)||(f.kisi_id&&KIc[f.kisi_id]?oKk(KUc,KIc[f.kisi_id].kurum_id):null);
 const HU={};Object.keys(FAS).forEach(a=>HU[a]={a,n:0,t:0});const hv=Object.values(Fc).some(f=>'firsat_asama' in f);
-Object.values(Fc).forEach(f=>{const s=pSo(f.sorumlu),p=P[s],ok=!k||f.sorumlu===k;if(!ok&&!p)return;
+// Tur 3: kişi satırı ve kişi filtresi ekibi de sayar (sorumlu === X VEYA ekip ∋ X); toplamlar kayıt başına bir kez
+Object.values(Fc).forEach(f=>{const s=pSo(f.sorumlu),e=fEk(f),Ps=[...new Set([s,...e])].map(x=>P[x]).filter(Boolean),ok=!k||f.sorumlu===k||e.includes(k);if(!ok&&!Ps.length)return;
 // B-205 huni: fırsat tarihi = ihale > teklif > kart günü; kişi filtresi + dönem (açık aşamada ileri tarihli fırsat da sayılır: tarih ≥ dönem başı; kapalıda dönem içi); tutarsız fırsat adette sayılır, toplamda 0; iptal kart hariç
 if(ok&&HU[f.firsat_asama]&&f.durum!=='iptal'){const t=pTr(f.ihale_tarihi)||pTr(f.teklif_tarihi)||pTr(f.gerceklesen_tarih||f.planlanan_tarih||f.created_at);if(t&&t>=A&&(t<=Z||FAA.includes(f.firsat_asama))){const h=HU[f.firsat_asama];h.n++;h.t+=+f.tahmini_tutar||0}}
-if(f.durum==='gerceklesti'){const t=pTr(f.gerceklesen_tarih||f.created_at);if(!t)return;if(p&&t>p.son)p.son=t;if(!ok)return;if(t>=M0&&t<=bg)MS[t.slice(0,7)]=(MS[t.slice(0,7)]||0)+1;if(t<A||t>Z)return;
-const r=kk(f);g++;if(p){p.g++;if(r)p.ku.add(r)}if(r){ku.add(r);KS[r]=(KS[r]||0)+1}[f.kisi_id,...(FK[f.id]||[])].forEach(i=>{if(i&&KIc[i])ho.add(i)});
+if(f.durum==='gerceklesti'){const t=pTr(f.gerceklesen_tarih||f.created_at);if(!t)return;Ps.forEach(p=>{if(t>p.son)p.son=t});if(!ok)return;if(t>=M0&&t<=bg)MS[t.slice(0,7)]=(MS[t.slice(0,7)]||0)+1;if(t<A||t>Z)return;
+const r=kk(f);g++;Ps.forEach(p=>{p.g++;if(r)p.ku.add(r)});if(r){ku.add(r);KS[r]=(KS[r]||0)+1}[f.kisi_id,...(FK[f.id]||[])].forEach(i=>{if(i&&KIc[i])ho.add(i)});
 T[f.tur||'diger']=(T[f.tur||'diger']||0)+1;const L=f.urunler&&f.urunler.length?[...new Set(f.urunler)]:['_'];L.forEach(u=>U[u]=(U[u]||0)+1)}
-else if(f.durum==='planlandi'&&ok){const t=pT(f),l=!!t&&t<bg;ac++;if(l)gc++;if(p){p.a++;if(l)p.gc++}}});
+else if(f.durum==='planlandi'&&ok){const t=pT(f),l=!!t&&t<bg;ac++;if(l)gc++;Ps.forEach(p=>{p.a++;if(l)p.gc++})}});
 Object.values(CHc).forEach(h=>{if(h.durum==='demoda'&&yoCh(h,CHc)&&(!k||h.sorumlu===k))dm++});
 const srt=O=>Object.entries(O).sort((x,y)=>y[1]-x[1]||String(x[0]).localeCompare(String(y[0]),'tr')),Ms=[];for(let i=11;i>=0;i--){const d=new Date(o.getFullYear(),o.getMonth()-i,1,12),a=ymd(d).slice(0,7);Ms.push({a,ad:YAY[d.getMonth()]+(d.getMonth()===0||i===11?' '+String(d.getFullYear()).slice(2):''),n:MS[a]||0})}
 const HA=FAA.map(a=>HU[a]);

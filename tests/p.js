@@ -18,7 +18,8 @@ a10:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(-20,10),created_at:t(
 a11:{tur:'demo',durum:'iptal',planlanan_tarih:t(-15,9),created_at:t(-16,9),kurum_id:'k5',ozet:'iptal takip',takip_tarihi:g(-15),sorumlu:'Tuna'},
 a12:{tur:'ziyaret',durum:'gerceklesti',gerceklesen_tarih:t(-10,10),created_at:t(-10,10),kurum_id:'k6',ozet:'pazartesi takibi',takip_tarihi:g(0),sonraki_adim:'Pzt ara',sorumlu:'Hakan'}};
 Object.entries(X).forEach(([id,f])=>F[id]=Object.assign({id,urunler:[]},f));
-show('rapor');ok(!vRapor.hidden&&vMap.hidden&&location.hash==='#rapor','rapor ekrani acildi');
+show('rapor');ok(!vRapor.hidden&&vMap.hidden&&location.hash==='#rapor','rapor ekrani acildi');// Tur 3: filtre varsayılanı Ben; bu test Tüm sorumlular üzerinden
+ok(rpSo.value==='Tuna','rapor filtresi varsayilani Ben (Tuna)');rpSo.value='';rpSo.onchange();
 const V=rpVeri(m,''),ids=a=>a.map(f=>f.id).sort();
 ok(J(ids(V.H))===J(['a1','a2','a4','a5','a8','a9']),'hafta Pzt-Paz yerel (Paz 23:30 dahil, Pzt 00:30 haric, Pzt 01:00 dahil): '+J(ids(V.H)));
 ok(V.G.length===4&&V.P.length===1&&V.I.length===1&&V.ku===3,'ozet: 4 gerceklesen, 1 plan, 1 iptal, 3 kurum ('+[V.G.length,V.P.length,V.I.length,V.ku]+')');

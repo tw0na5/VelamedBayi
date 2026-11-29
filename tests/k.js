@@ -28,7 +28,7 @@ const c2={KU:Object.assign({},KU,{k7:{id:'k7',il:'İstanbul',ad:'Dr. Lütfi Kır
 const T2=(s,e)=>{let r;try{r=coz(s,c2)}catch(x){ok(0,'coz istisna: '+s+' '+x.message);return}const bad=Object.keys(e).filter(k=>J(r[k])!==J(e[k]));ok(!bad.length,'coz2: '+s+(bad.length?' | '+bad.map(k=>k+'='+J(r[k])+' beklenen '+J(e[k])).join(', '):''))};
 T2("15.03.2026 Bilkent demo yaptım",{kurum:['k3'],tur:'demo',durum:'gerceklesti',takip:''});
 T2("15/3 Bilkent'e gittim",{kurum:['k3'],durum:'gerceklesti',takip:''});T2("10 12 Bilkent ziyaret",{kurum:['k3'],takip:'2026-12-10'});
-T2("Mardin'de demo yapacağız",{tur:'demo',durum:'planlandi',plan:''});
+T2("Mardin'de demo yapacağız",{tur:'demo',durum:'planlandi',plan:'2026-11-26'}); // Tur 3: tarihsiz plan varsayılan yarın
 T2("Haftaya satın alma ile görüşeceğim",{tur:'satinalma_gorusmesi',durum:'planlandi',plan:'2026-12-02'});
 T2("Yarın Aydın Devlet'e gidilecek",{kurum:['k8'],kz:true,durum:'planlandi',plan:'2026-11-26'});
 T2("Salı günü Hacettepe'de demo yaptım",{kurum:['k9'],kz:false,tur:'demo',durum:'gerceklesti',takip:''});
@@ -52,7 +52,7 @@ ty(yM,'yarın Gazi hastanesine gideceğim');await w(450);ok(yKi.value==='Ahmet D
 yKay.click();await w(80);ok(__last.r.durum==='planlandi'&&__last.r.planlanan_tarih&&!('gerceklesen_tarih' in __last.r),'planli insert');
 kySifir();ty(yM,'Gazi hastanesine yarın gideceğim');await w(450);ok(!yKu.value&&yKuC.querySelector('[data-ku="k6"]'),'zayif kurum cip, atanmadi');
 kySifir();kyKi('p4',1);ty(yM,"Bilkent'te görüştüm");await w(450);ok(yKi.value==='Ahmet Demir'&&KY.ku==='k5','elle kisi otomatik kurumla silinmedi');
-kySifir();ty(yM,'Bilkent ile demo planla');await w(450);ok(!yPlT.hidden&&yPlT.value==='','planla tarihsiz bos');yKay.click();await w(50);ok(/Planlanan tarihi/.test(yErr.textContent),'tarihsiz plan engellendi');
+kySifir();ty(yM,'Bilkent ile demo planla');await w(450);ok(!yPlT.hidden&&yPlT.value===ymd(czD(new Date(),1))&&yPlT.classList.contains('oner'),'Tur 3: planla tarihsiz → varsayilan yarin (oneri)');ty(yPlT,'');yKay.click();await w(50);ok(/Planlanan tarihi/.test(yErr.textContent),'tarihsiz plan engellendi');
 kySifir();yS.value='Hakan';yS.dispatchEvent(new Event('change'));ty(yM,'Bilkent ziyaret yaptım');await w(450);yKay.click();await w(80);ok(yS.value==='Hakan','sorumlu elle secim korundu');
 ty(yM,'yeni taslak');yGeri.click();await w(50);ok(yM.value==='yeni taslak'&&/metni geri yüklenmedi/.test(yOkM.textContent),'dolu formda silinen metin bildirildi');ok(yM.maxLength===5000,'maxlength 5000');
 show('map');sel('Ankara');kuAc='k1';ilKur();ok(/Eski demo/.test(kurs.textContent)&&/Sonraki: Teklif/.test(kurs.textContent),'kurum zaman cizelgesi');

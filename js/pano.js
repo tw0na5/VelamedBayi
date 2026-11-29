@@ -12,7 +12,7 @@ pKu=f=>(KU[f.kurum_id]||{}).ad||'',pKi=f=>(KI[f.kisi_id]||{}).ad||'',pSo=s=>SOR.
 pBas=f=>{const t=(f.ozet||(f.ham_metin||'').split('\n')[0]||'').trim();return t?t.length>140?t.slice(0,140)+'…':t:FTUR[f.tur]||'Kart'},
 pAra=f=>norm([f.ozet,f.ham_metin,f.notlar,f.sonraki_adim,FAS[f.firsat_asama],f.rakip,(f.urunler||[]).join(' '),pKu(f),pKi(f),FTUR[f.tur]].filter(Boolean).join(' ')),
 pUc=u=>{const i=URN.indexOf(u);return'u'+(i<0?6:i)},
-pFl=f=>(!PN.ur||(f.urunler||[]).includes(PN.ur))&&(!PN.tu||f.tur===PN.tu)&&(!PN.ku||norm(pKu(f)).includes(PN.ku))&&(!PN.bn||f.sorumlu===ben()),
+pFl=f=>(!PN.ur||(f.urunler||[]).includes(PN.ur))&&(!PN.tu||f.tur===PN.tu)&&(!PN.ku||norm(pKu(f)).includes(PN.ku))&&(!PN.bn||fKim(f,ben())),
 pM=n=>(n||'').split(/\s*[;|]\s*|\n/).map(s=>s.trim()).filter(Boolean),pIz=(f,t)=>pM(f.dogrulama_notu).some(s=>s.startsWith('['+t)),
 pA=(f,t)=>{const r=new RegExp('^'+t+' aday[ıi]:\\s*(.+)$','i');for(const s of pM(f.dogrulama_notu)){const m=s.match(r);if(m)return m[1].trim()}return''},
 pIzE=(n,t,v)=>(n?n+'\n':'')+`[${t}: ${v?v+', ':''}${me.textContent||'?'}, ${ymd(new Date())}]`,
@@ -26,7 +26,7 @@ pIlU=(f,k)=>{const a=pA(f,'il'),u=KU[k||f.kurum_id];return!!a&&!!u&&norm(a)!==no
 pUy=f=>f.dogrulama_gerekli===true&&pAc(f),
 // Bu kartın sonraki adımı için açık takip kartı var mı (çift takip kartı engeli)
 pTkV=f=>!!f.sonraki_adim&&Object.values(F).some(g=>g.id!==f.id&&pAc(g)&&g.ozet===f.sonraki_adim.slice(0,140)&&(g.kurum_id||null)===(f.kurum_id||null)),
-PDL={ozet:'Özet',durum:'Durum',sorumlu:'Sorumlu',tur:'Tür',kurum_id:'Kurum',kisi_id:'Kişi',urunler:'Ürünler',planlanan_tarih:'Planlanan tarih',gerceklesen_tarih:'Gerçekleşen tarih',sonraki_adim:'Sonraki adım',takip_tarihi:'Takip tarihi',notlar:'Notlar',firsat_asama:'Fırsat aşaması',tahmini_tutar:'Tahmini tutar',teklif_tarihi:'Teklif tarihi',ihale_tarihi:'İhale tarihi',rakip:'Rakip',kayip_nedeni:'Kayıp nedeni'},
+PDL={ozet:'Özet',durum:'Durum',sorumlu:'Sorumlu',tur:'Tür',kurum_id:'Kurum',kisi_id:'Kişi',urunler:'Ürünler',planlanan_tarih:'Planlanan tarih',gerceklesen_tarih:'Gerçekleşen tarih',sonraki_adim:'Sonraki adım',takip_tarihi:'Takip tarihi',notlar:'Notlar',firsat_asama:'Fırsat aşaması',tahmini_tutar:'Tahmini tutar',teklif_tarihi:'Teklif tarihi',ihale_tarihi:'İhale tarihi',rakip:'Rakip',kayip_nedeni:'Kayıp nedeni',ekip:'Birlikte gidilen'},
 pV=(k,v)=>Array.isArray(v)?v.slice().sort().join('|'):k==='tahmini_tutar'?(v==null||v===''?null:+v):/tarih/.test(k)?pTr(v):v??null;
 // ---- Pano çizimi ----
 function pnRen(){clearTimeout(PN.tm);PN.tm=setTimeout(pnCiz,40)}
@@ -35,7 +35,7 @@ function pnCiz(){clearTimeout(PN.tm);if(vPano.hidden)return;
 vKayit.hidden=FA===false;if(FA!==true){pnC.innerHTML=FA===null?dur('yuk','Kartlar yükleniyor…'):dur('hata',faErr,faR());pnSt.textContent='';return}
 const ae=document.activeElement,fk=ae&&pnC.contains(ae)?ae.dataset.id?`[data-id="${ae.dataset.id}"]`:ae.dataset.t!=null?`[data-t="${ae.dataset.t}"]`:'':'';
 const b=ben();if(PN.so&&PN.bn&&b&&PN.so!==b){PN.bn=false;pnFb.checked=false;PN.bk=1}const q=PN.q,s30=ymd(czD(new Date(),-30)),S=[...(b?[b]:[]),...SOR.filter(s=>s!==b)],C={};S.forEach(s=>C[s]={a:[],k:[]});let na=0,ng=0,nq=0;
-Object.values(F).forEach(f=>{if(!pFl(f)||q&&!pAra(f).includes(q))return;const s=pSo(f.sorumlu),v=!PN.so||s===PN.so;C[s]=C[s]||{a:[],k:[]};if(q&&v)nq++;
+const X=PN.so||PN.bn&&b||'';Object.values(F).forEach(f=>{if(!pFl(f)||q&&!pAra(f).includes(q))return;let s=pSo(f.sorumlu);if(X&&s!==X&&fEk(f).includes(X))s=X;const v=!PN.so||s===PN.so;C[s]=C[s]||{a:[],k:[]};if(q&&v)nq++;
 if(pAc(f)){C[s].a.push(f);if(v){na++;if(pGr(f)==="gec")ng++}}else if(q||pB(f)>=s30)C[s].k.push(f)});
 const fr=document.createDocumentFragment();
 [...S,...(C['']?['']:[])].forEach(s=>{if(PN.bn&&b&&s!==b||PN.so&&s!==PN.so)return;const c=C[s],e=document.createElement('section'),ad=s||'Atanmamış';e.className='col pcol';e.dataset.s=s;e.setAttribute('aria-label',ad);
@@ -59,7 +59,7 @@ if(fk&&!pnDlg.open){const x=pnC.querySelector(fk);if(x)x.focus()}pdTaze();if(PN.
 const pFr=f=>{const a=f.firsat_asama;if(!FAS[a])return'';const t=fsTl(f.tahmini_tutar);return`<span class="pill fsr fs-${a}${FAA.includes(a)?'':' fsk'}" title="Fırsat: ${FAS[a]}${t?' · tahmini '+fsG(f.tahmini_tutar)+' TL':''}">${FAS[a]}${t?' · '+t:''}</span>`};
 function pnKart(f){const e=document.createElement('div'),a=pAc(f),g=a&&pGr(f),t=a?pT(f):pB(f),km=[pKu(f),pKi(f)].filter(Boolean).join(' · ');
 e.className='card pk'+(g==='gec'?' gec':'')+(a?'':' bit')+(PN.yeni===f.id?' yeni':'');e.dataset.id=f.id;e.tabIndex=0;e.setAttribute('role','button');e.draggable=true;
-e.innerHTML=`<div class="tt"></div>${km?'<div class="pkm"></div>':''}<div class="meta">${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}${f.tur&&f.tur!=='ziyaret'?`<span>${esc(FTUR[f.tur]||f.tur)}</span>`:''}${t?`<span class="pill${g==='gec'?' late':g==='bug'?' today':''}">${a?'':'✓ '}${fmt(t)}</span>`:''}${f.durum==='iptal'?'<span class="pill">İptal</span>':''}${pFr(f)}${pUy(f)?'<span class="pill dgr pkw" title="Kontrol gerekli: öneri bekliyor" aria-label="Kontrol gerekli">⚠</span>':''}</div>${a?'<button type="button" class="pkok" title="Tamamlandı olarak işaretle" aria-label="Tamamlandı">✓</button>':''}`;
+e.innerHTML=`<div class="tt"></div>${km?'<div class="pkm"></div>':''}<div class="meta">${(f.urunler||[]).map(u=>`<span class="uc ${pUc(u)}">${esc(URL_[u]||u)}</span>`).join('')}${f.tur&&f.tur!=='ziyaret'?`<span>${esc(FTUR[f.tur]||f.tur)}</span>`:''}${t?`<span class="pill${g==='gec'?' late':g==='bug'?' today':''}">${a?'':'✓ '}${fmt(t)}</span>`:''}${f.durum==='iptal'?'<span class="pill">İptal</span>':''}${pFr(f)}${fEk(f).map(x=>`<span class="pek" title="Birlikte: ${esc(x)}">+${esc(x)}</span>`).join('')}${pUy(f)?'<span class="pill dgr pkw" title="Kontrol gerekli: öneri bekliyor" aria-label="Kontrol gerekli">⚠</span>':''}</div>${a?'<button type="button" class="pkok" title="Tamamlandı olarak işaretle" aria-label="Tamamlandı">✓</button>':''}`;
 e.querySelector('.tt').textContent=pBas(f);if(km)e.querySelector('.pkm').textContent=km;
 e.onclick=ev=>{if(ev.target.closest('.pkok')){ev.stopPropagation();pnTm(f.id);return}pnAc(f.id)};e.onkeydown=k=>{if(k.target===e&&(k.key==='Enter'||k.key===' ')){k.preventDefault();pnAc(f.id)}};
 e.ondragstart=ev=>{PN.dr=f.id;e.classList.add('drag');ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',f.id)}catch(_){}};
@@ -97,10 +97,10 @@ const pnFo=()=>{PN.ur=pnFu.value;PN.tu=pnFt.value;PN.ku=norm(pnFk.value);if(pnFb
 pnFx.onclick=()=>{pnFu.value=pnFt.value=pnFk.value='';pnFb.checked=false;PN.so='';pnFo()};
 // B-202: yönetici panelinden "yalnız bu kişi" (PN.so); çip tıklanınca kalkar
 pnSo.onclick=()=>{PN.so='';PN.bk=0;pnCiz()};
-// ---- Yazıp ekle: kayit.js formu; Enter → önizleme (coz), ikinci Enter/Kaydet → ekle ----
+// ---- Yazıp ekle: kayit.js formu; Enter → önizleme (coz), ikinci Enter/Kaydet → ekle. Tur 3: dokunmatikte (yDok) Enter yeni satır, kayıt yalnız Ekle/Kaydet düğmesiyle ----
 const yBoy=()=>{yM.style.height='auto';yM.style.height=Math.max(52,Math.min(yM.scrollHeight+2,innerHeight*.4))+'px'},yAc=()=>{if(!yM.value.trim()){yM.focus();return}clearTimeout(KY.tm);kyCoz();yDet.hidden=false;yOnz.hidden=true};
 yM.addEventListener('input',()=>{yBoy();if(!yM.value.trim()&&!yDet.hidden&&!yKu.value&&!yKi.value){yDet.hidden=true;yOnz.hidden=false}});
-yM.addEventListener('keydown',k=>{if(k.key==='Enter'&&!k.shiftKey&&!k.ctrlKey&&!k.metaKey){k.preventDefault();if(yDet.hidden)yAc();else yKay.click()}else if(k.key==='Escape'&&!yDet.hidden){k.preventDefault();yVaz.click()}});
+yM.addEventListener('keydown',k=>{if(k.key==='Enter'&&!k.shiftKey&&!k.ctrlKey&&!k.metaKey&&!yDok()){k.preventDefault();if(yDet.hidden)yAc();else yKay.click()}else if(k.key==='Escape'&&!yDet.hidden){k.preventDefault();yVaz.click()}});
 yOnz.onclick=yAc;yVaz.onclick=()=>{kySifir();yDet.hidden=true;yOnz.hidden=false;yBoy();yM.focus()};
 {const k0=yKay.onclick;yKay.onclick=async()=>{const n=KY.son;await k0();if(KY.son&&KY.son!==n){const f=F[KY.son];yDet.hidden=true;yOnz.hidden=false;yBoy();if(f){PN.yeni=f.id;(KY.sonL||[f.id]).forEach(i=>{const g=F[i];if(g&&!pAc(g))PN.ac[pSo(g.sorumlu)]=true});yOkM.textContent+=` Kart: ${f.sorumlu||'Atanmamış'} · ${pAc(f)?'açık':'Tamamlanan'}.`}pnCiz();if(!vPano.hidden)yM.focus()}}}
 // ---- Detay paneli ----
@@ -112,6 +112,10 @@ const pdKuX=()=>{PN.ku_=null;PN.dt=true;if(PN.ki_){PN.ki_=null;pdKi.value='';pdE
 function pdKiS(id){const p=KI[id];PN.ki_=p?id:null;pdKi.value=p?p.ad:'';PN.dt=true}
 const pdUrC=()=>{pdUr.innerHTML=URN.map(u=>`<button type="button" class="chip" aria-pressed="${PN.us.has(u)}" data-u="${esc(u)}">${esc(URL_[u]||u)}</button>`).join('')};
 pdUr.onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=b.dataset.u;PN.us.has(u)?PN.us.delete(u):PN.us.add(u);PN.dt=true;pdUrC()};
+// Tur 3: "Birlikte" (ekip, migration 016) çipleri: sorumlu dışındaki kişiler, çoklu seçim. Satırda ekip anahtarı yoksa (eski şema) gizli ve alan gönderilmez
+const pdEkW=document.createElement('div');pdEkW.className='lab';pdEkW.innerHTML='Birlikte gidilen<div class="ycip" id="pdEk" role="group" aria-label="Birlikte gidilen"></div>';pdSo.closest('.two').after(pdEkW);PN.ek=new Set();
+const pdEkC=()=>{const s=pdSo.value;pdEkW.querySelector('.ycip').innerHTML=SOR.filter(x=>x!==s).map(x=>`<button type="button" class="chip" data-e="${esc(x)}" aria-pressed="${PN.ek.has(x)}">${esc(x)}</button>`).join('')};
+pdEkW.onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const x=b.dataset.e;PN.ek.has(x)?PN.ek.delete(x):PN.ek.add(x);PN.dt=true;pdEkC()};pdSo.addEventListener('change',()=>{PN.ek.delete(pdSo.value);pdEkC()});
 combo({inp:pdKu,box:pdKuL,clear:pdKuX,pick:pdKuS,
 extra:`<select aria-label="Kurum türü">${Object.entries(TUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><select aria-label="Kurumun ili" class="yil"><option value="">İl seçin</option>${ILLER.map(n=>`<option>${n}</option>`).join('')}</select>`,
 src:q=>{if(q.length<2)return{items:[],msg:'Aramak için en az 2 harf yazın.'};const L=Object.values(KU).filter(k=>norm(k.ad).includes(q)).sort(byAd);
@@ -129,7 +133,7 @@ function pnAc(id){const f=F[id];if(!f)return;if(vPano.hidden)show('pano');if(pnD
 if(!pnDlg.open)PN.fo=id;pdDol(f);if(!pnDlg.open)pnDlg.showModal();pdOz.focus()}
 function pdDol(f){PN.id=f.id;PN.ua=f.updated_at;PN.s0=JSON.parse(JSON.stringify(f));PN.dt=false;PN.ki=null;PN.kY=null;pdSl0();pdBa.textContent=pBas(f);pdOz.value=f.ozet||'';pdDu.value=f.durum||'gerceklesti';
 pdSo.innerHTML=(pSo(f.sorumlu)?'':'<option value="">Atanmamış</option>')+SOR.map(s=>`<option>${s}</option>`).join('');pdSo.value=pSo(f.sorumlu);pdTu.value=f.tur||'ziyaret';
-PN.ku_=f.kurum_id||null;PN.ki_=f.kisi_id||null;pdKu.value=pKu(f);pdKi.value=pKi(f);pdKuL.hidden=pdKiL.hidden=true;pdKiY();PN.us=new Set(f.urunler||[]);pdUrC();
+PN.ku_=f.kurum_id||null;PN.ki_=f.kisi_id||null;pdKu.value=pKu(f);pdKi.value=pKi(f);pdKuL.hidden=pdKiL.hidden=true;pdKiY();PN.us=new Set(f.urunler||[]);pdUrC();PN.ek=new Set(fEk(f));pdEkW.hidden=!('ekip' in f);pdEkC();
 pdPl.value=pTr(f.planlanan_tarih);pdGe.value=pTr(f.gerceklesen_tarih);pdSn.value=f.sonraki_adim||'';pdTk.value=f.takip_tarihi||'';pdNo.value=f.notlar||'';
 const h=!!f.ham_metin&&f.ham_metin.trim()!==(f.ozet||'').trim();pdHw.hidden=!h;pdHm.textContent=h?f.ham_metin:'';
 const a=pAc(f);pdTm.hidden=pdTkW.hidden=!a;pdTkC.checked=!!f.sonraki_adim;pdYT.hidden=a||!f.sonraki_adim||pTkV(f);pdYT.disabled=false;pdYT.textContent='Takip kartı aç';
@@ -153,7 +157,7 @@ function pdTaze(){if(!pnDlg.open||!PN.id)return;const f=F[PN.id];if(!f){pdEr.tex
 function pdFark(){const f=F[PN.id];if(!f)return null;const o=PN.s0||f;if(!PN.ku_&&PN.ki_){PN.ki_=null;pdKi.value=''}if(pdKu.value.trim()&&!PN.ku_||pdKi.value.trim()&&!PN.ki_){pdEr.textContent='Kurum/kişiyi listeden seçin, "+ Yeni ekle" ile ekleyin ya da alanı boşaltın.';return null}
 const r={},s=(k,v)=>{if((o[k]??null)!==v)r[k]=v},d=(k,el)=>{if(el.value!==pTr(o[k]))r[k]=el.value?isoGun(el.value):null};
 s('ozet',pdOz.value.trim()||null);s('durum',pdDu.value);s('sorumlu',pdSo.value||null);s('tur',pdTu.value);s('kurum_id',PN.ku_);s('kisi_id',PN.ki_);
-const U=[...PN.us];if(U.slice().sort().join('|')!==(o.urunler||[]).slice().sort().join('|'))r.urunler=U;d('planlanan_tarih',pdPl);d('gerceklesen_tarih',pdGe);
+const U=[...PN.us];if(U.slice().sort().join('|')!==(o.urunler||[]).slice().sort().join('|'))r.urunler=U;if('ekip' in f){const E=[...PN.ek].filter(x=>SOR.includes(x)&&x!==(pdSo.value||null));if(E.slice().sort().join('|')!==fEk(o).slice().sort().join('|')||(o.sorumlu||null)!==(pdSo.value||null)&&(o.ekip||[]).includes(pdSo.value))r.ekip=E.length?E:null}d('planlanan_tarih',pdPl);d('gerceklesen_tarih',pdGe);
 s('sonraki_adim',pdSn.value.trim()||null);s('takip_tarihi',pdTk.value||null);s('notlar',pdNo.value.trim()||null);if(!pdFsF(f,o,r,s))return null;
 // Elle bağlanan kurum/kişi bekleyen öneriyi kapatır
 if('dogrulama_notu' in f){const p=pOn(f);let n=f.dogrulama_notu;if(r.kurum_id&&p.includes('kurum'))n=pIzE(n,'kurum onaylandı',KU[r.kurum_id].ad);if(r.kisi_id&&p.includes('kisi'))n=pIzE(n,'kişi onaylandı',KI[r.kisi_id].ad);

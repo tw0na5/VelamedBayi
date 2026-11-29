@@ -1,7 +1,7 @@
 // Tur 2 (GERI_BILDIRIM): çok satırlı yapıştırma → ayrı işler; aynı kök kurum aynı gün çift kayıt uyarısı. ?ml / ?cf: yalnız ekran görüntüsü durumu kurar
 (async()=>{const L=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>L.push((c?'PASS ':'FAIL ')+m),ty=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))},Q=location.search;
 const M3="Bilkent KVC Hija hoca ile Casibrain demo yaptım\nİbni Sina Dr. Işık ziyaret, haftaya ara\nOfiste evrak imzaladım",kur=()=>{const t=new Date().toISOString();KU.k3a={id:'k3a',il:'Ankara',ad:'Bilkent KVC Anestezi',tur:'hastane',ust_id:'k3'};DB.kurumlar.push(KU.k3a);const h={id:'fh',tur:'demo',durum:'gerceklesti',kurum_id:'k3a',sorumlu:'Hakan',ozet:'Narcotrend demo, anestezi ekibi',gerceklesen_tarih:t,created_at:t};F.fh=Object.assign({},h);DB.faaliyetler.push(h)};
-try{await w(400);
+try{try{localStorage.removeItem('vbMl')}catch(_){}await w(400);
 if(Q==='?ml'){show('kayit');await w(60);kySifir();ty(yM,M3+"\nGazi Üniversitesi yarın gidilecek");await w(400);yOnz.click();return}
 if(Q==='?cf'){kur();show('kayit');await w(60);kySifir();yS.value='Tuna';ty(yM,'Bilkent KVC Hija hoca ile görüştüm');await w(400);yOnz.click();yKay.click();return}
 ok(mlO(mlS(M3))&&mlS("a\n\n  b \n").length===2,'3 kisa satir coklu mod, bos satir atlanir');ok(!mlO(mlS('tek satir'))&&!mlO(mlS('x'.repeat(130)+'\nikinci')),'tek satir / uzun paragraf tek kart');
@@ -11,7 +11,7 @@ else{show('kayit');await w(60);kySifir();ty(yM,M3);await w(400);yOnz.click();awa
 ok(yDet.classList.contains('ml')&&R().length===3&&/Tümünü ekle \(3\)/.test(yKay.textContent),'coklu onizleme 3 satir '+yKay.textContent);
 ok(/Bilkent KVC Hastanesi/.test(R()[0].textContent)&&/Hija/.test(R()[0].textContent)&&/Demo/.test(R()[0].textContent)&&/İbni Sina/.test(R()[1].textContent)&&/Takip:/.test(R()[1].textContent)&&/Kurumsuz/.test(R()[2].textContent),'satir cipleri kurum/kisi/tur/takip '+R().map(r=>r.textContent).join(' | '));
 ok(getComputedStyle(yKu.closest('.two')).display==='none'&&getComputedStyle(yS).display!=='none','coklu modda tek kart alanlari gizli, sorumlu gorunur');
-yMl.querySelector('[data-mt="1"]').click();ok(!yDet.classList.contains('ml')&&yKay.textContent==='Kaydet'&&!KY.ml&&/3 ayrı iş/.test(yMl.textContent),'tek kart secenegi');yMl.querySelector('[data-mt="0"]').click();ok(KY.ml&&KY.ml.length===3,'coklu moda donus');
+yMl.querySelector('[data-mt="tek"]').click();ok(!yDet.classList.contains('ml')&&yKay.textContent==='Kaydet'&&!KY.ml&&/3 ayrı iş/.test(yMl.textContent)&&yMl.querySelector('[data-mt="tek"]').getAttribute('aria-pressed')==='true','tek kart secenegi (gecis dugmesi)');yMl.querySelector('[data-mt="cok"]').click();ok(KY.ml&&KY.ml.length===3,'coklu moda donus');
 yMl.querySelector('[data-mx="2"]').click();await w(20);ok(R().length===2&&yM.value.split('\n').length===2&&!/Ofiste/.test(yM.value),'satir cikarma');
 ty(yM,yM.value+'\nAnkara Şehir hasta yatak no 12 kontrol');await w(400);let cn=0,cm='';const cf=window.confirm;window.confirm=m=>{cn++;cm=m;return false};const l0=window.__last;yKay.click();await w(60);
 ok(window.__last===l0&&cn===1&&/hasta bilgisi/.test(cm)&&/hasta/.test(yErr.textContent)&&yM.value.split('\n').length===3,'kvkk coklu: tek onay, iptal edince eklenmedi');
@@ -21,7 +21,9 @@ ok(A[0].kurum_id==='k3'&&A[0].kisi_id==='p2'&&A[0].tur==='demo'&&A[1].kurum_id==
 const ids=(KY.sonL||[]).slice();ok(ids.length===3&&ids.every(i=>F[i])&&/3 iş eklendi/.test(yOkM.textContent)&&!yGeri.hidden,'eklendi mesaji, geri al gorunur');
 yGeri.click();await w(60);ok(window.__del&&JSON.stringify(window.__del.ids)===JSON.stringify(ids)&&ids.every(i=>!F[i])&&DB.faaliyetler.length===n0&&DB.faaliyetler.some(f=>f.id==='f1'),'geri al: yalniz eklenen 3 id silindi');
 ok(yM.value.split('\n').length===3&&/3 kayıt geri alındı/.test(yOkM.textContent),'geri al metni geri yukledi');
-kySifir();ty(yM,'İbni Sina ziyaret\nGazi Üniversitesi planla');await w(400);const l2=window.__last;yKay.click();await w(40);ok(window.__last===l2&&/2\. satır planlı/.test(yErr.textContent),'planli tarihsiz satir engellenir '+yErr.textContent);
+kySifir();ty(yM,'İbni Sina ziyaret\nGazi Üniversitesi planla');await w(400);yMl.querySelector('[data-mt="cok"]').click();yKay.click();await w(60);const P2=window.__last.r;
+// Tur 3: tarihsiz plan engellenmez, varsayılan yarın (eklenenler geri alınır ki sonraki sayımlar bozulmasın)
+ok(Array.isArray(P2)&&P2.length===2&&P2[1].durum==='planlandi'&&ymd(new Date(P2[1].planlanan_tarih))===ymd(czD(new Date(),1))&&!yErr.textContent,'planli tarihsiz satir: varsayilan yarin, engel yok '+yErr.textContent);yGeri.click();await w(60);try{localStorage.removeItem('vbMl')}catch(_){}
 // ---- çift kayıt ----
 kur();ok(oKk(KU,'k3a')==='k3','kok kurum zinciri');const ci=kyCi({durum:'gerceklesti',kurum_id:'k3',sorumlu:'Tuna'});ok(ci&&ci.g.id==='fh'&&!ci.ayni,'kok kurum eslesmesi (alt birimdeki Hakan kaydi)');
 ok(!kyCi({durum:'planlandi',kurum_id:'k3',sorumlu:'Tuna'})&&!kyCi({durum:'gerceklesti',kurum_id:'k2',sorumlu:'Tuna'})&&!kyCi({durum:'gerceklesti',kurum_id:null}),'plan/baska kurum/kurumsuz uyari yok');
@@ -35,8 +37,8 @@ ok(DB.faaliyetler.length===n2&&window.__last.t==='faaliyetler'&&Object.keys(wind
 ok(DB.faaliyetler.filter(f=>f.notlar).length===1&&yDet.hidden&&/Hakan kaydına eklendi/.test(yOkM.textContent)&&!yM.value,'yalniz o id degisti, form temizlendi');
 await bas();C('ekle');await w(80);ok((fh.notlar.match(/Birlikte:/g)||[]).length===1&&(fh.notlar.match(/\[\+Tuna:/g)||[]).length===2,'ikinci ekleme Birlikte satirini cogaltmaz');
 kySifir();yS.value='Tuna';ty(yM,'Ege Klinik ziyaret');await w(400);yOnz.click();yKay.click();await w(60);ok(yCf.hidden,'ilk Ege kaydi uyarisiz');
-kySifir();yS.value='Tuna';ty(yM,'Ege Klinik tekrar ziyaret');await w(400);yOnz.click();const n3=DB.faaliyetler.length;yKay.click();await w(40);ok(!yCf.hidden&&/zaten kayıt girdiniz/.test(yCf.textContent)&&!yCf.querySelector('[data-c="ekle"]'),'ayni sorumlu hafif uyari');C('ayri');await w(80);ok(DB.faaliyetler.length===n3+1,'yine de kaydet');
-kySifir();ty(yM,'Ege Klinik demo yaptım\nOfiste evrak');await w(400);window.confirm=m=>{cm=m;return false};const n4=DB.faaliyetler.length;yKay.click();await w(60);ok(/Ege Klinik: Tuna/.test(cm)&&DB.faaliyetler.length===n4,'coklu modda cift kayit onayi, iptal');
+kySifir();yS.value='Tuna';ty(yM,'Ege Klinik tekrar ziyaret');await w(400);yOnz.click();const n3=DB.faaliyetler.length;yKay.click();await w(40);await w(80);ok(yCf.hidden&&DB.faaliyetler.length===n3+1,'Tur 3: ayni sorumlunun kendi kaydi uyari vermez, dogrudan kaydedildi');
+kySifir();ty(yM,'Ege Klinik demo yaptım\nOfiste evrak');await w(400);yMl.querySelector('[data-mt="cok"]').click();const n4=DB.faaliyetler.length;yKay.click();await w(80);ok(yCf.hidden&&DB.faaliyetler.length===n4+2,'Tur 3 coklu: kendi Ege kaydi uyari vermez, 2 kayit');try{localStorage.removeItem('vbMl')}catch(_){}
 window.confirm=cf;
 // ---- debounce içinde Enter: bayat KY.ml/L kaydedilmez ----
 kySifir();ty(yM,M3);await w(400);ok(KY.ml&&KY.ml.length===3,'onkosul coklu');ty(yM,'Ofiste evrak imzaladım');const n5=DB.faaliyetler.length;yKay.click();await w(80);
