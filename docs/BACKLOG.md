@@ -30,7 +30,7 @@
 | No | İş | Durum |
 |---|---|---|
 | B-200 | Haftalık faaliyet raporu (planlanan/gerçekleşen), PDF | ✔ iterasyon 6 (Rapor sekmesi, CSV + yazdır/PDF; main'e alma onay bekliyor) |
-| B-210 | ◐ Bitti: bayat '2000 faaliyet' uyarısı kaldırıldı, CSV `rpQ` boşlukla başlayan formülü de kaçırıyor (bulut 2026-11-29). Kalan: sunucudan haftaya göre sorgu, geçmiş hafta takip durumu bugüne göre, `loadF` select('*') ham_metin'i belleğe alıyor, `ozet` ayrı alan | ☐ |
+| B-210 | ◐ Bitti: bayat '2000 faaliyet' uyarısı kaldırıldı, CSV `rpQ` boşlukla başlayan formülü de kaçırıyor (bulut 2026-11-29). Kalan: sunucudan haftaya göre sorgu, geçmiş hafta takip durumu bugüne göre, `loadF` select('*') ham_metin'i belleğe alıyor, `ozet` ayrı alan | ✔ 2026-11-29 (bulut) |
 | B-201 | Mobilde hızlı faaliyet kaydı ekranı | ☐ |
 | B-202 | Yönetici dashboard'u (ürün × kurum × aşama) | ☐ |
 | B-203 | JS'yi modüllere bölmek (`js/*.js`) | ☐ |
@@ -52,6 +52,6 @@
 | No | İş | Durum |
 |---|---|---|
 | B-211 | **"Bu hafta" önerileri** panonun üstünde (sekme değil): kurala dayalı, ücretsiz. Uzun süredir gidilmeyen hastane/hoca (cihazı olan kurumlar öncelikli), geciken takipler, demo bitişi yaklaşan cihazlar, açık işi olup son ziyareti eski kurumlar, sık gidilen ama bu ay gidilmeyen yerler. Her öneri tek dokunuşla karta dönüşür ("Ekle") ya da gizlenir. AI değil; öneri ile kayıt ayrı gösterilir. | ✔ 2026-11-29 |
-| B-212 | **Profesyonel görünüm ve akıcılık**: tasarım tutarlılığı (07 UI/UX denetimi), boş/yükleniyor durumları, mobil, klavye kısayolları, hız. | ☐ |
+| B-212 | **Profesyonel görünüm ve akıcılık**: tasarım tutarlılığı (07 UI/UX denetimi), boş/yükleniyor durumları, mobil, klavye kısayolları, hız. | ✔ 2026-11-29 |
 | B-213 | **Kayıt analizi ve düzenleme**: tekrar eden kartları birleştirme önerisi (kullanıcı onaylı), kurum/hoca adı tutarlılığı, belirsiz kayıtların düzeltilmesi. | ☐ |
 | B-214 | Cihaz kaldırmada yumuşak silme (silindi_at) — şu an gerçek silme; hareket geçmişi ve faaliyet bağlantısı Geri al ile dönmez (onay metninde uyarı var) | ☐ |
