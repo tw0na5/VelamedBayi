@@ -3,7 +3,9 @@
 // c) demo bitişi ≤7 gün/geçmiş; d) hoca (≥3 görüşme) ile 60+ gün görüşülmemiş; e) son 6 ayda ≥4 ziyaret ama bu ay yok. İleri tarihli planı olan kurumda a/d/e susar.
 // Puan: cihaz + gecikme süresi + geçmiş sıklık. Ekle → yazıp-ekle önizlemesini doldurur (kaydetmez). Gizle → 14 gün (localStorage). Kart → haritada hastane kartı.
 // Kişiselleştirme: ben() (kurumun il sorumlusu / kurumda kaydı / cihaz sorumlusu); "Herkes" seçilebilir. Eski şema (kurumlar/faaliyetler yok): şerit gizli.
-const OE={tum:false,tm:null,son:null,gt:null},OMX=6,
+const OE={tum:false,tm:null,son:null,gt:null},OMX=6,OUZ=45,
+// Kural a: cihazı olan, ileri planı olmayan, son ziyareti OUZ+ gün önce (ya da hiç)
+oUzK=(x,gs)=>x.ch.length>0&&!x.ileri&&(gs===null||gs>=OUZ),
 oLs=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}},
 oDt=s=>new Date(s+'T12:00:00'),oG=(a,b)=>Math.round((oDt(b)-oDt(a))/864e5),
 oKk=(M,id)=>{let k=id&&M[id],i=0;while(k&&k.ust_id&&M[k.ust_id]&&i++<5)k=M[k.ust_id];return k?k.id:null},
@@ -11,7 +13,8 @@ oGun=bg=>{let d=czD(oDt(bg),1);while(d.getDay()%6===0)d=czD(d,1);return ymd(d)},
 oUr=L=>{const M={};L.forEach(h=>{const u=String(h.urun||'Cihaz').split(' ')[0];M[u]=(M[u]||0)+1});return Object.entries(M).map(([u,n])=>n+' '+u).join(', ')},
 oGz=()=>{const g=oLs('oGz')||{},t=Date.now();let d=0;Object.keys(g).forEach(k=>{if(!(g[k]>t)){delete g[k];d=1}});if(d)oLs('oGz',g);return g};
 // Saf hesap (test: oHes({F,KU,KI,CH,D,FK,b,bg})) → [{k,ad,il,ku,ki,p,N,y,tur,d,s,m}] puana göre
-function oHes(c){const Fc=c.F||{},KUc=c.KU||{},KIc=c.KI||{},CHc=c.CH||{},Dc=c.D||{},FK=c.FK||{},b=c.b||'',bg=c.bg||bugun(),o=oDt(bg),
+// Ortak toplama (oHes ve yönetici paneli oUz aynı kuralla çalışır): kök kurum başına son ziyaret, ileri plan, geciken, cihaz, demo; kişi başına görüşme
+function oTop(c){const Fc=c.F||{},KUc=c.KU||{},KIc=c.KI||{},CHc=c.CH||{},Dc=c.D||{},FK=c.FK||{},b=c.b||'',bg=c.bg||bugun(),o=oDt(bg),
 s6=ymd(czD(o,-183)),g90=ymd(czD(o,-90)),y7=ymd(czD(o,7)),ay=bg.slice(0,8)+'01',A={},P={},
 a=k=>A[k]=A[k]||{son:'',n6:0,nay:0,ben:false,ileri:false,gec:[],ch:[],dm:[]},
 kk=f=>oKk(KUc,f.kurum_id)||(f.kisi_id&&KIc[f.kisi_id]?oKk(KUc,KIc[f.kisi_id].kurum_id):null);
@@ -22,16 +25,18 @@ if(gt){if(gt>x.son)x.son=gt;if(gt>=s6)x.n6++;if(gt>=ay)x.nay++}
 else if(f.durum==='planlandi'){const t=pTr(f.planlanan_tarih)||pTr(f.takip_tarihi);if(!t)return;if(t>=bg)x.ileri=true;else if(t>=g90&&(!b||f.sorumlu===b))x.gec.push(oG(t,bg))}});
 Object.values(CHc).forEach(h=>{if(h.ust_id&&CHc[h.ust_id]||h.parca_tipi&&!['monitor','buyuk_cihaz'].includes(h.parca_tipi))return;const k=oKk(KUc,h.kurum_id);if(!k||h.durum==='ofiste')return;
 const x=a(k);x.ch.push(h);if(b&&h.sorumlu===b)x.ben=true;if(h.demo_bitis&&h.durum!=='satildi'&&pTr(h.demo_bitis)<=y7)x.dm.push(h)});
+return{A,P,a,KUc,KIc,Dc,b,bg}}
+function oHes(c){const{A,P,a,KUc,KIc,Dc,b,bg}=oTop(c);
 const H={};Object.keys(P).forEach(i=>{const p=P[i],k=oKk(KUc,KIc[i].kurum_id);if(!k||p.n<3)return;const g=oG(p.son,bg);if(g<60)return;(H[k]=H[k]||[]).push({i,g,n:p.n,ben:p.ben,s:15+Math.min(p.n,10)*2+Math.min(g,365)/12});a(k)});
 const R=[];Object.keys(A).forEach(k=>{const u=KUc[k],x=A[k];if(!u)return;const il=Dc[u.il]&&(Dc[u.il].s||Dc[u.il].sorumlu),me=!b||x.ben||il===b;
 const hs=(H[k]||[]).filter(h=>me||h.ben).sort((p,q)=>q.s-p.s),N=[];let p=0,y=false,tur='ziyaret',ki=null;if(!me&&!hs.length)return;
 const gs=x.son?oG(x.son,bg):null;
-if(me&&x.ch.length&&!x.ileri&&(gs===null||gs>=45)){N.push(oUr(x.ch)+' · '+(gs===null?'ziyaret kaydı yok':'son ziyaret '+gs+' gün önce'));p+=30+Math.min(x.ch.length,10)*4+Math.min(gs===null?120:gs,180)/4}
+if(me&&oUzK(x,gs)){N.push(oUr(x.ch)+' · '+(gs===null?'ziyaret kaydı yok':'son ziyaret '+gs+' gün önce'));p+=30+Math.min(x.ch.length,10)*4+Math.min(gs===null?120:gs,180)/4}
 if(x.gec.length){const m=Math.max(...x.gec);N.push(x.gec.length+' geciken iş'+(m>1?' (en eskisi '+m+' gün)':''));p+=25+x.gec.length*6+m/3;y=true}
 if(me&&x.dm.length){const g=Math.min(...x.dm.map(h=>oG(bg,pTr(h.demo_bitis)))),s=x.dm.map(h=>h.seri_no||h.urun).filter(Boolean).slice(0,2).join(', ');
 N.push((g<0?'Demo bitişi geçti ('+(g>=-60?(-g)+' gün':fmt(x.dm.map(h=>pTr(h.demo_bitis)).sort()[0]))+')':g===0?'Demo bugün bitiyor':'Demo bitişi '+g+' gün sonra')+(s?' · '+s:''));p+=35+(g<0?15:0)+(x.dm.length-1)*5;y=true}
 if(hs.length&&!x.ileri){const h=hs[0];ki=h.i;N.push(KIc[h.i].ad+' · son görüşme '+h.g+' gün önce'+(hs.length>1?' (+'+(hs.length-1)+' hoca)':''));p+=h.s+(hs.length-1)*3;if(N.length===1)tur='hekim_gorusmesi'}
-if(me&&!x.ileri&&x.n6>=4&&x.nay===0&&!(x.ch.length&&(gs===null||gs>=45))){N.push('son 6 ayda '+x.n6+' ziyaret, bu ay yok');p+=10+Math.min(x.n6,12)*2}
+if(me&&!x.ileri&&x.n6>=4&&x.nay===0&&!oUzK(x,gs)){N.push('son 6 ayda '+x.n6+' ziyaret, bu ay yok');p+=10+Math.min(x.n6,12)*2}
 if(!N.length)return;p+=Math.min(x.n6,10);
 const ku=ki&&KUc[KIc[ki].kurum_id]?KIc[ki].kurum_id:k,s=b||il||'';
 R.push({k,ad:u.ad,il:u.il,ku,ki,p:Math.round(p*10)/10,N,y,tur,d:oGun(bg),s,m:(KUc[ku]||u).ad+(tur==='hekim_gorusmesi'?' hoca görüşmesi':' ziyareti')+' (öneri: '+N.join('; ')+')'})});
@@ -58,3 +63,8 @@ oKat.onclick=()=>{oLs('oKat',!(oLs('oKat')===true));oCiz()};oTum.onclick=()=>{OE
 oKs.value=oLs('oKim')==='*'?'*':'';oKs.onchange=()=>{oLs('oKim',oKs.value);oCiz()};
 {const c0=pnCiz;pnCiz=function(){c0.apply(this,arguments);oRen()}}
 if(!vPano.hidden)oRen()
+
+// B-202 yönetici paneli: "uzun süredir gidilmeyen ve cihazı olan" kurumlar (kural a, oHes ile aynı kişiselleştirme). → [{k,ad,il,n,u,gs}] en uzun önce
+function oUz(c){const{A,KUc,Dc,b,bg}=oTop(c),R=[];Object.keys(A).forEach(k=>{const u=KUc[k],x=A[k];if(!u)return;const il=Dc[u.il]&&(Dc[u.il].s||Dc[u.il].sorumlu);if(b&&!x.ben&&il!==b)return;
+const gs=x.son?oG(x.son,bg):null;if(oUzK(x,gs))R.push({k,ad:u.ad,il:u.il||'',n:x.ch.length,u:oUr(x.ch),gs,son:x.son})});
+return R.sort((p,q)=>(q.gs===null?1e9:q.gs)-(p.gs===null?1e9:p.gs)||q.n-p.n||p.ad.localeCompare(q.ad,'tr'))}
