@@ -48,7 +48,7 @@ yKay.click();await w(60);ok(DB.faaliyetler.length===ins+1&&__last.r.durum==='pla
 DB.faaliyetler.pop();delete F[KY.son];yGeri.hidden=true;KY.son=null;oCiz();
 // Gizle
 const k1=OE.L[0].k;cs().find(x=>x.dataset.k===k1).querySelector('[data-g]').click();await w(20);const gz=JSON.parse(localStorage.getItem('oGz')||'{}'),dd=(gz[k1]-Date.now())/864e5;
-ok(!oL.querySelector(`[data-k="${k1}"]`)&&dd>13.9&&dd<=14,'Gizle → 14 gun: '+dd.toFixed(2));ok(!oGa.hidden&&/gizlendi/.test(oMs.textContent),'geri al gorunur');oGa.click();ok(!!oL.querySelector(`[data-k="${k1}"]`),'geri al → doner');
+ok(!oL.querySelector(`[data-k="${k1}"]`)&&dd>13.9&&dd<=14,'Gizle → 14 gun: '+dd.toFixed(2));ok(!tsG.hidden&&/gizlendi/.test(tsM.textContent),'geri al gorunur');tsG.click();ok(!!oL.querySelector(`[data-k="${k1}"]`),'geri al → doner');
 localStorage.setItem('oGz',JSON.stringify({[k1]:Date.now()-1}));oCiz();ok(!!oL.querySelector(`[data-k="${k1}"]`)&&!JSON.parse(localStorage.getItem('oGz'))[k1],'suresi dolan gizleme temizlenir');
 // Benim/Herkes
 CH.zh={id:'zh',urun:'SafeLM',parca_tipi:'monitor',seri_no:'Z',durum:'demoda',kurum_id:'k5',demo_bitis:bugun()};cInv();oCiz();ok(!OE.L.some(o=>o.k==='k5'),'Benim: Istanbul (sorumlu yok, kaydim yok) gorunmez');

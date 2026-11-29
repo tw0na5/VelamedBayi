@@ -45,7 +45,7 @@ hK.innerHTML=`<div class="hkh"><h2></h2><button class="b" type="button" id="hKx"
 hK.querySelector('h2').textContent=k.ad;hKs.textContent=[TUR[k.tur]||k.tur,ac+' açık iş',A.length+' faaliyet'].filter(Boolean).join(' · ');
 hKx.onclick=hmKap;
 if(typeof chKur==='function')hKc.appendChild(chKur(k.id));
-if(FA!==true){hKf.innerHTML=`<span class="stats">${esc(FA===null?'Faaliyetler yükleniyor…':faErr)}</span>`;return}if(!A.length){hKf.innerHTML='<span class="stats">Bu kurumda kayıtlı faaliyet yok.</span>';return}
+if(FA!==true){hKf.innerHTML=FA===null?dur('yuk','Faaliyetler yükleniyor…'):dur('hata',faErr,faR());return}if(!A.length){hKf.innerHTML=dur('bos','Bu kurumda kayıtlı faaliyet yok.');return}
 // Birim (ust_id çocuğu; faaliyetin kurumu ya da hocanın kurumu) → hoca. Sıra: gerçek birimler, metinden bölüm, Genel; hocalar: kayıtlı, aday, belirtilmemiş; her grupta en yeni önce. Hoca başlığı: tüm işleri aç/kapat.
 const B=new Map();A.forEach(f=>{const bo=hmBo(f,k),h=hmHo(f),hk=(h.a?'a:':h.t==='Kişi belirtilmemiş'?'y:':'k:')+h.t;if(!B.has(bo.t))B.set(bo.t,{r:bo.r,H:new Map()});const H=B.get(bo.t).H;if(!H.has(hk))H.set(hk,{h,hk,L:[]});H.get(hk).L.push(f)});
 const hr=x=>x.hk[0]==='k'?0:x.hk[0]==='a'?1:2;let o='',gz=0;[...B.entries()].sort((x,y)=>x[1].r-y[1].r).forEach(([bo,{H}])=>{const HL=[...H.values()].sort((x,y)=>hr(x)-hr(y));let n=0;HL.forEach(x=>n+=x.L.length);o+=`<div class="hbl"><h3>${esc(bo)} <small>${n}</small></h3>`;HL.forEach(({h,hk,L})=>{const id=bo+'|'+hk,ac=HM.tum||HM.ho.has(id),G=ac?L:L.slice(0,3);if(G.length<L.length)gz=1;

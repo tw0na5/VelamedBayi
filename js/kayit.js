@@ -115,24 +115,26 @@ else if(d&&d.ham_metin&&!yeni)yOkM.textContent='Kayıt geri alındı. Form dolu 
 yM.onkeydown=k=>{if(k.key==='Enter'&&(k.ctrlKey||k.metaKey)){k.preventDefault();yKay.click()}};
 // Takiplerim: takip ≤ bugün+7, iptal değil, sorumlu ben; aynı kurum/kişide sonra gerçekleşmiş faaliyet varsa kapanmış sayılır
 const faKap=f=>Object.values(F).some(g=>g.id!==f.id&&g.durum==='gerceklesti'&&g.created_at>f.created_at&&(f.kurum_id?g.kurum_id===f.kurum_id:f.kisi_id&&g.kisi_id===f.kisi_id));
-function kyTk(){if(FA!==true){yTkL.innerHTML=`<span class="stats">${esc(FA===null?'Takipler yükleniyor…':faErr)}</span>`;return}
+function kyTk(){if(FA!==true){yTkL.innerHTML=FA===null?dur('yuk','Takipler yükleniyor…'):dur('hata',faErr,faR());return}
 const b=ben(),s=ymd(czD(new Date(),7)),bg=bugun();if(!b){yTkL.innerHTML='<span class="stats">Takipler sorumlu adına göre listelenir; bu hesap Yıldırım/Tuna/Hakan/Erkan değil.</span>';return}
 const L=Object.values(F).filter(f=>f.takip_tarihi&&f.takip_tarihi<=s&&f.durum!=='iptal'&&f.sorumlu===b&&!faKap(f)).sort((x,y)=>x.takip_tarihi<y.takip_tarihi?-1:1);
-yTkL.innerHTML=L.length?'':'<span class="stats">Önümüzdeki 7 günde takibiniz yok.</span>';
+yTkL.innerHTML=L.length?'':'<div class="durum bos">Önümüzdeki 7 günde takibiniz yok.</div>';
 L.forEach(f=>{const r=document.createElement('div'),g=f.takip_tarihi<bg;r.className='krow';r.tabIndex=0;r.setAttribute('role','button');
 r.innerHTML=`<span></span><span class="pill${g?' late':f.takip_tarihi===bg?' today':''}">${g?'Gecikti · ':''}${fmt(f.takip_tarihi)}</span>`;
 r.firstChild.textContent=[KU[f.kurum_id]&&KU[f.kurum_id].ad,KI[f.kisi_id]&&KI[f.kisi_id].ad,f.sonraki_adim||f.ozet].filter(Boolean).join(' · ');
 r.title='Bu kurum için yeni kayıt başlat';r.onclick=()=>{if(f.kurum_id)kyKu(f.kurum_id,1);if(f.kisi_id)kyKi(f.kisi_id,1);yM.focus();scrollTo(0,0)};r.onkeydown=e=>{if(e.key==='Enter')r.onclick()};yTkL.appendChild(r)})}
 // Kurum paneli zaman çizelgesi (ilKur'dan çağrılır)
 const fTar=f=>f.durum==='planlandi'?f.planlanan_tarih:f.gerceklesen_tarih||f.created_at;
-function faTl(kid){const x=document.createElement('div');x.className='ftl';if(FA!==true){if(FA===null)x.innerHTML='<span class="stats">Faaliyetler yükleniyor…</span>';return x}
+function faTl(kid){const x=document.createElement('div');x.className='ftl';if(FA!==true){if(FA===null)x.innerHTML='<div class="durum yuk">Faaliyetler yükleniyor…</div>';return x}
 const L=Object.values(F).filter(f=>f.kurum_id===kid).sort((a,b)=>(fTar(b)||'').localeCompare(fTar(a)||''));
-x.innerHTML='<div class="stats">Faaliyetler</div>'+(L.length?'':'<span class="stats">Bu kurumda faaliyet kaydı yok.</span>');
+x.innerHTML='<div class="stats">Faaliyetler</div>'+(L.length?'':'<div class="durum bos">Bu kurumda faaliyet kaydı yok.</div>');
 L.slice(0,30).forEach(f=>{const e=document.createElement('div');e.className='fti';const d=fTar(f),t=f.ozet||f.ham_metin||'';
 e.innerHTML=`<div class="meta"><span>${d?new Date(d).toLocaleDateString('tr-TR'):''}</span><span class="pill">${esc(FTUR[f.tur]||f.tur)}</span>${f.durum!=='gerceklesti'?`<span class="pill">${f.durum==='planlandi'?'Planlandı':'İptal'}</span>`:''}${f.sorumlu?`<span>${esc(f.sorumlu)}</span>`:''}${KI[f.kisi_id]?`<span>${esc(KI[f.kisi_id].ad)}</span>`:''}${f.dogrulama_gerekli===true?'<span class="pill dgr" title="Aktarılan kayıt; bilgiler doğrulanmadı">doğrulanmadı</span>':''}</div><div class="ftx"></div>${f.sonraki_adim?'<div class="stats fsn"></div>':''}`;
 e.querySelector('.ftx').textContent=t.length>120?t.slice(0,120)+'…':t;e.querySelector('.ftx').title=t;const sn=e.querySelector('.fsn');if(sn)sn.textContent='Sonraki: '+f.sonraki_adim+(f.takip_tarihi?' ('+fmt(f.takip_tarihi)+')':'');x.appendChild(e)});
 if(L.length>30)x.insertAdjacentHTML('beforeend',`<span class="stats">+${L.length-30} eski kayıt</span>`);return x}
 function kyAc(){vKayit.hidden=false;yYok.hidden=FA!==false;yYok.textContent=FA===false?faErr:'';yForm.hidden=FA===false;kyTk();if(!yS.value)yS.value=ben();if(matchMedia('(min-width:861px)').matches)yM.focus()}
+// Faaliyet yeniden yükleyici: şema yoksa ("…yok.") tekrar denemek anlamsız
+RE.fa=async()=>{FA=null;ilKart();if(typeof rpCiz==='function'&&!vRapor.hidden)rpCiz();await loadF();if(FA===true&&!vPano.hidden)kyAc()};const faR=()=>/yok\.$/.test(faErr)?'':'fa';
 async function loadF(){const A=[];let a=0,error=null;
 for(;;){const r=await sb.from('faaliyetler').select('*').order('created_at',{ascending:false}).order('id').range(a,a+999);if(r.error){error=r.error;break}A.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;a+=1000}const data=A;
 if(error){FA=false;faErr=/faaliyetler|schema cache|does not exist/i.test(error.message||'')?'Faaliyet kayıtları bu veritabanında yok.':'Faaliyetler alınamadı: '+error.message;

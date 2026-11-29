@@ -40,7 +40,7 @@ function oRen(){clearTimeout(OE.tm);OE.tm=setTimeout(oCiz,60)}
 function oKim(){const b=ben();oKs.options[0].disabled=!b;if(!b)return'';return oKs.value==='*'?'':b}
 function oCiz(){clearTimeout(OE.tm);if(vPano.hidden)return;oS.hidden=FA===false||CRM===false;if(oS.hidden)return;
 const kat=oLs('oKat')===true;oKat.setAttribute('aria-expanded',!kat);oL.hidden=kat;
-if(FA!==true||CRM!==true){oSay.textContent='';oTum.hidden=true;oL.innerHTML='<span class="stats">Öneriler hazırlanıyor…</span>';return}
+if(FA!==true||CRM!==true){oSay.textContent='';oTum.hidden=true;oL.innerHTML='<div class="durum yuk">Öneriler hazırlanıyor…</div>';return}
 let L;try{const gz=oGz();L=oHes({F,KU,KI,CH:typeof CH!=='undefined'&&CA===true?CH:{},D,FK:typeof HM!=='undefined'?HM.FK:{},b:oKim(),bg:bugun()}).filter(o=>!gz[o.k])}
 catch(e){oSay.textContent='';oTum.hidden=true;oL.innerHTML=`<span class="stats">Öneriler hesaplanamadı: ${esc(e.message)}</span>`;return}
 OE.L=L;oSay.textContent=L.length?'· '+L.length:'';oTum.hidden=L.length<=OMX;oTum.textContent=OE.tum?'Daha az':'Tümü ('+L.length+')';oL.classList.toggle('tum',OE.tum);
@@ -49,11 +49,11 @@ oL.innerHTML=(OE.tum?L:L.slice(0,OMX)).map(o=>`<div class="oc${o.y?' y':''}" dat
 function oEkle(o){if(yM.value.trim()&&!confirm('Yazılmış metin silinip öneri doldurulsun mu?'))return;KY.sM=0;kySifir();yM.value=o.m;kyCoz();kyKu(o.ku,1);if(o.ki)kyKi(o.ki,1);
 yTur.value=o.tur;KY.man.tur=1;yOn(yTur,0);kyDur('planlandi',1);yPlT.value=o.d;KY.man.plan=1;yOn(yPlT,0);if(o.s)yS.value=o.s;yErr.textContent='';yOk.hidden=true;
 yDet.hidden=false;yOnz.hidden=true;if(typeof yBoy==='function')yBoy();if(vKayit.scrollIntoView)vKayit.scrollIntoView({block:'start'});yM.focus()}
-function oGizle(k){const g=oGz();g[k]=Date.now()+14*864e5;oLs('oGz',g);OE.son=k;const u=KU[k];oMs.textContent=(u?u.ad:'Öneri')+' 14 gün gizlendi.';oGa.hidden=false;clearTimeout(OE.gt);OE.gt=setTimeout(()=>{oGa.hidden=true;oMs.textContent=''},1e4);oCiz()}
+function oGizle(k){const g=oGz();g[k]=Date.now()+14*864e5;oLs('oGz',g);OE.son=k;const u=KU[k];tost((u?u.ad:"Öneri")+" 14 gün gizlendi.",oGeri);oCiz()}
 function oAc(k){const u=KU[k];if(!u)return;show('map');if(u.il&&typeof sel==='function')sel(u.il);if(typeof hmAc==='function')hmAc(k)}
 oL.onclick=e=>{const c=e.target.closest('.oc');if(!c)return;const o=(OE.L||[]).find(x=>x.k===c.dataset.k);if(!o)return;if(e.target.closest('[data-e]'))oEkle(o);else if(e.target.closest('[data-g]'))oGizle(o.k);else oAc(o.k)};
 oL.onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('oc')){e.preventDefault();oAc(e.target.dataset.k)}};
-oGa.onclick=()=>{const g=oGz();delete g[OE.son];oLs('oGz',g);oGa.hidden=true;oMs.textContent='';oCiz()};
+function oGeri(){const g=oGz();delete g[OE.son];oLs("oGz",g);tost("");oCiz()}
 oKat.onclick=()=>{oLs('oKat',!(oLs('oKat')===true));oCiz()};oTum.onclick=()=>{OE.tum=!OE.tum;oCiz()};
 oKs.value=oLs('oKim')==='*'?'*':'';oKs.onchange=()=>{oLs('oKim',oKs.value);oCiz()};
 {const c0=pnCiz;pnCiz=function(){c0.apply(this,arguments);oRen()}}

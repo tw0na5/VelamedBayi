@@ -48,7 +48,7 @@ ok(ln.filter(l=>/^"Hafta"/.test(l)).length===6&&ln.some(l=>/^"Takip gereken"/.te
 rpP.click();ok(pr===1&&document.body.classList.contains('rpPr'),'yazdir cagrildi, print sinifi');dispatchEvent(new Event('afterprint'));ok(!document.body.classList.contains('rpPr'),'afterprint sinif kaldirildi');
 FA=null;rpCiz();ok(/yükleniyor/.test(rpI.textContent)&&rpX.disabled,'yukleniyor durumu');
 FA=false;faErr='Faaliyetler alınamadı: ağ hatası';rpCiz();ok(!rpYok.hidden&&/ağ hatası/.test(rpYok.textContent)&&!tRapor.hidden&&!vRapor.hidden,'hata mesaji, sekme acik');
-document.getElementById('rpRe').click();await w(80);ok(FA===true&&rpYok.hidden,'tekrar dene yukledi');
+rpYok.querySelector("[data-re]").click();await w(80);ok(FA===true&&rpYok.hidden,'tekrar dene yukledi');
 Object.keys(X).forEach(k=>F[k]=Object.assign({id:k,urunler:[]},X[k]));rpCiz();
 const ws=rpVeri(rpEk(m,-7*300),'');ok(!ws.H.length,'bos hafta');RP.w=rpEk(m,-7*300);rpCiz();ok(/faaliyet kaydı yok/.test(rpI.textContent)&&rpX.disabled,'bos hafta mesaji, aktarma kapali');RP.w=m;
 show('pano');ok(vRapor.hidden&&!vPano.hidden,'pano bozulmadi');show('kayit');ok(!vKayit.hidden&&vRapor.hidden&&!vPano.hidden,'yazip ekle acilir')}
