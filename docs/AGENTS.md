@@ -48,3 +48,12 @@ Aynı dosyaya yazan iki ajan paralel çalıştırılmaz.
 - **sonnet:** analiz ve alan uzmanları (01-07, 10), kod-inceleyici, pwa-mobil.
 - **haiku:** devops (canlı doğrulama), dokumantasyon. Mekanik işler.
 - Ajan türleri `.claude/agents/` içinden oturum başında yüklenir; yeni eklenen ajan bir sonraki oturumda görünür.
+
+## Kullanıcı simülasyonu ajanları (2026-11-30, kullanıcı isteği)
+| Ajan | Rol | Yazma alanı |
+|---|---|---|
+| 17 kullanici-hakan | Hakan gibi çalışan saha satış uzmanı; uygulamayı günlük işiyle dener, geri bildirim verir | docs/GERI_BILDIRIM.md |
+| 18 kullanici-tuna | Tuna gibi çalışan saha satış uzmanı; aynı | docs/GERI_BILDIRIM.md |
+- Profiller kişilerin Trello/faaliyet kayıtlarından çıkarılır (iş türü, tempo, not tarzı, ürün/il odağı). Hekim/hasta adı profile girmez.
+- Geri bildirimler **simülasyondur**, gerçek kullanıcı görüşü yerine geçmez; raporlarda böyle işaretlenir.
+- Döngü: büyük bir değişiklikten sonra iki ajan çalışır → orkestratör bulguları BACKLOG'a (kaynak: simülasyon) ekler → önceliklendirir → uzman ajanlar uygular → inceleme/QA → yayın. Gerçek kullanıcının geri bildirimi her zaman simülasyondan önce gelir.
