@@ -42,3 +42,9 @@ Kullanıcı: "İşimi kolaylaştıracak bir uygulama istiyordum, bu hâlâ karı
 ## 2026-11-29 · Harita: şehir yakınlaştırma (kullanıcı isteği)
 - İl tıklanınca harita o ile yaklaşır; hastaneler il içinde pin (sekme değil). Pin → yan panelde hastane kartı: bölüm → hoca → yapılan işler, cihazlar.
 - Hastanelerin gerçek konumu KULLANILMAZ (kullanıcı: önemli değil); pinler il şeklinin içinde ızgarada. Migration 011'deki lat/lon sütunları boş kalır.
+
+## 2026-11-29 · Kayıt analizi (B-213) kullanıcı kararları
+- 6 aydan eski, hâlâ "planlandı" duran 214 Trello kaydı → **iptal** (veri silinmedi).
+- Aynı gün aynı başlıklı 19 olası tekrar **kalsın** (gerçekten iki ziyaret olabilir).
+- Hocalar birleştirildi: Zahur→Zaur, Mürrüvet/Mürvet→Mürüvvet (Etlik), Hira→Hija (Bilkent KVC Anestezi). İşler, cihazlar ve ek kişi bağları hedef kişiye taşındı. Kişi sayısı 73→69.
+- "EŞH" doğrulama listesinde kalır. Gazi/Sincan/Cebeci/Bayındır/GATA/Ankara Üniversitesi için yeni kurum açılmadı (kullanıcı yanıtı bekleniyor).
