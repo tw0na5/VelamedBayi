@@ -190,3 +190,10 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Stok: birim (migration 019), kişi varsayılanı ben, son lot hatırlama, özet birimli.
 - Rapor: Ertelenen/Yapılmadı (ekran, metin, CSV). Harita: hoca listesi (son görüşme, iş sayısı).
 - Test: 34 grup FAIL 0; QA gerçek DB geçti (TEST_REPORT tur 5). Sıradaki: Hakan/Tuna simülasyonu tur 5 sonrası; "hasta" kelimesi KVKK uyarısını stok cümlelerinde gereksiz tetikliyor.
+
+## 2026-11-30 · Tur 6 yayında
+- KVKK: yalnız dar ürün-kullanım kalıbı ("hastada 3 LMA kullanıldı") uyarısız; ad içeren cümleler uyarır. Bilinen kaçak: kalıptan sonra, "hasta"ya bitişik olmayan ad (düşük risk; uyarı zaten yalnız onay).
+- Kayıt: "Bu planı tamamla" önerisi (takip alanları plana yazılır), geniş stok önerisi (NIRS/sensör/solüsyon/prob, toplu ekleme), alan kaybı uyarısı, Gaziantep≠Gazi, "ihaleyi aldık".
+- Stok: transfer varsayılanları, ürün listesi, girişte lot "bilinmiyor".
+- Rapor: Pzt/Salı önceki hafta, ayrık sayım (Gerçekleşen+Bekleyen+Yapılmadı=Toplam), ürün satırı.
+- Test: 38 grup FAIL 0; QA gerçek DB geçti (TEST_REPORT tur 6). Sıradaki: kayıtta çoklu hoca (faaliyet_kisileri), zayıf bağlantı kuyruğu.
