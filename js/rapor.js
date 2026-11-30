@@ -20,7 +20,13 @@ const r=bg>=A&&bg<=Z?bg:bg>Z?ymd(rpEk(w,7)):A,S=ymd(rpEk(rpGn(r),7)),kp=f=>typeo
 const gc=t=>bg>Z?t<=Z:t<bg,TK=L.filter(f=>{if(!f.takip_tarihi||f.durum==='iptal'||kp(f))return false;const c=rpG(f.created_at);return c>=A&&c<=Z||f.takip_tarihi<=S}).sort((x,y)=>x.takip_tarihi<y.takip_tarihi?-1:x.takip_tarihi>y.takip_tarihi?1:0);
 // Yalnız seçili haftadan önceki gerçekleşmemiş planlar (hafta içindekiler zaten 'Planlanan (bekleyen)')
 const GP=L.filter(f=>{const d=rpT(f);return f.durum==='planlandi'&&d<bg&&d<A}).sort(by),bos=so?Object.values(F).filter(f=>{const d=rpT(f);return !f.sorumlu&&d>=A&&d<=Z}).length:0;
-return{A,Z,bg,H,G,P:H.filter(f=>f.durum==='planlandi'),I:H.filter(f=>f.durum==='iptal'),tr,sn,ku:new Set(G.map(rpK).filter(Boolean)).size,gr,TK,GP,gc,bos}}
+// Tur 5: Ertelenen = notlarda kyErK'nin yazdığı "[ertelendi: eski→yeni, kişi]" eski günü bu haftada (planlanan_tarih ileri taşındığı için H'de yok); iptal edilmişse Yapılmadı'da sayılır.
+// Yapılmadı = bu haftanın iptalleri + günü geçmiş ama gerçekleşmemiş planları (durum planlandi, gün < bugün)
+const ER=L.filter(f=>f.durum!=='iptal'&&rpEr(f).some(x=>x.e>=A&&x.e<=Z)).map(f=>({f,x:rpEr(f).filter(x=>x.e>=A&&x.e<=Z).pop()})).sort((a,b)=>a.x.e<b.x.e?-1:a.x.e>b.x.e?1:0),
+YP=H.filter(f=>f.durum==='iptal'||f.durum==='planlandi'&&rpT(f)<bg);
+return{A,Z,bg,H,G,P:H.filter(f=>f.durum==='planlandi'),I:H.filter(f=>f.durum==='iptal'),tr,sn,ku:new Set(G.map(rpK).filter(Boolean)).size,gr,TK,GP,gc,bos,ER,YP}}
+const RER=/\[ertelendi: (\d\d)\.(\d\d)\.(\d{4})→(\d\d)\.(\d\d)\.(\d{4}), ([^\]]*)\]/g,rpEr=f=>[...String(f.notlar||'').matchAll(RER)].map(m=>({e:m[3]+'-'+m[2]+'-'+m[1],y:m[6]+'-'+m[5]+'-'+m[4],k:m[7].trim()})),
+rpYn=f=>f.durum==='iptal'?'İptal'+((String(f.notlar||'').match(/\[iptal: [^,\]]*, ([^\]]*)\]/)||[])[1]?' ('+String(f.notlar).match(/\[iptal: [^,\]]*, ([^\]]*)\]/)[1].trim()+')':''):'Plan günü geçti, gerçekleşmedi';
 // ---- Ekran ----
 const rpTd=(l,v)=>`<td data-l="${l}">${esc(v||'')}</td>`,rpTb=(h,R)=>`<table class="rpt"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${R.join('')}</tbody></table>`,
 rpKu=f=>(KU[rpK(f)]||{}).ad||'',rpSr=f=>(f.sorumlu||'')+(fEk(f).length?' + '+fEk(f).join(', '):''),rpKi=f=>(KI[f.kisi_id]||{}).ad||'',
@@ -33,13 +39,15 @@ rpH.textContent=fmt(A).slice(0,5)+' – '+fmt(Z);rpB.disabled=bu;rpBas.textConte
 rpYok.hidden=FA!==false;if(FA===false){rpYok.innerHTML=dur('hata',faErr,faR());rpI.innerHTML='';rpX.disabled=rpP.disabled=rpKp.disabled=rpSh.disabled=true;return}
 if(FA===null){rpI.innerHTML=dur('yuk','Faaliyetler yükleniyor…');rpX.disabled=rpP.disabled=rpKp.disabled=rpSh.disabled=true;return}
 const V=rpVeri(RP.w,so);
-rpX.disabled=rpKp.disabled=rpSh.disabled=!V.H.length&&!V.TK.length&&!V.GP.length;rpP.disabled=false;
+rpX.disabled=rpKp.disabled=rpSh.disabled=!V.H.length&&!V.TK.length&&!V.GP.length&&!V.ER.length;rpP.disabled=false;
 let h=(so?`<div class="stats" id="rpBos">Not: sorumlusu boş kayıtlar bu filtrede gösterilmez${V.bos?' (bu hafta '+V.bos+' kayıt)':''}.</div>`:'')+
-`<div class="coz rpz">${rpBx(V.G.length,'Gerçekleşen')}${rpBx(V.P.length,'Planlanan (bekleyen)')}${rpBx(V.I.length,'İptal')}${rpBx(V.ku,'Farklı kurum')}${rpBx(V.TK.length,'Takip gereken')}${rpBx(V.GP.length,'Gerçekleşmemiş plan (önceki)',V.GP.length?'late':'')}</div>`+
+`<div class="coz rpz">${rpBx(V.G.length,'Gerçekleşen')}${rpBx(V.P.length,'Planlanan (bekleyen)')}${rpBx(V.I.length,'İptal')}${rpBx(V.ku,'Farklı kurum')}${rpBx(V.TK.length,'Takip gereken')}${rpBx(V.GP.length,'Gerçekleşmemiş plan (önceki)',V.GP.length?'late':'')}</div><div class="coz rpe">${rpBx(V.ER.length,"Ertelenen")}${rpBx(V.YP.length,"Yapılmadı",V.YP.length?"late":"")}</div>`+
 `<div class="rpd"><b>Tür</b>${rpPl(V.tr,FTUR)}</div><div class="rpd"><b>Sonuç</b>${rpPl(V.sn,Object.assign({_:'Girilmemiş'},RSN))}</div><h3>Kurum bazlı faaliyetler</h3>`;
 h+=V.gr.length?V.gr.map(g=>`<div class="rpk"><h4>${esc(g.ad||'Kurum belirtilmemiş')} <small>${esc(g.il)}${g.il?' · ':''}${g.L.length} faaliyet</small></h4>${rpTb(['Tarih','Tür','Durum','Sorumlu','Kişi','Ürünler','Özet','Sonuç','Sonraki adım'],g.L.map(rpSat))}</div>`).join(''):'<div class="durum bos">Bu hafta için faaliyet kaydı yok.</div>';
 h+='<h3>Takip gereken</h3>'+(V.TK.length?rpTb(['Takip','Kurum','Kişi','Sorumlu','Sonraki adım','Özet'],V.TK.map(f=>`<tr>${rpTd('Takip',(V.gc(f.takip_tarihi)?'Gecikmiş · ':'')+fmt(f.takip_tarihi))}${rpTd('Kurum',rpKu(f))}${rpTd('Kişi',rpKi(f))}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Sonraki adım',f.sonraki_adim)}${rpTd('Özet',f.ozet)}</tr>`)):'<div class="durum bos">Takip gereken faaliyet yok.</div>');
 h+='<h3>Gerçekleşmemiş planlar <small class="stats">(seçili haftadan önceki)</small></h3>'+(V.GP.length?rpTb(['Planlanan','Kurum','Tür','Kişi','Sorumlu','Özet'],V.GP.map(f=>`<tr>${rpTd('Planlanan',rpGun(rpT(f)))}${rpTd('Kurum',rpKu(f))}${rpTd('Tür',FTUR[f.tur]||f.tur)}${rpTd('Kişi',rpKi(f))}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Özet',f.ozet)}</tr>`)):'<div class="durum bos">Tarihi geçmiş, gerçekleşmemiş plan yok.</div>');
+h+='<h3>Ertelenen</h3>'+(V.ER.length?rpTb(['Eski plan','Yeni tarih','Kurum','Tür','Erteleyen','Sorumlu','Özet'],V.ER.map(({f,x})=>`<tr>${rpTd('Eski plan',rpGun(x.e))}${rpTd('Yeni tarih',rpGun(x.y))}${rpTd('Kurum',rpKu(f))}${rpTd('Tür',FTUR[f.tur]||f.tur)}${rpTd('Erteleyen',x.k)}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Özet',f.ozet)}</tr>`)):'<div class="durum bos">Bu hafta ertelenen plan yok.</div>');
+h+='<h3>Yapılmadı <small class="stats">(iptal ya da günü geçmiş plan)</small></h3>'+(V.YP.length?rpTb(['Planlanan','Neden','Kurum','Tür','Sorumlu','Özet'],V.YP.map(f=>`<tr>${rpTd('Planlanan',rpGun(rpT(f)))}${rpTd('Neden',rpYn(f))}${rpTd('Kurum',rpKu(f))}${rpTd('Tür',FTUR[f.tur]||f.tur)}${rpTd('Sorumlu',f.sorumlu)}${rpTd('Özet',f.ozet)}</tr>`)):'<div class="durum bos">Bu hafta yapılmayan plan yok.</div>');
 rpI.innerHTML=h}
 // Tur 3: kişi filtresi varsayılanı "Ben" (ben() boşsa Tümü); elle seçim (RP.sm) korunur
 function rpAc(){vRapor.hidden=false;if(!RP.sm){const b=ben();if(b&&[...rpSo.options].some(o=>o.value===b))rpSo.value=b}rpCiz()}
@@ -59,13 +67,15 @@ if(FA!==null)rpCiz()
 
 // Tur 1: düz metin özet (WhatsApp vb.); ham_metin yok (KVKK). Kopyala her yerde, Paylaş yalnız navigator.share varsa
 function rpMetin(){const so=rpSo.value,V=rpVeri(RP.w,so),L=['Haftalık faaliyet raporu · '+fmt(V.A)+' – '+fmt(V.Z)+' · '+(so||'Tüm sorumlular'),
-'Gerçekleşen '+V.G.length+' · Planlanan '+V.P.length+' · İptal '+V.I.length+' · Kurum '+V.ku+' · Takip '+V.TK.length];
+'Gerçekleşen '+V.G.length+' · Planlanan '+V.P.length+' · İptal '+V.I.length+' · Kurum '+V.ku+' · Takip '+V.TK.length+' · Ertelenen '+V.ER.length+' · Yapılmadı '+V.YP.length];
 // Tur 3: tür sayıları (çoktan aza); kurum grupları sayıya göre, "Kurum belirtilmemiş" en sonda (rpVeri sırası); ekip "+ X" ile
 const tl=Object.entries(V.tr).sort((x,y)=>y[1]-x[1]).map(([k,n])=>(FTUR[k]||k)+' '+n).join(' · ');if(tl)L.push('Tür: '+tl);
 const sat=f=>'- '+[rpGun(rpT(f)),FTUR[f.tur]||f.tur,f.durum!=='gerceklesti'?rpDr(f):'',fEk(f).length?rpSr(f):'',rpKi(f),f.ozet,f.sonraki_adim?'→ '+rpSn(f):''].filter(Boolean).join(' · ');
 if(V.gr.length){L.push('');V.gr.forEach(g=>{L.push('*'+(g.ad||'Kurum belirtilmemiş')+'*'+(g.il?' ('+g.il+')':''));g.L.forEach(f=>L.push(sat(f)))})}
 if(V.TK.length){L.push('','*Takip gereken*');V.TK.forEach(f=>L.push('- '+(V.gc(f.takip_tarihi)?'Gecikmiş · ':'')+fmt(f.takip_tarihi)+' · '+[rpKu(f),f.sonraki_adim||f.ozet].filter(Boolean).join(' · ')))}
-if(V.GP.length){L.push('','*Gerçekleşmemiş planlar (önceki)*');V.GP.forEach(f=>L.push('- '+[rpGun(rpT(f)),rpKu(f),f.ozet].filter(Boolean).join(' · ')))}return L.join('\n')}
+if(V.GP.length){L.push('','*Gerçekleşmemiş planlar (önceki)*');V.GP.forEach(f=>L.push('- '+[rpGun(rpT(f)),rpKu(f),f.ozet].filter(Boolean).join(' · ')))}
+if(V.ER.length){L.push('','*Ertelenen*');V.ER.forEach(({f,x})=>L.push('- '+[fmt(x.e)+' → '+fmt(x.y),rpKu(f),f.ozet,x.k].filter(Boolean).join(' · ')))}
+if(V.YP.length){L.push('','*Yapılmadı*');V.YP.forEach(f=>L.push('- '+[rpGun(rpT(f)),rpYn(f),rpKu(f),f.ozet].filter(Boolean).join(' · ')))}return L.join('\n')}
 const rpKop=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 rpKp.onclick=async()=>{if(FA!==true||!RP.w)return;tost(await rpKop(rpMetin())?'Rapor metni kopyalandı.':'Kopyalanamadı; tarayıcı izin vermedi.')};
 rpSh.hidden=typeof navigator.share!=='function';rpSh.onclick=async()=>{if(FA!==true||!RP.w)return;try{await navigator.share({title:'Haftalık faaliyet raporu',text:rpMetin()})}catch(e){if(e&&e.name!=='AbortError')tost('Paylaşılamadı: '+(e.message||e))}};
