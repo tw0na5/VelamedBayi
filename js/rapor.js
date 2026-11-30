@@ -55,7 +55,7 @@ rpO.onclick=()=>{RP.w=rpEk(RP.w||rpPzt(new Date()),-7);rpCiz()};rpS.onclick=()=>
 // Excel: index.html 'Excel'e aktar' kalıbı (; ayraç, UTF-8 BOM, formül enjeksiyonu kapalı)
 const rpQ=v=>{let s=String(v??'');if(/^[\s\u00a0]*[=+\-@]|^[\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
 rpX.onclick=()=>{if(FA!==true||!RP.w)return;const so=rpSo.value,V=rpVeri(RP.w,so),r=(b,f)=>[b,rpKu(f),(KU[rpK(f)]||{}).il,fmt(rpT(f)),FTUR[f.tur]||f.tur,rpDr(f),rpSr(f),rpKi(f),rpU(f),f.ozet,RSN[f.sonuc],f.sonraki_adim,fmt(f.takip_tarihi||'')];
-const rows=[...V.gr.flatMap(g=>g.L.map(f=>r('Hafta',f))),...V.TK.map(f=>r('Takip gereken',f)),...V.GP.map(f=>r('Gerçekleşmemiş plan (önceki)',f))];
+const rows=[...V.gr.flatMap(g=>g.L.map(f=>r('Hafta',f))),...V.TK.map(f=>r('Takip gereken',f)),...V.GP.map(f=>r('Gerçekleşmemiş plan (önceki)',f)),...V.ER.map(({f})=>r('Ertelenen',f)),...V.YP.map(f=>r('Yapılmadı',f))];
 const csv=[['Bölüm','Kurum','İl','Tarih','Tür','Durum','Sorumlu','Kişi','Ürünler','Özet','Sonuç','Sonraki adım','Takip tarihi'],...rows].map(x=>x.map(rpQ).join(';')).join('\r\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));a.download='faaliyet-raporu-'+V.A+(so?'-'+norm(so):'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
 // Yazdır / PDF: print CSS yalnızca body.rpPr iken rapor dışını gizler
