@@ -335,3 +335,19 @@ Yöntem: PowerShell REST, qa-test hesabı, yalnız `TEST QA` önekli satır; sil
 | js/kayit.js kuyruk listesi/uyarı (kyQD) yalnız textContent; innerHTML kullanan satırlarda kullanıcı verisi esc() ile | GEÇTİ |
 | localStorage `vbKuyruk`: tam faaliyet satırı (ozet, notlar, ham_metin, kurum/kişi id), ek kişi id'leri, zaman, kullanıcı adı, hata metni; SECURITY.md:31 KVKK notu mevcut | GEÇTİ |
 | Temizlik: kalan TEST QA = 0; gerçek veri (TEST QA hariç, ilk 1000 satır, id+updated_at+ozet+durum) md5 önce = sonra | GEÇTİ (not: REST 1000 satır sınırı, sayım 1000'de kesiliyor) |
+
+## Tur 10 (soğuk çevrimdışı açılış, REST zaman aşımı, taslak, kuyruk kartları, ek kişi çıkarma) canlı veritabanı + kod taraması (2026-11-30, gelistirme/iterasyon-6, HEAD 0ca586d, QA ajanı) – GEÇTİ
+Yöntem: PowerShell REST, qa-test hesabı, yalnız `TEST QA` önekli kendi satırları (istemci uuid ile oluşturuldu); silme `id=eq.<kendi>&ad/ozet=like.TEST QA*` (faaliyet_kisileri `faaliyet_id=eq&kisi_id=eq` kendi id'leri), önce aynı filtreyle SELECT, `Prefer: return=representation`.
+| Test | Sonuç |
+|---|---|
+| Kurulum: kurum, kişi, faaliyet, faaliyet_kisileri → hepsi 201 | GEÇTİ |
+| faaliyet_kisileri anon DELETE `?faaliyet_id=eq.X&kisi_id=eq.Y` → 401 `42501` permission denied; satır yerinde kaldı | GEÇTİ |
+| Aynı filtreyle girişli DELETE → 200, temsil gövdesinde silinen satır; sonra tabloda 0 (CLI ile doğrulandı) | GEÇTİ |
+| Toplu insert (2 satır, farklı istemci uuid) → 201; aynı gövdeyle tekrar → 409 `23505` `faaliyetler_pkey` (tüm istek reddedildi, yeni satır yok) | GEÇTİ |
+| Mock paketi `tests/run.sh` (t10a/t10b dahil): 1217 PASS, 0 FAIL, tüm sayfalarda `errors: []` | GEÇTİ |
+| Kod taraması (`git diff 18b9ed3 HEAD`): yeni innerHTML'ler (pano kuyruk kartı, ek kişi çipleri, rapor uyarısı) `esc()`'li ya da yalnız sayı; kayit.js kuyruk listesi textContent | GEÇTİ |
+| Depolama: localStorage `vbKuyruk`, `vbOn_<kullanıcı>` (KU/KI tam satırlar, 7 gün), `vbSkL`, `vbMl`, `yoF`, `oGz`; sessionStorage `vbTaslak`. Çıkışta (#out yakalama + SIGNED_OUT) `vbOn_*` ve `vbTaslak` siliniyor; girişte süresi dolan/başka kullanıcıya ait `vbOn_*` siliniyor | GEÇTİ (kod okuması; tarayıcıda çıkış akışı canlıda test edilmedi) |
+- Not (betik): PS5 `@(ConvertFrom-Json)` dizi sarma nedeniyle betikteki satır sayaçları güvenilir değildi (0 ve 2 satırı 1 gösterdi); bu yüzden sayımlar CLI `--read-only` SQL ile doğrulandı. Yazma yalnız `id=eq` filtreli kendi satırlarına yapıldı.
+- Temizlik: kalan TEST QA kurum/kişi/faaliyet 0, faaliyet_kisileri toplam 0.
+- Gerçek veri önce/sonra (CLI `--read-only`, `x::text` md5 order by id, TEST QA hariç): faaliyetler 1.387 `f4aa4070…`, kurumlar 33 `32e1a742…`, kişiler 69 `cbc317f7…`, faaliyet_kisileri 0; birebir aynı.
+- Açık (düşük): `vbKuyruk` çıkışta kullanıcı "sil" demezse cihazda kalır (tasarım gereği, 7 gün); `vbSkL`/`vbMl`/`yoF`/`oGz` çıkışta silinmez (kişisel veri değil: ürün/lot, tercih, filtre, gizlenen kurum id'leri).

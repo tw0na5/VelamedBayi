@@ -31,3 +31,8 @@
 - Kuyruk (`localStorage vbKuyruk`) kişisel olabilecek saha notu içerir; yalnız bu cihazda durur, yaşam süresi 7 gündür. Süresi dolan kayıt gönderilmez; girişte "N eski kayıt gönderilemedi ve silinecek" onayıyla silinir (iptal edilirse cihazda kalır, tekrar sorulur).
 - Başka kullanıcıya ait kayıtlar bu hesapla gönderilmez; girişte silinmesi sorulur. Çıkışta gönderilmemiş kayıt uyarısı ve cihazdan silme seçeneği vardır.
 - Gönderim öncesi `sb.auth.getSession()`; oturum yoksa gönderilmez. Kalıcı hata yalnız 42501/23502/23503/23514/22P02/P0001/PGRST204 ve `faaliyetler_pkey` dışı 23505; diğer hatalar geçici sayılır.
+
+## Çevrimdışı liste önbelleği (Tur 10, KVKK)
+- `localStorage vbOn_<kullanıcı>`: kurum ve kişi listelerinin tam satırları (ad, rol, iletişim alanları dahil), 7 gün. Çıkışta (#out ve `SIGNED_OUT`) tüm `vbOn_*` silinir; açılış/girişte süresi dolan ve başka kullanıcıya ait olanlar silinir. Oturum kapatılmadan tarayıcı kapanırsa 7 gün cihazda kalır: paylaşılan cihazda mutlaka çıkış yapılmalı.
+- `sessionStorage vbTaslak`: gönderilmekte olan kayıt metni; başarıda ve çıkışta silinir, sekme kapanınca tarayıcı siler.
+- Çıkışta silinmeyenler (kişisel veri değil): `vbSkL` (son ürün/lot), `vbMl`, `yoF` (filtre), `oGz` (gizlenen öneri kurum id'leri). `vbKuyruk` için bkz. Tur 9 notu.

@@ -213,3 +213,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Koşullu yazmalar (tamamla/ertele/iptal) çevrimdışı "Bağlantı gerekli".
 - Test: 44 grup FAIL 0; QA gerçek DB: pkey mesajı ve PGRST301 doğrulandı. Gerçek telefonda uçak modu denemesi kullanıcıda.
 - Kalan: panoda kuyruk rozeti, fetch zaman aşımı.
+
+## 2026-11-30 · Tur 10 yayında (çevrimdışı sağlamlaştırma)
+- Soğuk çevrimdışı açılışta form açık, kurum/kişi listesi önbellekten (7 gün, çıkışta/başka kullanıcıda temizlenir); REST zaman aşımı (GET 30 sn, yazma 15 sn); sabit istemci id (özdeş satırlar indeksle ayrık); taslak koruma; kuyrukta ✕; panoda "Gönderilmedi" kartları ve "N sırada"; raporda bekleyen uyarısı; panoda ek kişi × (silme doğrulamalı); "Bu planı tamamla" tür/ürün uyumlu tek planda varsayılan işaretli, kullanıcı tercihi korunur. sw v5.
+- Test: mock FAIL 0 (1217 PASS); QA gerçek DB geçti (TEST_REPORT tur 10).
+- Kalan: çevrimdışı cihaz listesi önbelleği, çevrimdışı plan tamamla kuyruğu, gerçek telefonda uçak modu denemesi (kullanıcı).
