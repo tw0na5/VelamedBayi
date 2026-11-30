@@ -22,7 +22,7 @@
 | B-103 | Faaliyet türü ve sonuç alanları (ziyaret, demo, eğitim, kurulum, teslim, servis) | 03 | ✔ iterasyon 5 |
 | B-104 | Trello ham içe aktarma ve doğrulama kuyruğu. Kaynak kart URL'si korunur. | 10 | ✔ 2026-11-28 (1.436 faaliyet, 1.061 doğrulama bekliyor) |
 | B-105 | Demo cihaz ve seri no takibi | 05 | ✔ iterasyon 5 (Casibrain/SafeLM envanteri aktarıldı) |
-| B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ◐ kod + migration 010 hazır, branch iterasyon-8; migration UYGULANMADI, QA bekliyor |
+| B-106 | LMA numara/lot/SKT stok ve personel üzerindeki stok | 05 | ✔ 2026-11-29 (migration 010 yerelde uygulandı, QA geçti, yayında) |
 | B-107 | Oturum süresi dolunca kullanıcıyı girişe döndürmek (`onAuthStateChange`) | 08 | ✔ iterasyon 2 (yayın bekliyor) |
 | B-209 | Telefondan sesli/hızlı faaliyet kaydı (Web Speech API dikte, ücretsiz) — ana hedef | 03/08/16 | ✔ iterasyon 5 (yazarak) |
 

@@ -177,3 +177,10 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Geri bildirim tur 1 YAYINDA (kaynak: Hakan/Tuna simülasyonu). İnceleme: engel yok; 'bıraktım'→teslim kuralı nesne bağlamına daraltıldı. Testler 659 PASS.
 - Geri bildirim tur 2 YAYINDA. İnceleme 2 önemli bulgu (bayat satır listesi, koşulsuz not yazma) → düzeltildi; koşullu yazma notlar yerine updated_at ile (uzun not URL'ye girmez), canlıda doğrulandı (güncel: 1 satır, eski: 0). QA gerçek GEÇTİ (1.387 kayıt md5 aynı). Testler 0 FAIL.
 - Geri bildirim tur 3 YAYINDA (migration 016 ekip + 017 ekip temizleme tetikleyicisi). İnceleme: engel yok; 2 önemli bulgu (sürüklemede sorumlu kayması, eksik ekip sayımı) düzeltildi. QA gerçek GEÇTİ. Testler 0 FAIL, tüm gruplar dolu. Bilinen: tests/y.js ara sıra boş sonuç (zamanlama), kök neden açık.
+
+## Bulut oturumu 2026-11-30 (branch `gelistirme/iterasyon-12`) — bakım, kod değişikliği yok
+- Çakışma kontrolü temiz (son 90 dk commit yok). main (d2092bf) en güncel; iterasyon-7…11 dalları main'in gerisinde.
+- Supabase güvenlik uyarıları (salt-okunur) gözden geçirildi: yeni bulgu yok. Bilinen/tasarım gereği: `kayit_ol` anon/authenticated çalıştırılabilir (referans kodu + deneme sınırı), `private.*` ve `izinli_kullanicilar` RLS açık/politikasız (istenen), sızmış şifre koruması kapalı (**kullanıcı eylemi, isteğe bağlı:** Supabase Auth ayarlarından açılabilir; plan desteğine bağlı).
+- BACKLOG: B-106 durumu ✔ olarak düzeltildi (eski 'UYGULANMADI' notu güncel değildi).
+- Geliştirme yapılmadı: kalan işler kullanıcı kararı/onayı ister (B-007 audit saklama/silme = veri silme; B-300/B-301 ücretli API) ya da riskli/değersiz (B-203 modüllere bölme, B-210 ham_metin seçimi pano ile iç içe). Kod değişmediği için QA/ajan çalıştırılmadı.
+- Sonraki: B-007 saklama süresi kararı, B-300 onayı; ya da kullanıcı yeni geri bildirim turu.
