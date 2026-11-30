@@ -202,3 +202,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Kayıtta çoklu hoca: metinde tam adı (≥2 kelime) geçen kayıtlı kişiler çip; çip=ana kişi, "+ek"=ek kişi; ekler faaliyet_kisileri'ne upsert (yalnız kayıt, "birlikte ekle" ve plan tamamla yollarında). Panoda ek kişiler salt-okunur.
 - Test: 40 grup FAIL 0; QA gerçek DB geçti (upsert tekrar güvenli, başka kurum kişisi P0001, anon red).
 - Sıradaki: Hakan/Tuna tur 7 sonrası simülasyon; zayıf bağlantı kuyruğu (B-201) büyük iş.
+
+## 2026-11-30 · Tur 8 yayında
+- Tek adla hoca ("X hoca", "Dr. X"; kurumda tekse), toplu eklemede ek kişi + satır başına "Bu planı tamamla", unutulan plan hatırlatması (tek aday, kendi planı, günü gelmiş), tamamlamada "birlikte mi?" (Ekle → plan "Birlikte yapıldı" notuyla iptal), "+N ek kişi" (gerçek eklenen), geri almada "İade gir (N)" (stok_hareketleri 'iade').
+- Test: 42 grup FAIL 0 (düzeltme ajanı); QA gerçek DB geçti (TEST_REPORT tur 8). "ofis" stok kişisi için şema check genişletmesi gerekir (bekliyor, kullanıcı isterse).
+- Sıradaki: tur 9 zayıf bağlantı kuyruğu (B-201, pwa-mobil).
