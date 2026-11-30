@@ -84,7 +84,10 @@ const bu=()=>{const k=SK[K.value],lb=skBi(k),mb=sk.b&&sk.b!=='tane'?sk.b:'';U.te
 B.onclick=async()=>{if(!C.checked)return;const n=Math.round(+N.value);if(!(n>=1&&n<=1e6)){M.textContent='Miktar 1 ile 1.000.000 arasında olmalı.';return}if(!K.value){M.textContent='Lot seçin.';return}B.disabled=true;M.textContent='';await loadSk();const k=SK[K.value],p=P.value;if(SA!==true||!k){M.textContent='Stok yenilenemedi ya da lot silinmiş; Stok ekranından işleyin.';B.disabled=false;return}
 const cur=(SD[k.id]||{})[p]||0;if(cur-n<0&&!confirm(`${skK(p)} üzerinde ${cur} ${skBi(k)} var; ${n} düşülürse stok ${cur-n} olur (negatif). Yine de kaydedilsin mi?`)){B.disabled=false;return}
 const {error}=await sb.from('stok_hareketleri').insert([{kisi:p,miktar:-n,kalem_id:k.id,tur:'kullanim',kurum_id:f.kurum_id||null,notu:('Faaliyet kaydından: '+(f.ozet||'')).slice(0,2000)}]);
-if(error){M.textContent='Stoktan düşülemedi: '+skMsg(error);B.disabled=false;return}f._sk=1;skLw(k);C.disabled=K.disabled=P.disabled=N.disabled=true;M.textContent=`Stoktan düşüldü: ${skK(p)} −${n} ${skBi(k)} · ${skNm(k)} · Lot ${k.lot}.`;loadSk()}}
+if(error){M.textContent='Stoktan düşülemedi: '+skMsg(error);B.disabled=false;return}f._sk=(Array.isArray(f._sk)?f._sk:[]).concat({k:k.id,p,n,ku:f.kurum_id||null});skLw(k);C.disabled=K.disabled=P.disabled=N.disabled=true;M.textContent=`Stoktan düşüldü: ${skK(p)} −${n} ${skBi(k)} · ${skNm(k)} · Lot ${k.lot}.`;loadSk()}}
+// Tur 8: geri alınan faaliyetin stok düşümünü ters hareketle geri ekler (tur 'iade', +n; aynı kalem/kişi/kurum). S: [{k,p,n,ku}]. Hata metni ya da null
+const skIdT=S=>S.map(x=>{const k=SK[x.k];return`${skK(x.p)} +${x.n} ${k?skBi(k)+' · '+skNm(k)+' · Lot '+k.lot:'(kalem)'}`}).join('; ');
+async function skIade(S){S=(S||[]).filter(x=>x&&x.k&&x.n>0&&SKI.includes(x.p));if(!S.length)return'İade edilecek hareket yok.';const {error}=await sb.from('stok_hareketleri').insert(S.map(x=>({kisi:x.p,miktar:x.n,kalem_id:x.k,tur:'iade',kurum_id:x.ku||null,notu:'Geri alınan faaliyet iadesi'})));if(error)return skMsg(error);loadSk();return null}
 skQ.oninput=()=>{clearTimeout(skQt);skQt=setTimeout(()=>{if(SA===true)skList()},150)};skZ.onchange=()=>{if(SA===true)skList()};
 function skAc(){vStok.hidden=false;skV0=0;skTg();skRen()}
 // Yükleme: 1000 satır sınırı nedeniyle sayfalı (range), en çok 20 sayfa; hareketler son 200

@@ -1,0 +1,42 @@
+// Tur 8: tek kelimelik hitaplı ad ("X hoca", kurumda benzersizse) ana/ek önerisi; toplu eklemede satır ek kişileri + satır başına "Bu planı tamamla"; tek kartta unutulan kutu hatırlatması; tamamlamada "birlikte mi?"; başarıda ek kişi sayısı; geri almada tek dokunuş stok iadesi. Eski şema bozulmaz.
+(async()=>{const L=[],w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>L.push((c?'PASS ':'FAIL ')+m),ty=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))},J=x=>JSON.stringify(x);
+window.confirm=()=>true;window.alert=()=>{};
+try{await w(500);
+if(MODE==='old'){show('kayit');await w(60);kySifir();ty(yM,'Bilkent KVC Hija hoca ile görüştüm');await w(450);ok(Array.isArray(kyKiT(yM.value,KY.ku))&&!KY.ek.length,'eski sema: tek ad, istisna yok');kyIdB([]);const b=document.getElementById('yIade');ok(b&&b.hidden,'eski sema: iade dugmesi gizli');
+kySifir();KY.mm=1;ty(yM,'Bilkent KVC Hija hoca demo yaptım\nEge Klinik ziyaret yaptım');await w(450);ok(KY.ml&&!yMl.querySelector('.mltp'),'eski sema: toplu onizleme, plan onerisi yok')}
+else{DB.faaliyet_kisileri=[];const uf=sb.from;sb.from=t=>{const b=uf.call(sb,t);if(t==='faaliyet_kisileri')b.upsert=R=>{R.forEach(r=>{if(!DB.faaliyet_kisileri.some(z=>z.faaliyet_id===r.faaliyet_id&&z.kisi_id===r.kisi_id))DB.faaliyet_kisileri.push(Object.assign({id:'fk'+DB.faaliyet_kisileri.length},r))});return Promise.resolve({error:null})};return b};
+[{id:'p5',kurum_id:'k3',ad:'Ayşe Tekin',rol:'hekim'},{id:'p6',kurum_id:'k3',ad:'Mehmet Oral',rol:'hekim'},{id:'p9',kurum_id:'k1',ad:'Ayşe Kurt',rol:'hekim'},{id:'p8',kurum_id:'k3',ad:'<img src=x onerror=window.__x=1>Selin Ak',rol:'hekim'}].forEach(p=>{DB.kisiler.push(p);KI[p.id]=p});
+const FK=id=>DB.faaliyet_kisileri.filter(r=>r.faaliyet_id===id).map(r=>r.kisi_id),pT=bugun()+'T09:00:00',mp=(id,x)=>{const p=Object.assign({id,tur:'ziyaret',durum:'planlandi',kurum_id:'k3',kisi_id:null,urunler:[],planlanan_tarih:pT,sorumlu:yS.value||ben(),updated_at:'2026-11-28',notlar:null,ozet:'Bilkent plan '+id},x);DB.faaliyetler.push(p);F[id]=JSON.parse(JSON.stringify(p));return p},kp=(...P)=>P.forEach(p=>{p.durum='iptal';if(F[p.id])F[p.id].durum='iptal'});
+show('kayit');await w(60);
+// 1) Tek ad + hitap, kurumda benzersiz → ana/ek; başka kurumdaki aynı ad karışmaz
+kySifir();ty(yM,'Bilkent KVC Ayşe hoca ve Mehmet hocayla görüştüm');await w(450);ok(KY.ku==='k3'&&KY.ki==='p5'&&J(KY.ek)===J(['p6']),'tek ad: ana p5, ek p6: '+J([KY.ku,KY.ki,KY.ek]));
+const E=document.getElementById('yKiE'),c6=E&&E.querySelector('[data-ek="p6"]');ok(c6&&c6.classList.contains('oner')&&/Tek adla/.test(c6.title),'tek ad eki oneri olarak isaretli');
+ok(J(kyKiT('Dr. Mehmet geldi','k3').map(x=>x[0]))===J(['p6'])&&!kyKiT('Mehmet geldi','k3').length&&!kyKiT('Ayşe hoca','k2').length,'hitap sart, kurum disi yok');
+ok(J(kyKiT('Selin hoca aradı','k3').map(x=>x[0]))===J(['p8'])&&!window.__x,'xss ad eslesir, calismaz');
+const n0=DB.faaliyetler.length;yKay.click();await w(200);const f0=DB.faaliyetler[n0];ok(f0&&f0.kisi_id==='p5'&&J(FK(f0.id))===J(['p6'])&&/\+1 ek kişi/.test(yOkM.textContent),'kayit: ek yazildi, mesajda sayi: '+yOkM.textContent);
+DB.kisiler.push({id:'p10',kurum_id:'k3',ad:'Ayşe Demir',rol:'hekim'});KI.p10=DB.kisiler[DB.kisiler.length-1];kySifir();ty(yM,'Bilkent KVC Ayşe hoca ile görüştüm');await w(450);ok(!KY.ek.length&&KY.ki!=='p5'&&KY.ki!=='p10'&&!kyKiT(yM.value,'k3').length,'benzersiz degilse onerilmez: '+J([KY.ki,KY.ek]));delete KI.p10;DB.kisiler.pop();
+// 2) Toplu: satır ek kişileri + satır başına plan tamamla (varsayılan işaretsiz)
+const Q1=mp('q1');kySifir();KY.mm=1;ty(yM,'Bilkent KVC Ayşe hoca ve Mehmet hoca demo yaptım\nBilkent KVC Mehmet hoca ve Ayşe hoca eğitim verdim\nEge Klinik ziyaret yaptım');await w(450);
+const cb=[...yMl.querySelectorAll('[data-mtp]')];ok(KY.ml&&cb.length===1&&cb[0].dataset.mtp==='0'&&!cb[0].checked&&/Bu planı tamamla: Bilkent plan q1/.test(yMl.textContent),'toplu: tek satirda plan onerisi, isaretsiz: '+cb.length);
+ok(/\+ek: Mehmet Oral/.test(yMl.textContent)&&/\+ek: Ayşe Tekin/.test(yMl.textContent),'toplu onizlemede ek kisi');
+cb[0].checked=true;cb[0].dispatchEvent(new Event('change',{bubbles:true}));const n1=DB.faaliyetler.length;yKay.click();await w(300);const A=DB.faaliyetler.slice(n1),a2=A.find(f=>/eğitim/.test(f.ham_metin||''));
+ok(Q1.durum==='gerceklesti'&&Q1.kisi_id==='p5'&&/\[tamamlandı: /.test(Q1.notlar||'')&&J(FK('q1'))===J(['p6']),'toplu: plan tamamlandi + ek: '+J([Q1.durum,Q1.kisi_id,FK('q1')]));
+ok(A.length===2&&a2&&a2.kisi_id==='p6'&&J(FK(a2.id))===J(['p5']),'toplu: 2 yeni kart, ek kisi yazildi: '+A.length);ok(/2 iş eklendi/.test(yOkM.textContent)&&/1 plan tamamlandı/.test(yOkM.textContent)&&/\+2 ek kişi/.test(yOkM.textContent),'toplu mesaj: '+yOkM.textContent);
+const Q2=mp('q2');kySifir();KY.mm=1;ty(yM,'Bilkent KVC demo yaptım\nEge Klinik ziyaret yaptım');await w(450);const n2=DB.faaliyetler.length;yKay.click();await w(300);ok(Q2.durum==='planlandi'&&DB.faaliyetler.length===n2+2,'toplu: isaretsizse plan acik, yeni kart');kp(Q2);
+// 3) Tek kart: kutu işaretsiz → bir kez hatırlat, ikinci basış yeni kart
+const Q3=mp('q3');kySifir();ty(yM,'Bilkent KVC rutin kontrol yaptım');await w(450);ok(!yErW.hidden&&!yErC.checked&&KY.er&&KY.er.g.id==='q3','tamamla onerisi isaretsiz');
+const n3=DB.faaliyetler.length;yKay.click();await w(150);ok(DB.faaliyetler.length===n3&&/^Açık plan var: Bilkent plan q3/.test(yErr.textContent)&&/kutuyu işaretleyin ya da tekrar basın/.test(yErr.textContent)&&!yDet.hidden,'hatirlatma: '+yErr.textContent);
+yKay.click();await w(200);ok(DB.faaliyetler.length===n3+1&&Q3.durum==='planlandi','ikinci basis yeni kart');kp(Q3);
+// 4) Tamamla + birlikte mi?
+const bS=['Yıldırım','Tuna','Hakan','Erkan'].find(s=>s!==yS.value),B1={id:'bg8',tur:'ziyaret',durum:'gerceklesti',kurum_id:'k3',kisi_id:'p2',urunler:[],gerceklesen_tarih:new Date().toISOString(),sorumlu:bS,updated_at:'2026-11-28',created_at:new Date().toISOString(),notlar:null,ozet:'Hakan Bilkent'};DB.faaliyetler.push(B1);F.bg8=JSON.parse(JSON.stringify(B1));
+const oc=window.kyCf;let cn=0;const Q4=mp('q4');window.kyCf=async()=>{cn++;return'vaz'};kySifir();ty(yM,'Bilkent KVC rutin kontrol yaptım');await w(450);yErC.checked=true;yKay.click();await w(200);ok(cn===1&&Q4.durum==='planlandi'&&/Kaydedilmedi/.test(yErr.textContent),'tamamla: birlikte sorulur, vazgec');
+window.kyCf=async()=>'ekle';const n4=DB.faaliyetler.length;yKay.click();await w(300);ok(Q4.durum==='iptal'&&/Birlikte yapıldı/.test(Q4.notlar||'')&&/rutin kontrol/.test(B1.notlar||'')&&DB.faaliyetler.length===n4&&/kapatıldı/.test(yOkM.textContent),'tamamla+ekle: onun kaydina, plan kapandi: '+yOkM.textContent);
+const Q5=mp('q5');window.kyCf=async()=>'ayri';kySifir();ty(yM,'Bilkent KVC rutin kontrol yaptım');await w(450);yErC.checked=true;yKay.click();await w(300);ok(Q5.durum==='gerceklesti','tamamla+ayri: plan tamamlandi');window.kyCf=oc;B1.durum=F.bg8.durum='iptal';kp(Q5);
+// 6) Geri alma: stok düşümü → "İade gir" ters hareket (tur iade, aynı kalem/kişi/miktar)
+DB.stok_kalemleri.push({id:'s8',urun:'LMA',numara:'4',lot:'L8'});await loadSk();kySifir();ty(yM,'Ege Klinik 2 LMA kullanıldı');await w(450);yKay.click();await w(250);
+const C=yStk.querySelector('.yskC'),Bt=yStk.querySelector('.yskB'),K=yStk.querySelector('.yskK');if(K){K.value='s8';K.dispatchEvent(new Event('change'))}if(C){C.checked=true;C.dispatchEvent(new Event('change'))}const h0=DB.stok_hareketleri.length;if(Bt)Bt.click();await w(250);const hk=DB.stok_hareketleri[h0];ok(hk&&hk.tur==='kullanim'&&hk.miktar===-2,'stok dusuldu: '+J(hk));
+yGeri.click();await w(200);const IB=document.getElementById('yIade');ok(IB&&!IB.hidden&&/İade gir/.test(yOkM.textContent),'geri al: iade dugmesi: '+yOkM.textContent);let cm='';window.confirm=m=>{cm=m;return false};IB.click();await w(100);ok(DB.stok_hareketleri.length===h0+1&&/Stok iadesi girilsin mi/.test(cm),'onaysiz iade yazilmaz');
+window.confirm=()=>true;IB.click();await w(250);const hi=DB.stok_hareketleri[h0+1];ok(hi&&hi.tur==='iade'&&hi.miktar===2&&hi.kalem_id===hk.kalem_id&&hi.kisi===hk.kisi&&/Geri alınan faaliyet iadesi/.test(hi.notu||'')&&IB.hidden&&/İade girildi/.test(yOkM.textContent),'iade yazildi: '+J(hi));
+kySifir();ok(IB.hidden,'yeni kayitta iade gizli')}
+}catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}
+L.push('errors: '+JSON.stringify(window.__err));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();
