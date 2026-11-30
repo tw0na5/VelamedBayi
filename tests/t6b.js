@@ -32,6 +32,7 @@ const t=rpMetin(),l=t.split('\n');ok(/Yapılmadı \d+ \(iptal \d+ \+ günü geç
 ok(/^Hafta toplamı \d+ = gerçekleşen \+ bekleyen \+ yapılmadı/.test(l[2]),'metinde toplam aciklamasi');
 ok(l.some(x=>/^Ürün: .*LMA \d+ \(stoktan 3\)/.test(x)&&/NIRS\/sensör/.test(x)),'metinde urun satiri');
 rpX.click();const tx=blob?await blob.text():'';ok(/"Ürün: LMA"/.test(tx)&&/stoktan kullanım 3/.test(tx),'CSV urun satiri');
+ok(!/eksik olabilir/.test(rpUs.textContent),'200den az hareket: eksik notu yok');const S0=SHr.slice(),W0=ymd(rpEk(rpPzt(new Date()),-7));SHr.length=0;for(let i=0;i<200;i++)SHr.push({id:'z'+i,tur:'giris',kalem_id:'x',miktar:1,created_at:new Date().toISOString()});ok(rpUe(W0)&&!rpUe('2999-01-01'),'rpUe: 200 hareket, en eski hafta basindan sonra → eksik');SHr.pop();ok(!rpUe(W0),'rpUe: 199 hareket tam');SHr.length=0;S0.forEach(h=>SHr.push(h));
 Object.keys(X).forEach(i=>delete F[i]);delete SK.tk1;SHr.splice(SHr.findIndex(h=>h.id==='th1'),2);rpCiz()}
 }catch(e){ok(0,'hata '+e.message+' '+e.stack)}
 ok(!__err.length,'konsol hatasi yok: '+__err.join(' | '));const p=document.createElement('pre');p.id='RES';p.textContent=L.join('\n');document.body.appendChild(p)})();
