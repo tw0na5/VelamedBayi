@@ -32,7 +32,7 @@ pV=(k,v)=>Array.isArray(v)?v.slice().sort().join('|'):k==='tahmini_tutar'?(v==nu
 function pnRen(){clearTimeout(PN.tm);PN.tm=setTimeout(pnCiz,40)}
 function pnAc0(){pnCiz();if(matchMedia('(min-width:861px)').matches&&!pnDlg.open&&document.activeElement===document.body)yM.focus()}
 function pnCiz(){clearTimeout(PN.tm);if(vPano.hidden)return;
-vKayit.hidden=FA===false;if(FA!==true){pnC.innerHTML=FA===null?dur('yuk','Kartlar yükleniyor…'):dur('hata',faErr,faR());pnSt.textContent='';return}
+vKayit.hidden=FA===false&&!KY.of;if(FA!==true){pnC.innerHTML=FA===null?dur('yuk','Kartlar yükleniyor…'):dur('hata',faErr,faR());pnSt.textContent='';const kq=FA===false?pKq():[];if(kq.length){const e=document.createElement('section');e.className='col pcol';e.setAttribute('aria-label','Gönderilmedi');e.innerHTML=`<h3><span class="pch"><span>Gönderilmedi</span></span><small class="late" title="Cihazda bekliyor, gönderilmedi">${kq.length} sırada</small></h3>`;kq.forEach(x=>e.appendChild(pKqK(x)));pnC.appendChild(e)}return}
 const ae=document.activeElement,fk=ae&&pnC.contains(ae)?ae.dataset.id?`[data-id="${ae.dataset.id}"]`:ae.dataset.t!=null?`[data-t="${ae.dataset.t}"]`:'':'';
 const b=ben();if(PN.so&&PN.bn&&b&&PN.so!==b){PN.bn=false;pnFb.checked=false;PN.bk=1}const q=PN.q,s30=ymd(czD(new Date(),-30)),S=[...(b?[b]:[]),...SOR.filter(s=>s!==b)],C={};S.forEach(s=>C[s]={a:[],k:[]});let na=0,ng=0,nq=0;
 const X=PN.so||PN.bn&&b||'';Object.values(F).forEach(f=>{if(!pFl(f)||q&&!pAra(f).includes(q))return;let s=pSo(f.sorumlu);if(X&&s!==X&&fEk(f).includes(X))s=X;const v=!PN.so||s===PN.so;C[s]=C[s]||{a:[],k:[]};if(q&&v)nq++;
