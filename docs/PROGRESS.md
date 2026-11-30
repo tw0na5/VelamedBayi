@@ -184,3 +184,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Kod incelemesi: engel yok. Önemli 3 bulgudan 2'si düzeltildi: rapor CSV'sine Ertelenen/Yapılmadı eklendi; stok düşümünde metin birimi ≠ lot birimi ise onay sorulur. Açık: faaliyet geri alınınca stok düşümü geri alınmıyor; negatif stok confirm ve sayım hata metni sabit "adet"; Yapılmadı/Bekleyen çift sayım bilinçli mi netleşmeli.
 - QA (mock, Chromium/Playwright): tüm gruplar 0 FAIL (pano 97, k 61, c 78, p 40, s 42, h 33, o 39, u 23, y 78, fs 61, t1 33, t2 35, t3 77, t4 78, t5a 46, t5b 21). `w.js` bulut Chromium'unda koşmaz (file:// iframe, ortam kaynaklı). Gerçek DB yazma testi yapılmadı (yeni yazma yolu yok).
 - **main'e ALINMADI:** main'e push izin sınıflandırıcısınca reddedildi (dolanılmadı). Kullanıcı eylemi: `git push origin gelistirme/iterasyon-6:main` (fast-forward) ya da yerelde Tur 5 gerçek DB QA'sı sonrası.
+
+## 2026-11-30 · Tur 5 yayında
+- Kayıt: fırsat tutarı/aşama önerisi, teklif≠teslim, cihaz seçici, "N kutu LMA kullanıldı" → onaylı stoktan düşme (birim uyarısı, düzenlenebilir miktar).
+- Stok: birim (migration 019), kişi varsayılanı ben, son lot hatırlama, özet birimli.
+- Rapor: Ertelenen/Yapılmadı (ekran, metin, CSV). Harita: hoca listesi (son görüşme, iş sayısı).
+- Test: 34 grup FAIL 0; QA gerçek DB geçti (TEST_REPORT tur 5). Sıradaki: Hakan/Tuna simülasyonu tur 5 sonrası; "hasta" kelimesi KVKK uyarısını stok cümlelerinde gereksiz tetikliyor.
