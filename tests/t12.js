@@ -9,7 +9,7 @@ const mk=id=>{const P={id,tur:'ziyaret',durum:'planlandi',kurum_id:'k3',kisi_id:
 q=async(m,ch)=>{kySifir();ty(yM,m);await w(450);yErC.checked=true;OL(false);yKay.click();await w(200);OL(true)};
 // 1) çevrimdışı tamamla: kuyruğa, sunucuya yazılmaz
 const P1=mk('t12a'),nf=DB.faaliyetler.length;await q('Bilkent KVC rutin kontrol yaptım');
-let a=Q();ok(a.length===1&&a[0].t==='plan'&&a[0].p.pid==='t12a'&&a[0].p.islem==='tamam'&&a[0].p.ua==='2026-11-28'&&P1.durum==='planlandi'&&DB.faaliyetler.length===nf,'cevrimdisi tamamla kuyruga: '+J(a[0]&&a[0].p)+' '+yErr.textContent);
+let a=Q();const n1=a[0]&&a[0].p.n,s1=a[0]&&a[0].p.s;ok(a.length===1&&a[0].t==='plan'&&a[0].p.pid==='t12a'&&a[0].p.islem==='tamam'&&a[0].p.ua==='2026-11-28'&&P1.durum==='planlandi'&&DB.faaliyetler.length===nf,'cevrimdisi tamamla kuyruga: '+J(a[0]&&a[0].p)+' '+yErr.textContent);
 ok(a[0]&&a[0].s&&a[0].s.kurum_id==='k3'&&/KVC/.test(a[0].s.ham_metin)&&a[0].u===me.textContent,'plan ogesinde ozet satir (pano/rapor icin) ve kullanici');
 kyQD();const li=document.querySelector('#yKuy li');ok(!!li&&/Plan: tamamlanacak/.test(li.textContent),'kuyruk listesinde etiket: '+(li&&li.textContent));
 const pk=pKqK(Q()[0]);ok(/Plan: tamamlanacak/.test(pk.textContent)&&/Gönderilmedi/.test(pk.textContent),'panoda kuyruk kartinda etiket');
@@ -24,7 +24,14 @@ kyQD();ok(/gönderilemedi/.test(document.getElementById('yKuy').textContent)&&/P
 await kyKuyG();await w(100);ok(Q().length===1&&Q()[0].h,'gonderilemeyen tekrar denenmez');
 localStorage.removeItem('vbKuyruk');
 // 4) plan artık açık değil → kalıcı hata (başka kullanıcı kapatmış)
-const P3=mk('t12c2');await q('Bilkent KVC üçüncü kontrol yaptım');P3.durum='iptal';await kyKuyG();await w(250);a=Q();ok(a.length===1&&/panodan kontrol/.test(a[0].h||'')&&P3.durum==='iptal','kapanmis plan: kalici hata: '+J(a[0]&&a[0].h));localStorage.removeItem('vbKuyruk');
+P2.durum='iptal';const P3=mk('t12c2');await q('Bilkent KVC üçüncü kontrol yaptım');P3.durum='iptal';await kyKuyG();await w(250);a=Q();ok(a.length===1&&a[0].h==='Plan zaten kapatılmış — panodan kontrol edin'&&P3.durum==='iptal','kapanmis plan: kalici hata: '+J([a[0]&&a[0].h,a[0]&&a[0].p,P3]));localStorage.removeItem('vbKuyruk');
+// 4b) tur 12 inceleme: biçim farkı (Date.parse), ua yok, yeniden deneme idempotent, çift kuyruk öğesi
+{const sm=n=>({tur:'ziyaret',durum:'planlandi',kurum_id:'k3',kisi_id:null,sorumlu:yS.value,ham_metin:n,ozet:n}),pl=(pid,n,ua)=>kyQP({pid,islem:'tamam',s:yS.value,n,y:new Date().toISOString(),ua,x:{},m:null,ki:null},[],null,sm(n));
+const P5=mk('t12e');P5.updated_at='2026-11-28T10:00:00+00:00';pl('t12e','Bilkent biçim farkı',"2026-11-28T10:00:00Z");await kyKuyG();await w(250);ok(Q().length===0&&P5.durum==='gerceklesti','Date.parse: +00:00 / Z biçim farkı çakışma sayılmaz: '+J([P5.durum,Q().map(x=>x.h)]));
+ok(!!F.t12e&&F.t12e.durum==='gerceklesti','F onbelleği güncellendi');localStorage.removeItem('vbKuyruk');
+const P6=mk('t12f');pl('t12f','Bilkent sürümsüz',null);await kyKuyG();await w(250);a=Q();ok(a.length===1&&a[0].h==='Plan sürümü bilinmiyor — panodan kontrol edin'&&P6.durum==='planlandi'&&!P6.notlar,'ua yok: kalıcı hata, yazma yok: '+J([a[0]&&a[0].h,P6.durum]));localStorage.removeItem('vbKuyruk');
+const nN=(P1.notlar.match(/\[tamamlandı/g)||[]).length;kyQP({pid:'t12a',islem:'tamam',s:s1,n:n1,y:null,ua:'2026-11-28',x:{},m:null,ki:null},[],null,sm(n1));await kyKuyG();await w(250);ok(Q().length===0&&(P1.notlar.match(/\[tamamlandı/g)||[]).length===nN&&nN===1,'zaten uygulanmış plan: başarı sayılır, öğe kalkar, not tekrarlanmaz');
+const P7=mk('t12g');await q('Bilkent KVC yedinci kontrol yaptım');const n7=Q().length;await q('Bilkent KVC yedinci kontrol yaptım');ok(n7===1&&Q().length===1&&/sırada bekleyen/.test(yErr.textContent),'aynı plana ikinci kuyruk öğesi eklenmez, uyarı: '+yErr.textContent+' '+Q().length);localStorage.removeItem('vbKuyruk');delete F.t12e;delete F.t12f;delete F.t12g}
 // 5) çevrimdışı iptal/erteleme niyeti
 {P2.durum='iptal';delete F.t12b;delete F.t12c2;const P4=mk('t12d');kySifir();ty(yM,'Bilkent KVC planı iptal oldu');await w(450);const e4=KY.er;const ttl=e4&&e4.t;yErC.checked=true;OL(false);yKay.click();await w(200);OL(true);a=Q();ok(a.length===1&&a[0].t==='plan'&&a[0].p.islem===ttl&&P4.durum==='planlandi','iptal/erteleme niyeti kuyruga: '+J([ttl,a[0]&&a[0].p&&a[0].p.islem]));
 if(a.length){await kyKuyG();await w(250);ok(Q().length===0&&(ttl==='iptal'?P4.durum==='iptal':P4.planlanan_tarih!==bg+'T09:00:00'||P4.durum==='planlandi'),'iptal/erteleme online gonderim: '+J([ttl,P4.durum,P4.planlanan_tarih,Q()]))}localStorage.removeItem('vbKuyruk')}
