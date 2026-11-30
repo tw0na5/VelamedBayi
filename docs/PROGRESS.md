@@ -184,3 +184,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - BACKLOG: B-106 durumu ✔ olarak düzeltildi (eski 'UYGULANMADI' notu güncel değildi).
 - Geliştirme yapılmadı: kalan işler kullanıcı kararı/onayı ister (B-007 audit saklama/silme = veri silme; B-300/B-301 ücretli API) ya da riskli/değersiz (B-203 modüllere bölme, B-210 ham_metin seçimi pano ile iç içe). Kod değişmediği için QA/ajan çalıştırılmadı.
 - Sonraki: B-007 saklama süresi kararı, B-300 onayı; ya da kullanıcı yeni geri bildirim turu.
+
+## Bulut oturumu 2026-11-30 (branch `gelistirme/iterasyon-12`) — yapılacak iş yok
+- Çakışma kontrolü temiz. main'den yalnız 1 dokümantasyon commit'i ilerideydi; kod değişmedi, ajan çağrılmadı.
+- Açık kalan işler kullanıcı kararı/onayı gerektiriyor: B-007 audit saklama/silme (veri silme), B-300/B-301 (ücretli LLM API). B-201/B-203 düşük değer/riskli, gerçek istek yok.
+- main'e alma (yalnız docs commit'i) otomatik izin sınıflandırıcısınca reddedildi, dolanılmadı. İsterseniz: `git push origin gelistirme/iterasyon-12:main`.
+- **Sonraki:** yeni geri bildirim turu ya da B-007 saklama süresi / B-300 onayı.
