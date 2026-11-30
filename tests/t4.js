@@ -45,7 +45,7 @@ yKay.click();await w(80);ok(window.__last&&window.__last.r.kurum_id===null&&wind
 kySifir();yS.value='Hakan';KY.sM=1;ty(yM,BS+'\nEge Klinik demo yaptım\nGaziantep nirs demosu yapildi');await w(400);yOnz.click();KY.mm=1;kyMl();await w(30);
 let rw=yMl.querySelectorAll('.mlr'),c1=[...rw[0].querySelectorAll('[data-mc]')];ok(c1.length===3&&c1[0].dataset.mci==='x1'&&c1[0].getAttribute('aria-pressed')==='true'&&c1[0].classList.contains('oner')&&!yMl.querySelector('.mlu'),'coklu: aday cipleri, en sik secili, kirmizi yok');
 ok(mlR(BS,'Hakan').kurum_id==='x1'&&mlR(BS,'Erkan').kurum_id===null&&mlR(BS,'Erkan')._a===1,J(mlR(BS,'Erkan'))+'mlR: belirsizlikte en sik kurum; yoksa belirsiz');
-ok(/Seç/.test(rw[2].textContent)||rw[2].querySelector('[data-mc]'),'zayif eslesme (Gaziantep): notr sec');
+ok(!/Gazi Üniv/.test(rw[2].textContent),'Gaziantep: Gazi aday degil (tur 6)');
 {const hm=yMl.querySelector('.mlh .mlo'),nb=DB.faaliyetler.length;ok(hm&&/^1 satırda kurum otomatik seçildi/.test(hm.textContent)&&rw[0].querySelector('.pill.mlo')&&!rw[1].querySelector('.mlo'),'coklu: otomatik secilen satir isaretli, baslikta uyari');
 yKay.click();await w(60);ok(DB.faaliyetler.length===nb&&/1 satırda kurum otomatik seçildi, kontrol edin/.test(yErr.textContent),'Tumunu ekle: once uyari, eklenmez');rw=yMl.querySelectorAll('.mlr');c1=[...rw[0].querySelectorAll('[data-mc]')]}
 c1[1].click();await w(20);rw=yMl.querySelectorAll('.mlr');ok(KY.mk[BS]==='k3'&&/Bilkent KVC/.test(rw[0].textContent)&&!rw[0].querySelector('[data-mc]'),'coklu: aday cipi tek dokunusla secer');
