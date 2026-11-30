@@ -107,12 +107,12 @@ yOnz.onclick=yAc;yVaz.onclick=()=>{kySifir();yDet.hidden=true;yOnz.hidden=false;
 // ---- Detay paneli ----
 pdTu.innerHTML=Object.entries(FTUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const pdKiY=()=>{pdKi.disabled=!PN.ku_;pdKi.placeholder=PN.ku_?'Kişi ara ya da ekle':'Önce kurum seçin'};
-// Tur 7: ek kişiler (faaliyet_kisileri) salt-okunur; tablo yoksa/eşleşme yoksa gizli. Harita yüklemediyse bir kez yüklenir
-function pdKiEk(f){let e=document.getElementById('pdKiE');if(!e){e=document.createElement('div');e.id='pdKiE';e.className='stats';pdKi.parentNode.appendChild(e)}const hm=typeof HM!=='undefined',L=(hm&&f&&HM.FK[f.id]||[]).filter((i,n,a)=>i!==f.kisi_id&&KI[i]&&a.indexOf(i)===n);e.hidden=!L.length;e.innerHTML=L.length?'Ek kişiler: '+L.map(i=>esc(KI[i].ad)).join(', '):'';if(hm&&f&&HM.fk===null&&typeof hmFkY==='function')hmFkY().then(()=>{if(PN.id===f.id&&HM.fk)pdKiEk(F[f.id]||f)})}
-function pdKuS(id){const k=KU[id],f=F[PN.id];PN.ku_=k?id:null;pdKu.value=k?k.ad:'';if(PN.ki_&&KI[PN.ki_]&&KI[PN.ki_].kurum_id!==PN.ku_){PN.ki_=null;pdKi.value=''}PN.dt=true;pdKiY();
+// Tur 7: ek kişiler (faaliyet_kisileri) salt-okunur; tablo yoksa/eşleşme yoksa gizli. Harita yüklemediyse bir kez yüklenir; ekranda seçili kişi/kurum (PN.ki_/PN.ku_) değişince yenilenir, kurumla tutarsız ek kişi gösterilmez
+function pdKiEk(f){let e=document.getElementById('pdKiE');if(!e){e=document.createElement('div');e.id='pdKiE';e.className='stats';pdKi.parentNode.appendChild(e)}const hm=typeof HM!=='undefined',o=f&&PN.id===f.id,ki=o?PN.ki_:f&&f.kisi_id,ku=o?PN.ku_:f&&f.kurum_id,kk=typeof kyKk==='function'?kyKk:x=>x,L=ku?(hm&&f&&HM.FK[f.id]||[]).filter((i,n,a)=>i!==ki&&KI[i]&&a.indexOf(i)===n&&(!KI[i].kurum_id||kk(KI[i].kurum_id)===kk(ku))):[];e.hidden=!L.length;e.innerHTML=L.length?'Ek kişiler: '+L.map(i=>esc(KI[i].ad)).join(', '):'';if(hm&&f&&HM.fk===null&&typeof hmFkY==='function')hmFkY().then(()=>{if(PN.id===f.id&&HM.fk)pdKiEk(F[f.id]||f)})}
+function pdKuS(id){const k=KU[id],f=F[PN.id];PN.ku_=k?id:null;pdKu.value=k?k.ad:'';if(PN.ki_&&KI[PN.ki_]&&KI[PN.ki_].kurum_id!==PN.ku_){PN.ki_=null;pdKi.value=''}PN.dt=true;pdKiY();pdKiEk(f);
 if(k&&f&&pIlU(f,id))pdEr.textContent=`Uyarı: il adayı (${pA(f,'il')}) seçilen kurumun iliyle (${k.il}) uyuşmuyor; kart kontrol listesinde kalır.`}
-const pdKuX=()=>{PN.ku_=null;PN.dt=true;if(PN.ki_){PN.ki_=null;pdKi.value='';pdEr.textContent='Kurum kaldırıldı; kişi bağlantısı da kaldırılacak.'}pdKiY()};
-function pdKiS(id){const p=KI[id];PN.ki_=p?id:null;pdKi.value=p?p.ad:'';PN.dt=true}
+const pdKuX=()=>{PN.ku_=null;PN.dt=true;if(PN.ki_){PN.ki_=null;pdKi.value='';pdEr.textContent='Kurum kaldırıldı; kişi bağlantısı da kaldırılacak.'}pdKiY();pdKiEk(F[PN.id])};
+function pdKiS(id){const p=KI[id];PN.ki_=p?id:null;pdKi.value=p?p.ad:'';PN.dt=true;pdKiEk(F[PN.id])}
 const pdUrC=()=>{pdUr.innerHTML=URN.map(u=>`<button type="button" class="chip" aria-pressed="${PN.us.has(u)}" data-u="${esc(u)}">${esc(URL_[u]||u)}</button>`).join('')};
 pdUr.onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=b.dataset.u;PN.us.has(u)?PN.us.delete(u):PN.us.add(u);PN.dt=true;pdUrC()};
 // Tur 3: "Birlikte" (ekip, migration 016) çipleri: sorumlu dışındaki kişiler, çoklu seçim. Satırda ekip anahtarı yoksa (eski şema) gizli ve alan gönderilmez
@@ -126,7 +126,7 @@ return{items:L.slice(0,8).map(k=>({id:k.id,t:k.ad,s:k.il+' · '+(TUR[k.tur]||k.t
 add:async(v,box)=>{const ss=box.querySelectorAll('select'),il=ss[1].value;if(!il)return'Kurumun ilini seçin.';const {data,error}=await sb.from('kurumlar').insert({il,ad:v,tur:ss[0].value}).select().single();
 if(error&&error.code==='23505'){const r=await sb.from('kurumlar').select('*').eq('il',il);if(r.data)r.data.forEach(k=>KU[k.id]=k);const m=Object.values(KU).find(k=>k.il===il&&norm(k.ad)===norm(v));if(!m)return'Bu ilde aynı adlı kurum zaten var.';pdKuS(m.id);return}
 if(error)return'Eklenemedi: '+(error.code==='23514'?'Kurum adı en fazla 200 karakter olabilir.':error.message);KU[data.id]=data;pdKuS(data.id)}});
-combo({inp:pdKi,box:pdKiL,clear:()=>{PN.ki_=null;PN.dt=true},pick:pdKiS,extra:'<input placeholder="Unvan / bölüm (isteğe bağlı)" aria-label="Unvan">',
+combo({inp:pdKi,box:pdKiL,clear:()=>{PN.ki_=null;PN.dt=true;pdKiEk(F[PN.id])},pick:pdKiS,extra:'<input placeholder="Unvan / bölüm (isteğe bağlı)" aria-label="Unvan">',
 src:q=>{if(!PN.ku_)return{items:[],msg:'Önce kurum seçin.'};let L=Object.values(KI).filter(p=>p.kurum_id===PN.ku_);const n=L.length;if(q.length>=2)L=L.filter(p=>norm(p.ad).includes(q));
 return{items:L.sort(byAd).slice(0,12).map(p=>({id:p.id,t:p.ad,s:p.unvan||ROL[p.rol]||''})),msg:!n?'Bu kurumda kayıtlı kişi yok.':L.length?'':'Eşleşen kişi yok.',add:q.length>=2&&!L.some(p=>norm(p.ad)===q)}},
 add:async(v,box)=>{if(!PN.ku_)return'Önce kurum seçin.';const u=box.querySelector('input').value.trim();const {data,error}=await sb.from('kisiler').insert({kurum_id:PN.ku_,ad:v,unvan:u||null}).select().single();
@@ -206,7 +206,7 @@ x.innerHTML=`<div class="cdg">${B.length?`<span class="pdn">Bu kurumda benzer ki
 <div class="two"><label>Ad<input id="pdKsA" maxlength="200"></label><label>Unvan<input id="pdKsU" maxlength="200" placeholder="İsteğe bağlı"></label></div><div class="row"><button type="button" class="b" data-o="kix">Vazgeç</button><span class="sp"></span><button type="button" class="b p" data-o="kin">${B.length?'Farklı kişi, yeni kaydet':'Yeni kişi olarak kaydet'}</button></div></div>`;
 document.getElementById('pdKsA').value=pKiT(a)}
 async function pdOy(r,m){const f=F[PN.id];if(!f)return;const v={...f,...r};if(!pOn(v).length)r.dogrulama_gerekli=false;const er=await pnYaz(f.id,r);if(er){pdEr.textContent='Kaydedilemedi: '+er.message;return}
-const n=F[f.id];PN.ki=null;pdOnr(n);pdGec(n);if('kurum_id' in r){PN.ku_=n.kurum_id;pdKu.value=pKu(n);pdKiY()}if('kisi_id' in r){PN.ki_=n.kisi_id;pdKi.value=pKi(n)}pnMsg(m)}
+const n=F[f.id];PN.ki=null;pdOnr(n);pdGec(n);if('kurum_id' in r){PN.ku_=n.kurum_id;pdKu.value=pKu(n);pdKiY()}if('kisi_id' in r){PN.ki_=n.kisi_id;pdKi.value=pKi(n)}if('kurum_id' in r||'kisi_id' in r)pdKiEk(n);pnMsg(m)}
 pdDg.onclick=async e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;const f=F[PN.id];if(!f)return;const o=b.dataset.o,n=f.dogrulama_notu;b.disabled=true;
 try{if(o==='ku'){const k=KU[b.dataset.id];if(k&&pIlU(f,k.id)&&!confirm(`İl adayı (${pA(f,'il')}) kurumun iliyle (${k.il}) uyuşmuyor. Yine de bağlansın mı?`))return;if(k)await pdOy({kurum_id:k.id,dogrulama_notu:pIzE(n,'kurum onaylandı',k.ad)},'Kurum bağlandı.')}
 else if(o==='kub'){pdKu.value=pA(f,'kurum');pdKu.focus();pdKu.dispatchEvent(new Event('input'))}
