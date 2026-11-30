@@ -178,3 +178,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Geri bildirim tur 2 YAYINDA. İnceleme 2 önemli bulgu (bayat satır listesi, koşulsuz not yazma) → düzeltildi; koşullu yazma notlar yerine updated_at ile (uzun not URL'ye girmez), canlıda doğrulandı (güncel: 1 satır, eski: 0). QA gerçek GEÇTİ (1.387 kayıt md5 aynı). Testler 0 FAIL.
 - Geri bildirim tur 3 YAYINDA (migration 016 ekip + 017 ekip temizleme tetikleyicisi). İnceleme: engel yok; 2 önemli bulgu (sürüklemede sorumlu kayması, eksik ekip sayımı) düzeltildi. QA gerçek GEÇTİ. Testler 0 FAIL, tüm gruplar dolu. Bilinen: tests/y.js ara sıra boş sonuç (zamanlama), kök neden açık.
 - Geri bildirim tur 4 YAYINDA. İnceleme 3 önemli bulgu (erteleme hedefi kurum değişiminde, yanlış plan seçimi, fark edilmeden kurum ön-seçimi) düzeltildi; iptal varsayılanı orkestratör kararıyla işaretsiz. QA gerçek GEÇTİ (sorumlu hareketi, koşullu erteleme). tests/run.sh boş sonucu artık FAIL sayar. Testler 904 PASS / 0 FAIL.
+
+## Bulut oturumu 2026-11-30 (branch `gelistirme/iterasyon-14`) — yapılacak iş yok (kullanıcı kararı bekleniyor)
+- Çakışma kontrolü temiz. main (365703f) tüm gelistirme dallarının önünde; UYGULANMADI notlu migration yok (010–017 uygulanmış).
+- BACKLOG'da onaysız yapılabilecek iş kalmadı. Kalanlar: B-007 audit saklama/silme (veri silme → kullanıcı onayı), B-300/B-301 (ücretli LLM → onay), B-201/B-203 (B-209/js bölünmesiyle fiilen karşılandı, kapatılabilir), B-302 (B-211 "Bu hafta" ile büyük ölçüde karşılandı).
+- Kod, migration ve veritabanı değişikliği yok; test koşulmadı. Sonraki: kullanıcı yukarıdaki kararlardan birini verince.
