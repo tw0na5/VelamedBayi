@@ -2,7 +2,7 @@
 // Tanımlar: gerçekleşen = durum 'gerceklesti', günü gerceklesen_tarih (yoksa created_at; oneri.js ile aynı); açık = 'planlandi' (pano); geciken = açık ve planlanan/takip tarihi < bugün (pano pnSt ile aynı).
 // Açık/geciken/demodaki cihaz dönemden bağımsız anlık sayıdır; dönem yalnız gerçekleşenlere uygulanır. Kurum = kök kurum (oKk, birimler üst kuruma toplanır).
 // "Uzun süredir gidilmeyen ve cihazı olan": oneri.js oUz (kural a, OUZ gün). Hesap tek geçişte (yoHes, saf; test: yoHes({F,KU,KI,CH,FK,k,d,bg})); realtime ilKart → 300 ms debounce.
-const YO={tm:null,V:null},YAY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],YDN={h:'Bu hafta',a:'Bu ay','3':'Son 3 ay',y:'Bu yıl'},
+const YO={tm:null,V:null,ac:new Set(),mb:null,ilk:0},YAY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],YDN={h:'Bu hafta',a:'Bu ay','3':'Son 3 ay',y:'Bu yıl'},
 yoG=s=>new Date(s+'T12:00:00'),
 // Dönem aralığı [A,Z] (yerel gün, dahil)
 yoAr=(d,bg)=>{const o=yoG(bg),y=o.getFullYear(),m=o.getMonth();if(d==='h'){const p=czD(o,-((o.getDay()+6)%7));return{A:ymd(p),Z:ymd(czD(p,6))}}
@@ -73,7 +73,9 @@ const ch=typeof CA!=='undefined'&&CA===true,uz=yoUz(V),kr=CRM===true;
 let h=`<div class="coz yoz">${yoBx(V.g,'Gerçekleşen faaliyet')}${yoBx(kr?V.ku:'—','Ziyaret edilen kurum')}${yoBx(kr?V.ho:'—','Görüşülen hoca')}${yoBx(V.ac,'Açık iş','','Şu an açık (dönemden bağımsız)')}${yoBx(V.gc,'Geciken iş',V.gc?'late':'','Tarihi geçmiş açık iş (dönemden bağımsız)')}${yoBx(ch?V.dm:'—','Demodaki cihaz','','Şu an demoda')}</div>`;
 if(!V.g)h+=yoBos();
 if(V.H.v)h+=`<h3>Fırsat hunisi <small class="stats">dönem: ihale, yoksa teklif, yoksa kart tarihi (açıkta ileri tarihliler dahil) · tahmini, TL KDV hariç</small></h3>`+(V.H.ac.n||V.H.kz.n||V.H.kb.n?rpTb(['Aşama','Adet','Toplam tahmini tutar'],yoHu(V.H).map(([l,n,t,c])=>`<tr${c?` class="${c}"`:''}>${yoTd('Aşama',l)}${yoTd('Adet',n)}${yoTd('Toplam tahmini tutar',yoTL(t))}</tr>`)):yoBos('Bu dönemde fırsat yok.'));
-h+=`<h3>Kişi bazında <small class="stats">satıra tıklayın: panoda yalnız o kişi</small></h3>`+rpTb(['Kişi','Gerçekleşen','Açık','Geciken','Ziyaret edilen kurum','Son faaliyet'],V.P.map(p=>(p.s?`<tr class="yor" data-s="${esc(p.s)}" tabindex="0" role="button" aria-label="${esc(p.s)}: panoda yalnız bu kişi"><td data-l="Kişi"><span class="dot" style="background:var(${R[p.s]})"></span> ${esc(p.s)}</td>`:`<tr title="Sorumlusu boş ya da listede olmayan kayıtlar"><td data-l="Kişi">Atanmamış</td>`)+`${yoTd('Gerçekleşen',p.g)}${yoTd('Açık',p.a)}<td data-l="Geciken"${p.gc?' class="late"':''}>${p.gc}</td>${yoTd('Ziyaret edilen kurum',kr?p.ku:'—')}${yoTd('Son faaliyet',p.son?fmt(p.son):'—')}</tr>`));
+// Tur 4: telefonda (≤640px, CSS .yoKt) satır tek satır özet (Ad · gerçekleşen · açık · geciken); dokununca ayrıntı + "Panoda aç" (YO.ac açık satırlar, yeniden çizimde korunur)
+const oz=p=>`<span class="yoOz"> · ${p.g} gerçekleşen · ${p.a} açık · ${p.gc} geciken</span>`,ya=s=>YO.ac.has(s||'_');
+h+=`<h3>Kişi bazında <small class="stats">satıra tıklayın: panoda yalnız o kişi (telefonda önce ayrıntı)</small></h3><div class="yoKt">`+rpTb(['Kişi','Gerçekleşen','Açık','Geciken','Ziyaret edilen kurum','Son faaliyet'],V.P.map(p=>(p.s?`<tr class="yor${ya(p.s)?' ac':''}" data-s="${esc(p.s)}" tabindex="0" role="button" aria-expanded="${ya(p.s)}" aria-label="${esc(p.s)}: ${p.g} gerçekleşen, ${p.a} açık, ${p.gc} geciken"><td data-l="Kişi"><span class="dot" style="background:var(${R[p.s]})"></span> ${esc(p.s)}${oz(p)}</td>`:`<tr class="yoa${ya('')?' ac':''}" data-a="1" title="Sorumlusu boş ya da listede olmayan kayıtlar"><td data-l="Kişi">Atanmamış${oz(p)}</td>`)+`${yoTd('Gerçekleşen',p.g)}${yoTd('Açık',p.a)}<td data-l="Geciken"${p.gc?' class="late"':''}>${p.gc}</td>${yoTd('Ziyaret edilen kurum',kr?p.ku:'—')}${yoTd('Son faaliyet',p.son?fmt(p.son):'—')}${p.s?`<td class="yoPa"><button class="b" type="button" data-pa="${esc(p.s)}">Panoda aç</button></td>`:''}</tr>`))+'</div>';
 h+=`<div class="yog"><div><h3>Faaliyet türü</h3>${yoBar(V.T.map(([t,n])=>[FTUR[t]||t,n]),V.g)}</div><div><h3>Ürün bazında</h3>${yoBar(V.U.map(([u,n])=>[u==='_'?'Ürün belirtilmemiş':URL_[u]||u,n]),V.g)}</div></div>`;
 const kt=(L,f,b)=>!L.length?yoBos(b):rpTb(f[0],L.map(x=>`<tr class="yor" data-k="${esc(x.k)}" tabindex="0" role="button" aria-label="${esc(x.ad)}: haritada aç">${f[1](x)}</tr>`));
 h+=`<div class="yog"><div><h3>En çok faaliyet (ilk 10)</h3>${kr?kt(V.K,[['Kurum','İl','Faaliyet'],x=>yoTd('Kurum',x.ad)+yoTd('İl',x.il)+yoTd('Faaliyet',x.n)]):dur('hata',kuErr||'Kurum kayıtları alınamadı.',yoKR())}</div>`+
@@ -81,9 +83,12 @@ h+=`<div class="yog"><div><h3>En çok faaliyet (ilk 10)</h3>${kr?kt(V.K,[['Kurum
 h+=yoDmH(yoDm({F,KU,KI,CH:ch?CH:{},k,d,bg:V.bg}),kr,ch);
 h+=`<h3>Aylık eğilim <small class="stats">son 12 ay, gerçekleşen${k?' · '+esc(k):''}</small></h3>${yoSv(V.M)}`;
 yoI.innerHTML=h}
-function yoAc(){vYon.hidden=false;yoCiz()}
+// Tur 4: kayıtlı seçim yoksa ilk açılışta kişi = ben() (listede değilse Herkes), dönem = Bu hafta
+function yoAc(){vYon.hidden=false;if(!YO.ilk){YO.ilk=1;let s=null;try{s=JSON.parse(localStorage.getItem('yoF')||'null')}catch(_){}if(!s){yoD.value='h';const b=ben();yoK.value=SOR.includes(b)?b:''}}yoCiz()}
 function yoKisi(s){if(!SOR.includes(s))return;PN.so=s;PN.bn=false;pnFb.checked=false;show('pano')}
-yoI.onclick=e=>{const r=e.target.closest('tr.yor');if(!r)return;if(r.dataset.s)yoKisi(r.dataset.s);else if(r.dataset.k&&typeof oAc==='function')oAc(r.dataset.k)};
+const yoMb=()=>typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches;
+yoI.onclick=e=>{const pa=e.target.closest('[data-pa]');if(pa){yoKisi(pa.dataset.pa);return}const r=e.target.closest('tr.yor,tr.yoa');if(!r)return;
+if((YO.mb!=null?YO.mb:yoMb())&&r.closest('.yoKt')){const s=r.dataset.s||'_';YO.ac.has(s)?YO.ac.delete(s):YO.ac.add(s);r.classList.toggle('ac',YO.ac.has(s));r.setAttribute('aria-expanded',YO.ac.has(s));return}if(r.dataset.a)return;if(r.dataset.s)yoKisi(r.dataset.s);else if(r.dataset.k&&typeof oAc==='function')oAc(r.dataset.k)};
 yoI.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr.yor')){e.preventDefault();e.target.click()}};
 yoD.onchange=yoK.onchange=()=>{try{localStorage.setItem('yoF',JSON.stringify([yoD.value,yoK.value]))}catch(_){}yoCiz()};
 try{const s=JSON.parse(localStorage.getItem('yoF')||'null');if(s&&YDN[s[0]])yoD.value=s[0];if(s&&(s[1]===''||SOR.includes(s[1])))yoK.value=s[1]}catch(_){}

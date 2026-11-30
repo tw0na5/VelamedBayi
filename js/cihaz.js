@@ -2,7 +2,7 @@
 // CA: null yükleniyor, true hazır, false hata (tablo yoksa sekme gizli). CH: cihaz önbelleği (id→satır).
 const CH={},CDR={ofiste:'Ofiste',demoda:'Demoda',sahada_kullanimda:'Sahada',satildi:'Satıldı',serviste:'Serviste',bilinmiyor:'Bilinmiyor'},
 CPT={monitor:'Monitör',modul:'Modül',kanal_kablosu:'Kanal kablosu',guc_kablosu:'Güç kablosu',modul_kablosu:'Modül kablosu',parmak_probu:'Parmak probu',buyuk_cihaz:'Ana cihaz',kucuk_cihaz:'Küçük cihaz',kamera_kolu:'Kamera kolu',diger:'Diğer'},
-CPO=Object.keys(CPT),CF={u:'',d:'',q:'',dg:false,dw:false},cAc=new Set(),cKp=new Set();
+CPO=Object.keys(CPT),CF={u:'',d:'',q:'',dg:false,dw:false,s:''},cAc=new Set(),cKp=new Set();
 let CA=null,caErr='',cS=null,cEd=null,cKu=null,cKd=false,cHq=0,cRt=0,cQt=0,cAr=true;// cAr: arsiv_tarihi sütunu var (migration 013); yoksa eski davranış (gerçek silme)
 const sNo=s=>norm(String(s||'')).replace(/[^a-z0-9]/g,''),cE=s=>esc(String(s??'')),cInv=()=>{cS=null},
 cPo=(a,b)=>CPO.indexOf(a.parca_tipi)-CPO.indexOf(b.parca_tipi)||String(a.seri_no||'').localeCompare(String(b.seri_no||''),'tr',{numeric:true}),
@@ -18,9 +18,9 @@ cS=Object.keys(M).map(id=>{const h=CH[id],p=[h,...M[id].filter(c=>c!==h).sort(cP
 cS.by={};cS.forEach(s=>cS.by[s.h.id]=s);return cS}
 // Filtre/özet/rozet yalnız ana kayıt (monitör/ana cihaz); bağlı parçalar arayüzde gösterilmez. Seri no/lot ≥2 karakter, normalize, kısmi
 function cFil(){const q=CF.q.trim(),qn=q?norm(q):'',qs=sNo(q),H=new Set();
-const L=cSets().filter(s=>{const h=s.h;if(CF.u&&h.urun!==CF.u||CF.d&&h.durum!==CF.d||CF.dg&&!s.dg||CF.dw&&!cDw(h))return false;if(!q)return true;
+const L=cSets().filter(s=>{const h=s.h;const so=CF.s==='*'?ben():CF.s;if(CF.u&&h.urun!==CF.u||CF.d&&h.durum!==CF.d||CF.dg&&!s.dg||CF.dw&&!cDw(h)||CF.s&&h.sorumlu!==so)return false;if(!q)return true;
 if(qs.length>=2&&(sNo(h.seri_no).includes(qs)||sNo(h.lot).includes(qs))){H.add(h.id);return true}
-return norm([cKuA(h.kurum_id),cKiA(h),h.konum_notu,h.set_no&&'set '+h.set_no,h.urun].filter(Boolean).join(' ')).includes(qn)});return{L,H}}
+return norm([cKuA(h.kurum_id),cKiA(h),h.sorumlu,h.konum_notu,h.set_no&&'set '+h.set_no,h.urun].filter(Boolean).join(' ')).includes(qn)});return{L,H}}
 function cOzet(){const S=cSets(),U={},D={},su=S.filter(s=>!CF.u||s.h.urun===CF.u);S.forEach(s=>{const u=U[s.h.urun]=U[s.h.urun]||[0,0];u[s.set?0:1]++});su.forEach(s=>D[s.h.durum]=(D[s.h.durum]||0)+1);
 const dg=S.filter(s=>s.dg).length,dw=S.filter(s=>cDw(s.h)).length,
 bx=(a,p,n,t)=>`<button type="button" class="cbx${a.includes('data-dw')&&n?' late':''}" ${a} aria-pressed="${p}"><b>${n}</b><small>${cE(t)}</small></button>`;
@@ -30,18 +30,18 @@ function cRen(){if(vCihaz.hidden)return;cYok.hidden=CA!==false;cAdB.hidden=CA!==
 if(CA===null){cOz.innerHTML='';cL.innerHTML=dur('yuk','Cihazlar yükleniyor…');cSt.textContent='';return}
 const us=[...new Set(Object.values(CH).map(c=>c.urun))].sort((a,b)=>a.localeCompare(b,'tr'));if(CF.u&&!us.includes(CF.u))CF.u='';
 cU.innerHTML='<option value="">Tüm ürünler</option>'+us.map(u=>`<option value="${cE(u)}">${cE(u)}</option>`).join('');cU.value=CF.u;
-cD.innerHTML='<option value="">Tüm durumlar</option>'+Object.entries(CDR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');cD.value=CF.d;cDg.checked=CF.dg;cOzet();
+cD.innerHTML='<option value="">Tüm durumlar</option>'+Object.entries(CDR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');cD.value=CF.d;cSo.value=CF.s;cSo.options[1].disabled=!ben();cDg.checked=CF.dg;cOzet();
 const {L,H}=cFil();cSt.textContent=L.length+' kayıt'+(CF.dw?' · demo uyarısı filtresi':'');
 if(!Object.keys(CH).length){cL.innerHTML='<div class="durum bos">Henüz cihaz kaydı yok.</div>';return}if(!L.length){cL.innerHTML='<div class="durum bos">Filtreyle eşleşen cihaz yok.</div>';return}
 let g='',o='';L.forEach(s=>{const h=s.h,ac=cAc.has(h.id)||!cKp.has(h.id)&&H.has(h.id),ku=cKuA(h.kurum_id);
 if(h.urun!==g){g=h.urun;o+=`<h3>${cE(g)} <small class="stats">${L.filter(x=>x.h.urun===g).length}</small></h3>`}
-o+=`<div class="cr" data-id="${cE(h.id)}"><button type="button" class="crh" data-o="${cE(h.id)}" aria-expanded="${ac}"><span class="crt"><b>${cE(cBas(s))}</b> · ${ku?cE(ku)+(cKiA(h)?' · '+cE(cKiA(h)):''):h.kurum_id?'<span class="cmu">kayıtlı olmayan kurum</span>':`<span class="cmu">${cE(h.konum_notu||'konum yok')}</span>`}</span><span class="meta">${s.dg?'<span class="pill late">Doğrulama gerekli</span>':''}${cDw(h)?`<span class="pill late">Demo bitişi ${fmt(h.demo_bitis)}</span>`:''}<span class="badge cd-${cE(h.durum)}">${cE(CDR[h.durum]||h.durum)}</span></span></button>`;
+o+=`<div class="cr" data-id="${cE(h.id)}"><button type="button" class="crh" data-o="${cE(h.id)}" aria-expanded="${ac}"><span class="crt"><b>${cE(cBas(s))}</b> · ${ku?cE(ku)+(cKiA(h)?' · '+cE(cKiA(h)):''):h.kurum_id?'<span class="cmu">kayıtlı olmayan kurum</span>':`<span class="cmu">${cE(h.konum_notu||'konum yok')}</span>`}${h.sorumlu?' · <span class="csr">'+cE(h.sorumlu)+'</span>':''}</span><span class="meta">${s.dg?'<span class="pill late">Doğrulama gerekli</span>':''}${cDw(h)?`<span class="pill late">Demo bitişi ${fmt(h.demo_bitis)}</span>`:''}<span class="badge cd-${cE(h.durum)}">${cE(CDR[h.durum]||h.durum)}</span></span></button>`;
 if(ac)o+=`<div class="cpl"><div class="cp${H.has(h.id)?' hit':''}"><span>${cE(CPT[h.parca_tipi]||h.parca_tipi)}${h.alt_tip?' <small class="stats">'+cE(h.alt_tip)+'</small>':''}</span><span class="mono">${cE(h.seri_no||'—')}</span><span class="stats">${h.lot?'Lot '+cE(h.lot):''}${h.sorumlu?' · '+cE(h.sorumlu):''}</span><span>${h.dogrulama_gerekli?`<span class="pill late" title="${cE(h.dogrulama_notu)}">Doğrula</span>`:''}</span></div><div class="row"><button type="button" class="b" data-e="${cE(h.id)}">Düzenle · geçmiş</button></div></div>`;
 o+='</div>'});cL.innerHTML=o}
 cOz.onclick=e=>{const b=e.target.closest('.cbx');if(!b)return;const d=b.dataset;if(d.u!=null)CF.u=CF.u===d.u?'':d.u;else if(d.d)CF.d=CF.d===d.d?'':d.d;else if(d.dg)CF.dg=!CF.dg;else if(d.dw)CF.dw=!CF.dw;cRen()};
 cL.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e){cOpen(b.dataset.e);return}const id=b.dataset.o;if(!id)return;
 if(b.getAttribute('aria-expanded')==='true'){cAc.delete(id);cKp.add(id)}else{cAc.add(id);cKp.delete(id)}cRen()};
-cU.onchange=()=>{CF.u=cU.value;cRen()};cD.onchange=()=>{CF.d=cD.value;cRen()};cDg.onchange=()=>{CF.dg=cDg.checked;cRen()};
+cU.onchange=()=>{CF.u=cU.value;cRen()};cSo.onchange=()=>{CF.s=cSo.value;cRen()};cD.onchange=()=>{CF.d=cD.value;cRen()};cDg.onchange=()=>{CF.dg=cDg.checked;cRen()};
 cQ.oninput=()=>{clearTimeout(cQt);cQt=setTimeout(()=>{CF.q=cQ.value;cKp.clear();cRen()},150)};
 function chAc(){vCihaz.hidden=false;cRen()}
 // Kurum panelinden: filtreleri temizle, seti aç, göster
@@ -125,12 +125,14 @@ cfOk.onclick=async()=>{const s=cSets().by[cEd];if(!s)return;const P=[s.h].filter
 cfOk.disabled=true;const E=[];for(const x of P){const er=await cUpd([x.id],{dogrulama_gerekli:false,dogrulama_notu:cAdd(x.dogrulama_notu,'doğrulandı')});if(er)E.push(cPn(x)+': '+er)}
 cfOk.disabled=false;if(E.length)cfErr.textContent="Doğrulanamadı: "+E.join('; ');else cfIn.textContent='Doğrulandı olarak işaretlendi.';cRf()};
 // Hareket geçmişi: kök parçanın kayıtları; toplu aktarımın "ilk kayıt" satırları tek satır
+// Tur 4 (migration 018): eski_sorumlu/yeni_sorumlu varsa "Sorumlu: X → Y"; sütunlar yoksa (eski şema) boş
+const cSr=h=>{const e=h.eski_sorumlu||null,y=h.yeni_sorumlu||null;return e&&y!==e?' · Sorumlu: '+cE(e)+' → '+cE(y||'yok'):!e&&y?' · Sorumlu: '+cE(y):''};
 async function cHis(id){const q=++cHq;cfH.innerHTML='<div class="durum yuk">Geçmiş yükleniyor…</div>';
 const {data,error}=await sb.from('cihaz_hareketleri').select('*').eq('cihaz_id',id).order('tarih',{ascending:false}).limit(200);if(q!==cHq)return;
 if(error){RE.cg=()=>cHis(id);cfH.innerHTML=dur('hata','Geçmiş alınamadı: '+error.message,'cg');return}
 const A=data||[],I=A.filter(h=>h.aciklama==='ilk kayıt'),L=A.filter(h=>h.aciklama!=='ilk kayıt').concat(I.slice(-1));
 const ku=k=>k?cKuA(k)||'kayıtlı olmayan kurum':'kurum yok',du=d=>CDR[d]||d||'—';
-cfH.innerHTML=L.length?L.map(h=>`<div class="fti"><div class="meta"><span>${h.tarih?new Date(h.tarih).toLocaleString('tr-TR'):''}</span>${h.aciklama?`<span class="pill">${cE(h.aciklama)}</span>`:''}</div><div class="ftx">${h.eski_durum!=null&&h.eski_durum!==h.yeni_durum?cE(du(h.eski_durum))+' → ':''}${cE(du(h.yeni_durum))}${h.eski_kurum_id!==h.yeni_kurum_id&&h.eski_durum!=null?' · '+cE(ku(h.eski_kurum_id))+' → '+cE(ku(h.yeni_kurum_id)):' · '+cE(ku(h.yeni_kurum_id))}</div>${h.konum_notu?`<div class="stats ftx">${cE(h.konum_notu)}</div>`:''}</div>`).join('')+(A.length>=200?'<span class="stats">Son 200 hareket gösteriliyor.</span>':''):'<div class="durum bos">Hareket kaydı yok.</div>'}
+cfH.innerHTML=L.length?L.map(h=>`<div class="fti"><div class="meta"><span>${h.tarih?new Date(h.tarih).toLocaleString('tr-TR'):''}</span>${h.aciklama?`<span class="pill">${cE(h.aciklama)}</span>`:''}</div><div class="ftx">${h.eski_durum!=null&&h.eski_durum!==h.yeni_durum?cE(du(h.eski_durum))+' → ':''}${cE(du(h.yeni_durum))}${h.eski_kurum_id!==h.yeni_kurum_id&&h.eski_durum!=null?' · '+cE(ku(h.eski_kurum_id))+' → '+cE(ku(h.yeni_kurum_id)):' · '+cE(ku(h.yeni_kurum_id))}${cSr(h)}</div>${h.konum_notu?`<div class="stats ftx">${cE(h.konum_notu)}</div>`:''}</div>`).join('')+(A.length>=200?'<span class="stats">Son 200 hareket gösteriliyor.</span>':''):'<div class="durum bos">Hareket kaydı yok.</div>'}
 // Yükleme: 1000 satır sınırı nedeniyle sayfalı (range), en çok 20 sayfa
 // Arşivdekiler (arsiv_tarihi dolu) yüklenmez; sütun yoksa (eski şema) filtresiz yüklenir
 const cNoAr=e=>e&&(e.code==='42703'||/arsiv_tarihi/.test(e.message||''));

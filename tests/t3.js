@@ -10,11 +10,11 @@ if(Q==='?ml3'){kur();show('kayit');await w(60);kySifir();yS.value='Hakan';ty(yM,
 if(Q==='?ek'){hk('fh','k3','Hakan',{ekip:['Tuna']});show('pano');await w(60);pnCiz();await w(60);pnAc('fh');return}
 // ---- 2/3/4: gün adı, gelecek kip (varsayılan yarın), dün ----
 let r=coz('Salı Bilkent KVC rutin kontrol',c0());ok(r.durum==='planlandi'&&r.plan==='2026-12-01'&&!r.pv,'gun adi basli satir planli, bu haftaki sali '+r.durum+' '+r.plan);
-r=coz('Pazartesi Ankara Şehir teslim',c0());ok(r.durum==='planlandi'&&r.plan==='2026-12-07','bugunun gun adi: gelecek hafta '+r.plan);
+r=coz('Pazartesi Ankara Şehir teslim',c0());ok(r.durum==='planlandi'&&r.plan==='2026-11-30','bugunun gun adi: bugun (tur 4) '+r.plan);
 r=coz('1. Çarşamba Bilkent KVC Narcotrend demo',c0());ok(r.durum==='planlandi'&&r.plan==='2026-12-02','madde numarali gun adi '+r.plan);
 r=coz('Salı günü demo yaptım',c0());ok(r.durum==='gerceklesti','gun adi + gecmis ek: gerceklesti');
-r=coz('ek cihaz istiyor mu sorulacak',c0());ok(r.durum==='planlandi'&&r.plan==='2026-12-01'&&r.pv===1,'sorulacak: plan, varsayilan yarin '+r.plan);
-r=coz('lma alimi ne oldu ogrenilecek',c0());ok(r.durum==='planlandi'&&r.plan==='2026-12-01','ogrenilecek: plan');
+r=coz('ek cihaz istiyor mu sorulacak',c0());ok(r.durum==='planlandi'&&r.plan==='2026-12-07'&&r.pv===7,'sorulacak: plan, varsayilan 7 gun (tur 4) '+r.plan);
+r=coz('lma alimi ne oldu ogrenilecek',c0());ok(r.durum==='planlandi'&&r.plan==='2026-12-07','ogrenilecek: plan, 7 gun (tur 4)');
 r=coz('depodan sensör alınacak',c0());ok(r.durum==='planlandi'&&r.pv===1,'alinacak: plan');
 r=coz('Bilkent KVC yarın gidilecek',c0());ok(r.plan==='2026-12-01'&&!r.pv,'acik tarih varsa varsayilan isareti yok');
 r=coz('dün Bilkent KVC demo yaptım',c0());ok(r.durum==='gerceklesti'&&r.gt==='2026-11-29','dun: gerceklesti, tarih dun '+r.gt);
@@ -48,7 +48,7 @@ else{show('kayit');await w(60);
 // UI: geçiş düğmeleri + hatırlama
 kySifir();yS.value='Hakan';ty(yM,HK);await w(400);yOnz.click();await w(30);const R=()=>[...yMl.querySelectorAll('.mlr')],tb=v=>yMl.querySelector(`[data-mt="${v}"]`);
 ok(KY.ml&&KY.ml.length===5&&R().length===5&&tb('cok').getAttribute('aria-pressed')==='true'&&tb('tek').getAttribute('aria-pressed')==='false','Hakan 5 satir: varsayilan ayri, gecis dugmesi');
-ok(/Etlik Şehir Hastanesi/.test(R()[1].textContent)&&/Etlik KVC/.test(R()[0].textContent)&&/Plan: yarın \(varsayılan\)/.test(R()[0].textContent)&&/Teknik servis/.test(R()[2].textContent)&&/Diğer/.test(R()[4].textContent),'satir cipleri: Etlik ana, plan yarin, servis, diger '+R().map(x=>x.textContent).join(' | '));
+ok(/Etlik Şehir Hastanesi/.test(R()[1].textContent)&&/Etlik KVC/.test(R()[0].textContent)&&/Plan: 1 hafta sonra \(varsayılan\)/.test(R()[0].textContent)&&/Plan: yarın \(varsayılan\)/.test(R()[3].textContent)&&/Teknik servis/.test(R()[2].textContent)&&/Diğer/.test(R()[4].textContent),'satir cipleri: Etlik ana, plan yarin, servis, diger '+R().map(x=>x.textContent).join(' | '));
 tb('tek').click();let lv='';try{lv=localStorage.getItem('vbMl')}catch(_){}ok(!KY.ml&&lv==='0'&&yKay.textContent==='Kaydet','tek secimi hatirlandi (localStorage 0)');tb('cok').click();ls();
 // satır başı kurum düzeltme
 yMl.querySelector('[data-mk="4"]').click();await w(30);const mi=yMl.querySelector('.mlki');ok(mi&&document.activeElement===mi,'kurum cipine tiklayinca combo acildi');

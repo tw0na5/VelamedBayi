@@ -43,7 +43,7 @@ if(hs.length&&!x.ileri){const h=hs[0];ki=h.i;N.push(KIc[h.i].ad+' · son görü�
 if(me&&!x.ileri&&x.n6>=4&&x.nay===0&&!oUzK(x,gs)){N.push('son 6 ayda '+x.n6+' ziyaret, bu ay yok');p+=10+Math.min(x.n6,12)*2}
 if(!N.length)return;p+=Math.min(x.n6,10);
 const ku=ki&&KUc[KIc[ki].kurum_id]?KIc[ki].kurum_id:k,s=b||il||'';
-R.push({k,ad:u.ad,il:u.il,ku,ki,p:Math.round(p*10)/10,N,y,tur,d:oGun(bg),s,m:(KUc[ku]||u).ad+(tur==='hekim_gorusmesi'?' hoca görüşmesi':' ziyareti')+' (öneri: '+N.join('; ')+')'})});
+R.push({k,ad:u.ad,il:u.il,ku,ki,p:Math.round(p*10)/10,N,y,tur,d:oGun(bg),s,m:(KUc[ku]||u).ad+(tur==='hekim_gorusmesi'?' hoca görüşmesi':' ziyareti'),nd:N.join('; ')})});
 return R.sort((p,q)=>q.p-p.p||p.ad.localeCompare(q.ad,'tr'))}
 function oRen(){clearTimeout(OE.tm);OE.tm=setTimeout(oCiz,60)}
 function oKim(){const b=ben();oKs.options[0].disabled=!b;if(!b)return'';return oKs.value==='*'?'':b}
@@ -57,7 +57,7 @@ if(!L.length){oL.innerHTML=`<span class="stats">Bu hafta için öneri yok${oKim(
 oL.innerHTML=(OE.tum?L:L.slice(0,OMX)).map(o=>`<div class="oc${o.y?' y':''}" data-k="${esc(o.k)}" tabindex="0" role="button" aria-label="${esc(o.ad)}: haritada aç"><div class="ot"><b>${esc(o.ad)}</b><small>${esc(o.il||'')}</small></div><ul>${o.N.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><div class="row"><button class="b p" type="button" data-e="1">Ekle</button><button class="b" type="button" data-g="1">Gizle</button></div></div>`).join('')}
 function oEkle(o){if(yM.value.trim()&&!confirm('Yazılmış metin silinip öneri doldurulsun mu?'))return;KY.sM=0;kySifir();yM.value=o.m;kyCoz();kyKu(o.ku,1);if(o.ki)kyKi(o.ki,1);
 yTur.value=o.tur;KY.man.tur=1;yOn(yTur,0);kyDur('planlandi',1);yPlT.value=o.d;KY.man.plan=1;yOn(yPlT,0);if(o.s)yS.value=o.s;yErr.textContent='';yOk.hidden=true;
-yDet.hidden=false;yOnz.hidden=true;if(typeof yBoy==='function')yBoy();if(vKayit.scrollIntoView)vKayit.scrollIntoView({block:'start'});yM.focus()}
+if(o.nd){yOnB.textContent='Öneri nedeni (kayda yazılmaz): '+o.nd;yOnB.hidden=false}yDet.hidden=false;yOnz.hidden=true;if(typeof yBoy==='function')yBoy();if(vKayit.scrollIntoView)vKayit.scrollIntoView({block:'start'});yM.focus()}
 function oGizle(k){const g=oGz();g[k]=Date.now()+14*864e5;oLs('oGz',g);OE.son=k;const u=KU[k];tost((u?u.ad:"Öneri")+" 14 gün gizlendi.",oGeri);oCiz()}
 function oAc(k){const u=KU[k];if(!u)return;show('map');if(u.il&&typeof sel==='function')sel(u.il);if(typeof hmAc==='function')hmAc(k)}
 oL.onclick=e=>{const c=e.target.closest('.oc');if(!c)return;const o=(OE.L||[]).find(x=>x.k===c.dataset.k);if(!o)return;if(e.target.closest('[data-e]'))oEkle(o);else if(e.target.closest('[data-g]'))oGizle(o.k);else oAc(o.k)};

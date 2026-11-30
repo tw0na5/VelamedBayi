@@ -70,7 +70,8 @@ F.y1={id:'y1',tur:'ziyaret',durum:'gerceklesti',sorumlu:'Hakan',kurum_id:'k3',ge
 F.y3={id:'y3',tur:'ziyaret',durum:'gerceklesti',sorumlu:'Tuna',kurum_id:'yx',gerceklesen_tarih:t+'T11:00:00',created_at:t};F.y4={id:'y4',tur:'ziyaret',durum:'planlandi',sorumlu:'Hakan',kurum_id:'k3',planlanan_tarih:tg+'T09:00:00',created_at:tg};
 if(typeof cInv==='function')cInv();
 mnB.click();ok(!mYon.hidden,'menude Yonetici gorunur');mYon.click();await w(30);ok(!vYon.hidden&&vPano.hidden&&!pGeri.hidden&&location.hash==='#yonetici','Yonetici acilir, ← Pano gorunur, #yonetici');
-yoD.value='y';yoD.dispatchEvent(new Event('change'));const bx=()=>[...yoI.querySelectorAll('.yoz .cbx b')].map(b=>b.textContent);
+// Tur 4: ilk açılış varsayılanı ben + Bu hafta; bu testler Herkes üzerinden
+yoK.value='';yoD.value='y';yoD.dispatchEvent(new Event('change'));const bx=()=>[...yoI.querySelectorAll('.yoz .cbx b')].map(b=>b.textContent);
 ok(bx().length===6&&+bx()[0]>=3,'6 ozet kutucugu: '+bx().join(','));ok(JSON.parse(localStorage.getItem('yoF'))[0]==='y','secim saklanir');
 ok(yoI.querySelectorAll('tr.yor[data-s]').length===4&&yoI.querySelector('.yob .ybr b')&&/\d/.test(yoI.querySelector('.ybr b').textContent),'kisi tablosu 4 satir, cubuklarda sayi etiketi');
 ok(yoI.querySelector('svg.yosv')&&yoI.querySelectorAll('svg.yosv rect').length===12&&yoI.querySelectorAll('svg.yosv text.yst').length===12,'aylik SVG 12 sutun + etiket');
@@ -100,7 +101,8 @@ yoP.click();ok(document.body.classList.contains('yoPr')&&window.__pr===1,'Yazdir
 // Dar ekran tek sütun
 ok(innerWidth>640||getComputedStyle(yoI.querySelector('.yog')).gridTemplateColumns.split(' ').length===1&&getComputedStyle(yoI.querySelector('.yoz')).gridTemplateColumns.split(' ').length===2,'dar ekran: tek sutun, kutucuk 2li');
 // Kişi satırı → pano yalnız o kişi
-yoI.querySelector('tr.yor[data-s="Hakan"]').click();await w(50);const cols=()=>[...pnC.querySelectorAll('.pcol')].map(c=>c.dataset.s);
+// Tur 4: dar ekranda dokunuş ayrıntıyı açar (t4.js); burada masaüstü davranışı
+YO.mb=0;yoI.querySelector('tr.yor[data-s="Hakan"]').click();YO.mb=null;await w(50);const cols=()=>[...pnC.querySelectorAll('.pcol')].map(c=>c.dataset.s);
 ok(!vPano.hidden&&vYon.hidden&&PN.so==='Hakan'&&J(cols())==='["Hakan"]'&&!pnSo.hidden&&pnSo.textContent==='Yalnız Hakan ✕'&&/\(1\)/.test(pnFB.textContent),'kisi satiri → panoda yalniz Hakan: '+J(cols()));
 pnSo.click();await w(20);ok(!PN.so&&cols().length>=4&&pnSo.hidden,'cip ile kisi filtresi kalkar');
 show('yonetici');await w(20);PN.so='Tuna';pnFx.click();ok(!PN.so,'filtre temizle kisi filtresini de kaldirir');show('yonetici');await w(20);
