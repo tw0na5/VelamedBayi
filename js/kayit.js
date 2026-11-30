@@ -35,7 +35,7 @@ czIl=()=>CZ.il||(CZ.il=new Set((typeof ILLER!=='undefined'?ILLER:[]).map(n=>norm
 czG=t=>{const I=czIl();return t.trim().split(' ').some(w=>CZ.gec.test(w)&&!CZ.gx.has(w)&&!I.has(w))},czD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 // Tur 5: metinden tutar önerisi: "250.000 TL", "250 bin", "1,2 milyon", "₺250000"; para birimi ya da bin/milyon yoksa (ör. "3 LMA") null. Birden çoksa en büyüğü
 const czTu=s=>{const R=/(₺\s*)?(\d+(?:[.,]\d+)*)\s*(milyon|mn|bin)?\s*(tl|₺|try|lira)?(?![a-zçğıöşü\d])/gi;let m,b=null;s=String(s||'').toLocaleLowerCase('tr');
-while(m=R.exec(s)){if(!m[1]&&!m[3]&&!m[4])continue;let v=fsP(m[2]);if(!Number.isFinite(v))continue;v*=m[3]==='bin'?1e3:m[3]?1e6:1;v=Math.round(v*100)/100;if(v>0&&v<1e11&&(b==null||v>b))b=v}return b};
+while(m=R.exec(s)){if(!m[1]&&!m[3]&&!m[4]||m[3]==='mn'&&!m[1]&&!m[4])continue;let v=fsP(m[2]);if(!Number.isFinite(v))continue;v*=m[3]==='bin'?1e3:m[3]?1e6:1;v=Math.round(v*100)/100;if(v>0&&v<1e11&&(b==null||v>b))b=v}return b};
 function czTarih(T,now,pl){const b=new Date(now.getFullYear(),now.getMonth(),now.getDate());let m;
 m=T.match(/ (\d{1,2}) (\d{1,2})(?: (\d{2,4}))? /);if(m&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31){let y=m[3]?+m[3]%100+2000:b.getFullYear(),d=new Date(y,m[2]-1,+m[1]);if(!m[3]&&d<b)d.setFullYear(y+1);return d}
 if(m=T.match(new RegExp(' (\\d{1,2}) ('+CZ.ay.join('|')+')\\w* '))){let d=new Date(b.getFullYear(),CZ.ay.indexOf(m[2]),+m[1]);if(d<b)d.setFullYear(d.getFullYear()+1);return d}
@@ -293,8 +293,8 @@ clearTimeout(KY.gt);KY.gt=setTimeout(()=>{yGeri.hidden=true;KY.son=null},1e4);yM
 // Tur 2: toplu eklemede (KY.sonL) yalnız az önce eklenen id'ler silinir
 yGeri.onclick=async()=>{const id=KY.son;if(!id)return;const ids=KY.sonL&&KY.sonL.includes(id)?KY.sonL.slice():[id];yGeri.disabled=true;const q=sb.from('faaliyetler').delete(),{error}=await(ids.length>1?q.in('id',ids):q.eq('id',id));yGeri.disabled=false;
 // Silme sürerken yeni kayıt yapıldıysa (KY.son değişti) yeni kaydın geri al düğmesi/zamanlayıcısı korunur
-const yeni=KY.son!==id;if(error){if(!yeni)yOkM.textContent='Geri alınamadı: '+error.message;return}const ds=ids.map(i=>F[i]).filter(Boolean),d=ids.length>1?ds.length&&Object.assign({},ds[0],{ham_metin:ds.map(x=>x.ham_metin||'').join('\n'),kurum_id:null,kisi_id:null}):F[id];ids.forEach(i=>delete F[i]);
-if(!yeni){KY.son=KY.sonL=null;clearTimeout(KY.gt);yGeri.hidden=true;yStk.hidden=true;yOkM.textContent=ids.length>1?ids.length+' kayıt geri alındı.':'Kayıt geri alındı.'}else yOkM.textContent+=' (Önceki kayıt geri alındı.)';
+const yeni=KY.son!==id;if(error){if(!yeni)yOkM.textContent='Geri alınamadı: '+error.message;return}const ds=ids.map(i=>F[i]).filter(Boolean),d=ids.length>1?ds.length&&Object.assign({},ds[0],{ham_metin:ds.map(x=>x.ham_metin||'').join('\n'),kurum_id:null,kisi_id:null}):F[id];const skY=ids.some(i=>F[i]&&F[i]._sk),yStN=skY?' Stok hareketi ayrıca düzeltilmeli (Stok ekranından iade girin).':'';ids.forEach(i=>delete F[i]);
+if(!yeni){KY.son=KY.sonL=null;clearTimeout(KY.gt);yGeri.hidden=true;yStk.hidden=true;yOkM.textContent=(ids.length>1?ids.length+' kayıt geri alındı.':'Kayıt geri alındı.')+yStN}else yOkM.textContent+=' (Önceki kayıt geri alındı.'+yStN+')';
 if(d&&!yM.value.trim()&&!yeni){yM.value=d.ham_metin||'';kyCoz();if(d.kurum_id)kyKu(d.kurum_id,1);if(d.kisi_id)kyKi(d.kisi_id,1)}
 else if(d&&d.ham_metin&&!yeni)yOkM.textContent='Kayıt geri alındı. Form dolu olduğu için metni geri yüklenmedi: "'+d.ham_metin.slice(0,300)+(d.ham_metin.length>300?'…':'')+'"';kyTk();ilKart();if(typeof pnCiz==='function')pnCiz()};
 yM.onkeydown=k=>{if(k.key==='Enter'&&(k.ctrlKey||k.metaKey)){k.preventDefault();yKay.click()}};

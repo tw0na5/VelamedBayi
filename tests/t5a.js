@@ -9,7 +9,7 @@ show('stok');ok(vStok.hidden,'eski sema: stok acilmaz');ok(!!document.getElement
 else{const c={KU,KI,now:new Date(2026,10,30)},cz=s=>coz(s,c);
 // 1) tutar + aşama önerisi
 ok(czTu('Etlik KVC LMA teklifi verildi 250.000 TL')===250000,'tutar 250.000 TL');ok(czTu('250 bin')===250000,'tutar 250 bin');ok(czTu('1,2 milyon TL')===1200000,'tutar 1,2 milyon');ok(czTu('₺250000')===250000,'tutar ₺250000');ok(czTu('250.000,50 TL')===250000.5,'tutar kurus');
-ok(czTu('3 LMA kullanildi')===null&&czTu('15.03.2026 ziyaret')===null&&czTu('Bilkent 2 sensör')===null,'tutar yanlis pozitif yok');
+ok(czTu('3 LMA kullanildi')===null&&czTu('15.03.2026 ziyaret')===null&&czTu('Bilkent 2 sensör')===null,'tutar yanlis pozitif yok');ok(czTu('5 mn')===null&&czTu('5 mn TL')===5e6,'mn yalniz TL ile');
 let r=cz('Bilkent KVC icin LMA teklifi verildi 250.000 TL');ok(r.firsat==='teklif'&&r.tutar===250000,'teklif + tutar: '+r.firsat+' '+r.tutar);
 // 2) "teklif(i) verildi" asla teslim değil
 ['Bilkent KVC icin LMA teklifi verildi 250.000 TL','Bilkent teklif verildi','Etlik KVC LMA teklifi verildi','monitör teklifi verildi'].forEach(s=>ok(cz(s).tur!=='teslim','teslim degil: '+s+' → '+cz(s).tur));
