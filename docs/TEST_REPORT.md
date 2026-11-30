@@ -299,3 +299,14 @@ Not: ilk iki koşu test betiği hatasıyla durdu (dizi insert'te farklı anahtar
   - İstisna dar: yalnız "(sayı) hasta(da/ya…) (sayı) ürün … kullanıldı/takıldı/verildi" ve "sayı ürün hastada kullanıldı" kalıbı.
   - Düşük bulgu (kaçak): istisna kalıbından sonra "hasta" kelimesine bitişik olmayan ad uyarı vermez. Ör. "3 LMA hastada kullanıldı Ayşe Yılmaz" ve "hastada 3 LMA kullanıldı, Ali Bey": R (ad hasta'dan hemen sonra gelmeli) ve R2 (ad hasta'dan hemen önce gelmeli) yakalamaz, cümlede kalan "hasta" yok. Uyarı confirm olduğu için zaten engel değil; risk düşük.
   - Bilgi (yanlış pozitif): cümle başındaki büyük harfli sözcük + hasta ("Bugün hasta…", "Yoğun hasta…") R2 ile uyarır (kvKw yalnız ürün/il/kurum adını muaf tutar). Muhafazakâr, kabul edilebilir.
+
+## Tur 7 (çoklu hoca, faaliyet_kisileri upsert, ek kişiler) canlı veritabanı + kod taraması (2026-11-30, gelistirme/iterasyon-6, HEAD fa87f9b, QA ajanı) – GEÇTİ
+- Yöntem: qa-test, REST (PS5, ham yanıt UTF-8, hata gövdesi `ErrorDetails`/yanıt akışından). Yalnız `TEST QA` önekli kendi satırları; her DELETE `id=eq.<kendi id>&ad/ozet=like.TEST QA*` (faaliyet_kisileri: `id=in.(kendi 2 id)&faaliyet_id=eq.<kendi>`), önce aynı filtreyle SELECT (beklenen sayı), `Prefer: return=representation`. Mock paketi (`tests/run.sh`, t7.js dahil) bu turda çalıştırılmadı: **test edilmedi**.
+- Kurulum: 2 TEST QA kurum (A, B; ayrı kök), A'da 2 kişi, B'de 1 kişi, A'ya bağlı faaliyet (ana kişi = kişi 1): hepsi 201.
+- Upsert `faaliyet_kisileri?on_conflict=faaliyet_id,kisi_id` + `Prefer: resolution=ignore-duplicates`, 2 satır: 1. çağrı 201, 2 satır döndü; 2. çağrı 201, `[]` (hata yok), tablo sayısı 2 → 2 değişmedi. GEÇTİ.
+- B kurumundaki kişiyi A faaliyetine ekleme: düz insert 400/P0001 "Kişi bu kuruma ait değil"; upsert yolu da 400/P0001; satır kalmadı (0). Faaliyetin kendisine yabancı `kisi_id`: 400. GEÇTİ.
+- Anon `faaliyet_kisileri` GET ve POST: 401/42501. GEÇTİ.
+- Temizlik: faaliyet_kisileri 2, faaliyet 1+1, kişi 3+1, kurum 2+2 silindi (her DELETE beklenen sayıda). Kalan TEST QA 0.
+- Gerçek veri önce/sonra (CLI `--read-only`, `t::text` md5 order by id): faaliyet 1.387 `64905b9b…`, kurum 33 `e203c8a8…`, kişi 69 `8e8c01c5…`, faaliyet_kisileri 0; birebir aynı.
+- Kod taraması (`git diff 547bac8 HEAD -- js`): yeni innerHTML'lerde (kyCip, kyEkC, pdKiEk) kişi/kurum adları `esc()`'li; `fkM` textContent. Bilgi (çok düşük): kyCip'te `data-${f}="${i}"` esc'siz; `i` DB uuid'i (istemci girdisi değil), `data-kie` ise esc'li — tutarlılık için esc önerilir.
+- KVKK: yeni toplama yok; faaliyet_kisileri yalnız mevcut kisiler'e bağ (id). Silinen TEST satırları `private.degisiklikler`'de iz bırakır (beklenen).

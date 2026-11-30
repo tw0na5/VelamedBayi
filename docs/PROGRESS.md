@@ -197,3 +197,8 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Stok: transfer varsayılanları, ürün listesi, girişte lot "bilinmiyor".
 - Rapor: Pzt/Salı önceki hafta, ayrık sayım (Gerçekleşen+Bekleyen+Yapılmadı=Toplam), ürün satırı.
 - Test: 38 grup FAIL 0; QA gerçek DB geçti (TEST_REPORT tur 6). Sıradaki: kayıtta çoklu hoca (faaliyet_kisileri), zayıf bağlantı kuyruğu.
+
+## 2026-11-30 · Tur 7 yayında
+- Kayıtta çoklu hoca: metinde tam adı (≥2 kelime) geçen kayıtlı kişiler çip; çip=ana kişi, "+ek"=ek kişi; ekler faaliyet_kisileri'ne upsert (yalnız kayıt, "birlikte ekle" ve plan tamamla yollarında). Panoda ek kişiler salt-okunur.
+- Test: 40 grup FAIL 0; QA gerçek DB geçti (upsert tekrar güvenli, başka kurum kişisi P0001, anon red).
+- Sıradaki: Hakan/Tuna tur 7 sonrası simülasyon; zayıf bağlantı kuyruğu (B-201) büyük iş.
