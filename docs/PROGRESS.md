@@ -226,3 +226,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Çıkış: "Cihazdan SİLİNSİN mi? (İptal = sakla)". Cihaz seçici ürün önceliği ve sorumlu notu; kuyruk satırında kurum/saat. sw v6.
 - Test: mock 1290 PASS FAIL 0; QA gerçek DB geçti (TEST_REPORT tur 11).
 - Kalan: çevrimdışı plan tamamla kuyruğu, çevrimdışı cihaz listesi, gerçek telefonda uçak modu denemesi (kullanıcı).
+
+## 2026-11-30 · Tur 12 yayında
+- Çevrimdışı plan tamamla/ertele/iptal kuyruğa (t:'plan'); gönderimde updated_at koşullu yazma (sunucu timestamptz karşılaştırıyor, biçimden bağımsız — QA doğruladı); ua yoksa yazmaz; "Plan bu arada değişmiş" / "Plan zaten kapatılmış" ayrık; aynı plana ikinci öğe engeli; yeniden denemede uygulanmışsa başarı.
+- Çevrimdışı cihaz listesi önbelleği (vbOn_* ch, arşivsiz, 7 gün, çıkışta silinir). sw v7.
+- Test: mock 1317 PASS, 1 kararsız odak testi (pano.js:47, tekrar koşularda geçiyor); QA gerçek DB geçti.
+- Kalan: pano odak testini sağlamlaştır; realtime updated_at biçimi doğrulanmadı; uçak modu gerçek telefon (kullanıcı).

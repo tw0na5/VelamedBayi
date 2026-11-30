@@ -362,3 +362,16 @@ Yöntem: PowerShell REST, qa-test hesabı, yalnız `TEST QA` önekli kendi satı
 | XSS: `yStkQ` kabı (js/kayit.js:458) DOM ile kuruluyor; ham metin özeti `x.h` ve "Gerek yok" `textContent`; `skOner` (js/stok.js:77-80) innerHTML'inde ürün/lot/numara `esc()`'li, `${sk.n}` yalnız `sk.n>0` sayısal kontrolünden sonra (localStorage'dan gelen `"5\"><…"` gibi değer NaN → reddedilir) | GEÇTİ (kod okuması) |
 | Depolama: yeni localStorage `vbStok` (öğe: id, kullanıcı, zaman, ham metnin/özetin ilk 60 karakteri, stok önerisi, sorumlu; 7 gün). Çıkışta `kyOnT` (#out + SIGNED_OUT) yalnız çıkan kullanıcının öğelerini siler; açılışta süresi dolanlar süzülür; okuma yalnız kendi kullanıcı öğeleri | GEÇTİ (kod okuması; tarayıcıda canlı çıkış akışı test edilmedi) |
 - Bilgi (düşük): kuyrukta bekleyen kayıt varken çıkış onaylanırsa (#out confirm, js/kayit.js:436-437) `vbKuyruk` cihazda kalır (tasarım gereği, kullanıcı uyarılıyor). Başka kullanıcının `vbStok` öğeleri çıkışta silinmez, 7 günde düşer (ortak cihazda ilk 60 karakter kalabilir).
+
+## Tur 12 (çevrimdışı plan tamamla/ertele/iptal kuyruğu, updated_at koşullu yazma) canlı veritabanı + mock (2026-11-30, gelistirme/iterasyon-6, HEAD 00a4b2f, QA ajanı) – KOŞULLU (1 kararsız FAIL)
+| Test | Sonuç |
+|---|---|
+| Mock paketi `tests/run.sh` (t12.js dahil): 1317 PASS, **1 FAIL** (`ok pano.js`: "kapaninca odak karta doner", tests/pano.js:47), 34 sayfada `errors: []`, çıkış 0. Aynı sayfa tek başına 4 kez daha: 1 FAIL, 3 PASS → kararsız (headless odak zamanlaması); pano.js ve ilgili kod bu turda değişmedi. Kalıcı hata olduğu doğrulanmadı ama başarılı sayılmadı | FAIL (kararsız) |
+| Gerçek DB (qa-test, `faaliyetler`, ozet `TEST QA t12 plan`, durum planlandi): insert dönüşü `updated_at` = `2026-11-30T18:01:33.873667+00:00` (mikrosaniye, `+00:00`) | bilgi |
+| (d) SELECT ile dönen `updated_at` biçimi insert/PATCH dönüşüyle aynı (`…ffffff+00:00`). Realtime yükünün biçimi test edilmedi | GEÇTİ (realtime test edilmedi) |
+| (c) Filtreye aynı an `Z` biçiminde (`…873667Z`) verildi → **1 satır** güncellendi (PostgREST timestamptz olarak karşılaştırıyor, metin değil) | GEÇTİ |
+| (a) `id=eq.X&updated_at=eq.<ham, URL-encoded>` + `return=representation` → 1 satır, yeni updated_at `…34.652781+00:00` | GEÇTİ |
+| (b) Aynı eski değerle tekrar → `[]` 0 satır (çakışma koruması çalışıyor) | GEÇTİ |
+| Temizlik: `id=eq.` ile ön SELECT 1 satır → DELETE 1 satır; kalan TEST QA faaliyet 0 | GEÇTİ |
+| Gerçek veri önce/sonra (CLI `--read-only`, md5 order by id, TEST QA hariç): faaliyetler 1.387 `f4aa4070…`, kurumlar 33 `32e1a742…`; birebir aynı | GEÇTİ |
+- Bilgi (düşük): js/kayit.js:181 karşılaştırma `Date.parse` ile ms hassasiyetinde; DB mikrosaniye tutuyor. Aynı milisaniye içindeki iki değişiklik ayırt edilemez (pratikte ihmal edilebilir). Sunucu filtresi ham değerle yapıldığı için yazma güvenliği etkilenmez.
