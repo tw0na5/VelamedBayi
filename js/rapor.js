@@ -49,7 +49,7 @@ rpYok.hidden=FA!==false;if(FA===false){rpYok.innerHTML=dur('hata',faErr,faR());r
 if(FA===null){rpI.innerHTML=dur('yuk','Faaliyetler yükleniyor…');rpX.disabled=rpP.disabled=rpKp.disabled=rpSh.disabled=true;return}
 const V=rpVeri(RP.w,so);
 rpX.disabled=rpKp.disabled=rpSh.disabled=!V.H.length&&!V.TK.length&&!V.GP.length&&!V.ER.length;rpP.disabled=false;
-let h=(so?`<div class="stats" id="rpBos">Not: sorumlusu boş kayıtlar bu filtrede gösterilmez${V.bos?' (bu hafta '+V.bos+' kayıt)':''}.</div>`:'')+
+let h=rpKq()+(so?`<div class="stats" id="rpBos">Not: sorumlusu boş kayıtlar bu filtrede gösterilmez${V.bos?' (bu hafta '+V.bos+' kayıt)':''}.</div>`:'')+
 `<div class="coz rpz">${rpBx(V.G.length,'Gerçekleşen')}${rpBx(V.P.length,'Planlanan (bekleyen)')}${rpBx(V.H.length,'Hafta toplamı')}${rpBx(V.ku,'Farklı kurum')}${rpBx(V.TK.length,'Takip gereken')}${rpBx(V.GP.length,'Gerçekleşmemiş plan (önceki)',V.GP.length?'late':'')}</div><div class="coz rpe">${rpBx(V.ER.length,"Ertelenen")}${rpBx(V.YP.length,"Yapılmadı (iptal "+V.I.length+" + günü geçen "+V.YG.length+")",V.YP.length?"late":"")}</div><div class="stats" id="rpTp">Hafta toplamı ${V.H.length} = Gerçekleşen ${V.G.length} + Planlanan (bekleyen) ${V.P.length} + Yapılmadı ${V.YP.length}. Ertelenen bu toplama girmez.</div>`+
 `<div class="rpd"><b>Tür</b>${rpPl(V.tr,FTUR)}</div><div class="rpd" id="rpUs"><b>Ürün</b>${V.UR.length?V.UR.map(x=>`<span class="pill">${esc(x.a)} <b>${x.n}</b>${x.s?' · stoktan '+x.s:''}</span>`).join('')+(V.UR.some(x=>x.s)&&rpUe(A)?'<span class="stats">'+RUE+'</span>':''):'<span class="stats">—</span>'}</div><div class="rpd"><b>Sonuç</b>${rpPl(V.sn,Object.assign({_:'Girilmemiş'},RSN))}</div><h3>Kurum bazlı faaliyetler</h3>`;
 h+=V.gr.length?V.gr.map(g=>`<div class="rpk"><h4>${esc(g.ad||'Kurum belirtilmemiş')} <small>${esc(g.il)}${g.il?' · ':''}${g.L.length} faaliyet</small></h4>${rpTb(['Tarih','Tür','Durum','Sorumlu','Kişi','Ürünler','Özet','Sonuç','Sonraki adım'],g.L.map(rpSat))}</div>`).join(''):'<div class="durum bos">Bu hafta için faaliyet kaydı yok.</div>';
@@ -77,7 +77,7 @@ if(FA!==null)rpCiz()
 // Tur 1: düz metin özet (WhatsApp vb.); ham_metin yok (KVKK). Kopyala her yerde, Paylaş yalnız navigator.share varsa
 function rpMetin(){const so=rpSo.value,V=rpVeri(RP.w,so),L=['Haftalık faaliyet raporu · '+fmt(V.A)+' – '+fmt(V.Z)+' · '+(so||'Tüm sorumlular'),
 'Gerçekleşen '+V.G.length+' · Planlanan (bekleyen) '+V.P.length+' · Kurum '+V.ku+' · Takip '+V.TK.length+' · Ertelenen '+V.ER.length+' · Yapılmadı '+V.YP.length+' (iptal '+V.I.length+' + günü geçen plan '+V.YG.length+')',
-'Hafta toplamı '+V.H.length+' = gerçekleşen + bekleyen + yapılmadı (ertelenen ayrı)'];if(V.UR.length)L.push('Ürün: '+V.UR.map(rpUm).join(' · ')+(V.UR.some(x=>x.s)&&rpUe(V.A)?RUE:''));
+'Hafta toplamı '+V.H.length+' = gerçekleşen + bekleyen + yapılmadı (ertelenen ayrı)'];{const n=rpKqN();if(n)L.splice(1,0,'Not: '+n+' kayıt cihazda bekliyor (gönderilmedi), sayılara dahil değil.')}if(V.UR.length)L.push('Ürün: '+V.UR.map(rpUm).join(' · ')+(V.UR.some(x=>x.s)&&rpUe(V.A)?RUE:''));
 // Tur 3: tür sayıları (çoktan aza); kurum grupları sayıya göre, "Kurum belirtilmemiş" en sonda (rpVeri sırası); ekip "+ X" ile
 const tl=Object.entries(V.tr).sort((x,y)=>y[1]-x[1]).map(([k,n])=>(FTUR[k]||k)+' '+n).join(' · ');if(tl)L.push('Tür: '+tl);
 const sat=f=>'- '+[rpGun(rpT(f)),FTUR[f.tur]||f.tur,f.durum!=='gerceklesti'?rpDr(f):'',fEk(f).length?rpSr(f):'',rpKi(f),f.ozet,f.sonraki_adim?'→ '+rpSn(f):''].filter(Boolean).join(' · ');
@@ -89,3 +89,6 @@ if(V.YP.length){L.push('','*Yapılmadı*');V.YP.forEach(f=>L.push('- '+[rpGun(rp
 const rpKop=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
 rpKp.onclick=async()=>{if(FA!==true||!RP.w)return;tost(await rpKop(rpMetin())?'Rapor metni kopyalandı.':'Kopyalanamadı; tarayıcı izin vermedi.')};
 rpSh.hidden=typeof navigator.share!=='function';rpSh.onclick=async()=>{if(FA!==true||!RP.w)return;try{await navigator.share({title:'Haftalık faaliyet raporu',text:rpMetin()})}catch(e){if(e&&e.name!=='AbortError')tost('Paylaşılamadı: '+(e.message||e))}};
+// Tur 10: çevrimdışı kuyruk (kayit.js vbKuyruk) uyarısı: bu kullanıcının gönderilmemiş kayıtları rapora dahil değil
+function rpKqN(){let a=[];try{a=JSON.parse(localStorage.getItem('vbKuyruk')||'[]')}catch(e){}const u=me.textContent;return Array.isArray(a)&&u?a.filter(x=>x&&x.u===u).length:0}
+function rpKq(){const n=rpKqN();return n?`<div class="stats late" id="rpKuy" role="status">${n} kayıt cihazda bekliyor (gönderilmedi), sayılara dahil değil.</div>`:''}

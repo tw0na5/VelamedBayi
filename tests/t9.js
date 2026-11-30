@@ -59,7 +59,7 @@ const old=Date.now()-8*864e5,ot=mk(ID(5),'eski kayit '+'x'.repeat(60),old),ob=mk
 let cq=[];window.confirm=m=>{cq.push(m);return false};kyQU=null;kyQT();ok(cq.length===2&&/1 eski kayıt.*silinecek/.test(cq[0])&&Q().length===3,'iptal: eskiler ve baskasinin kaydi saklanir: '+cq.length);
 cq=[];window.confirm=m=>{cq.push(m);return true};kyQU=null;kyQT();q=Q();ok(cq.length===2&&q.length===1&&q[0].id===ID(7),'onay: eski ve baska kullanici kaydi silindi: '+J(q.map(x=>x.id)));kyQT();ok(cq.length===2,'ayni oturumda tekrar sorulmaz');
 // 15) kalıcı özet: her öğenin ilk 40 karakteri, tek kuyruk elemanı
-localStorage.setItem('vbKuyruk',J([mk(ID(8),'a'.repeat(60)),mk(ID(9),'ikinci kayit')]));kyQD();const li=[...YK().querySelectorAll('li')].map(x=>x.textContent);ok(document.querySelectorAll('#yKuy').length===1&&li.length===2&&li[0]==='a'.repeat(40)&&li[1]==='ikinci kayit','kalici ozet: ilk 40 karakter liste: '+J(li));
+localStorage.setItem('vbKuyruk',J([mk(ID(8),'a'.repeat(60)),mk(ID(9),'ikinci kayit')]));kyQD();const li=[...YK().querySelectorAll('li')].map(x=>x.firstChild.textContent);ok(document.querySelectorAll('#yKuy').length===1&&li.length===2&&li[0]==='a'.repeat(40)&&li[1]==='ikinci kayit','kalici ozet: ilk 40 karakter liste: '+J(li));
 // 16) aynı id iki kez kuyruğa alınmaz; toplu yolda kuyruğa alınca buton metni sıfırlanır
 const d0=Q().length;kyQE([[{id:ID(8),ham_metin:'x'},[]]]);ok(Q().length===d0,'ayni id cift girmez');
 MD='net';localStorage.removeItem('vbKuyruk');kySifir();KY.mm=1;ty(yM,'Bilkent KVC demo yaptım\nEge Klinik ziyaret yaptım');await w(450);yKay.click();await w(300);ok(Q().length===2&&yKay.textContent!=='Ekleniyor…'&&!yKay.disabled,'toplu kuyruga alinca buton metni sifirlanir: '+yKay.textContent);

@@ -28,7 +28,7 @@ yGeri.click();await w(250);ok(/2 kayıt geri alındı/.test(yOkM.textContent)&&/
 KY.fkN=9;let fm=await kyFkS(Q1,['p6']);ok(fm===''&&KY.fkN===0,'sayac: mevcut ek sayilmaz: '+J([fm,KY.fkN]));window.__noSel=1;fm=await kyFkS(Q1,['p9x'].concat(['p8']));window.__noSel=0;ok(/Ek kişiler yazıldı/.test(fm)&&!/\+/.test(fm),'sayac: select yoksa sayisiz: '+fm);
 const Q2=mp('q2');kySifir();KY.mm=1;ty(yM,'Bilkent KVC demo yaptım\nEge Klinik ziyaret yaptım');await w(450);const n2=DB.faaliyetler.length;yKay.click();await w(300);ok(Q2.durum==='planlandi'&&DB.faaliyetler.length===n2+2,'toplu: isaretsizse plan acik, yeni kart');kp(Q2);
 // 3) Tek kart: kutu işaretsiz → bir kez hatırlat, ikinci basış yeni kart
-const Q3=mp('q3');kySifir();ty(yM,'Bilkent KVC rutin kontrol yaptım');await w(450);ok(!yErW.hidden&&!yErC.checked&&KY.er&&KY.er.g.id==='q3','tamamla onerisi isaretsiz');
+const Q3=mp('q3');kySifir();ty(yM,'Bilkent KVC rutin kontrol yaptım');await w(450);ok(!yErW.hidden&&yErC.checked&&KY.er&&KY.er.g.id==='q3','tamamla onerisi varsayilan isaretli (Tur 10)');yErC.checked=false;
 const n3=DB.faaliyetler.length;yKay.click();await w(150);ok(DB.faaliyetler.length===n3&&/^Açık plan var: Bilkent plan q3/.test(yErr.textContent)&&/kutuyu işaretleyin ya da tekrar basın/.test(yErr.textContent)&&!yDet.hidden,'hatirlatma: '+yErr.textContent);
 yKay.click();await w(200);ok(DB.faaliyetler.length===n3+1&&Q3.durum==='planlandi','ikinci basis yeni kart');kp(Q3);
 // 4) Tamamla + birlikte mi?
