@@ -22,8 +22,10 @@ const f={id:'ek1',tur:'ziyaret',durum:'planlandi',kurum_id:'k3',kisi_id:'p2',oze
 DB.faaliyet_kisileri=[{id:'fx1',faaliyet_id:'ek1',kisi_id:'p9'},{id:'fx2',faaliyet_id:'ek1',kisi_id:'p8x'}];HM.fk=true;HM.FK.ek1=['p9','p8x'];show('pano');await w(60);pnAc('ek1');await w(60);
 const P=document.getElementById('pdKiE'),X=()=>P.querySelectorAll('.pkiX');ok(X().length===2&&!P.querySelector('b'),'detay: her ek kisiye x, esc: '+P.innerHTML.length);
 CF=false;X()[0].click();await w(60);ok(DB.faaliyet_kisileri.length===2&&HM.FK.ek1.length===2,'detay: confirm iptal -> silinmez');CF=true;
-const uf=sb.from;sb.from=t=>{const b=uf.call(sb,t);if(t==='faaliyet_kisileri')b.delete=()=>{const r={eq:()=>r,then:(a,c)=>Promise.resolve({error:{code:'42501',message:'izin yok'}}).then(a,c)};return r};return b};
+const uf=sb.from;sb.from=t=>{const b=uf.call(sb,t);if(t==='faaliyet_kisileri')b.delete=()=>{const r={eq:()=>r,select:()=>r,then:(a,c)=>Promise.resolve({error:{code:'42501',message:'izin yok'}}).then(a,c)};return r};return b};
 X()[0].click();await w(80);ok(/Ek kişi çıkarılamadı/.test(pdEr.textContent)&&HM.FK.ek1.length===2&&X().length===2&&!X()[0].disabled,'detay: hata gosterilir, yerel degismez: '+pdEr.textContent);sb.from=uf;
+const uf2=sb.from;sb.from=t=>{const b=uf2.call(sb,t);if(t==='faaliyet_kisileri')b.delete=()=>{const r={eq:()=>r,select:()=>r,then:(a,c)=>Promise.resolve({data:[],error:null}).then(a,c)};return r};return b};
+X()[0].click();await w(80);ok(/çıkarılamadı \(yetki\)/.test(pdEr.textContent)&&HM.FK.ek1.length===2&&X().length===2&&DB.faaliyet_kisileri.length===2&&!X()[0].disabled,'detay: 0 satir silindi -> yetki hatasi, yerel degismez: '+pdEr.textContent);sb.from=uf2;pdEr.textContent='';
 X()[0].click();await w(80);ok(!DB.faaliyet_kisileri.some(r=>r.kisi_id==='p9')&&J(HM.FK.ek1)===J(['p8x'])&&X().length===1&&!/Zeki/.test(P.textContent)&&/Selin/.test(P.textContent),'detay: silindi, HM.FK guncel: '+J(HM.FK.ek1)+' '+P.textContent);
 pdX.click();await w(40)}
 }catch(e){L.push('FAIL istisna '+e.message+' '+e.stack)}

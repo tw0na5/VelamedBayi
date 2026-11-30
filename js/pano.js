@@ -229,8 +229,8 @@ await pdOy({kisi_id:p.id,dogrulama_notu:pIzE(n,'kişi onaylandı',p.ad)},'Kişi 
 pnCiz();
 // Tur 10: ek kişiyi karttan çıkar (faaliyet_kisileri delete, RLS "izinli siler"); başarıda HM.FK yerelde güncellenir, hata detayda gösterilir
 async function pdKiSil(fid,k,b){const p=KI[k];if(!confirm(`${p?p.ad:'Bu kişi'} bu karttan çıkarılsın mı?`))return;if(b)b.disabled=true;
-const {error}=await sb.from('faaliyet_kisileri').delete().eq('faaliyet_id',fid).eq('kisi_id',k);if(error){if(b)b.disabled=false;pdEr.textContent='Ek kişi çıkarılamadı: '+(typeof fsE==='function'?fsE(error):error.message);return}
-if(typeof HM!=='undefined'){HM.FK[fid]=(HM.FK[fid]||[]).filter(i=>i!==k);if(typeof hmRen==='function')hmRen()}pdEr.textContent='';pdKiEk(F[fid]);pnMsg((p?p.ad:'Ek kişi')+' karttan çıkarıldı.')}
+const {data,error}=await sb.from('faaliyet_kisileri').delete().eq('faaliyet_id',fid).eq('kisi_id',k).select(),au=PN.id===fid,ee=error||(!data||!data.length?{message:'çıkarılamadı (yetki)'}:null);if(ee){if(b)b.disabled=false;const em='Ek kişi çıkarılamadı: '+(error&&typeof fsE==='function'?fsE(error):ee.message);if(au)pdEr.textContent=em;else pnMsg(em);return}
+if(typeof HM!=='undefined'){HM.FK[fid]=(HM.FK[fid]||[]).filter(i=>i!==k);if(typeof hmRen==='function')hmRen()}if(au&&PN.id===fid){pdEr.textContent='';pdKiEk(F[fid])}pnMsg((p?p.ad:'Ek kişi')+' karttan çıkarıldı.')}
 // Tur 10: çevrimdışı kuyruk (kayit.js vbKuyruk) panoda: yalnız bu kullanıcının öğeleri, sorumlu sütununda salt-okunur "Gönderilmedi" kartları; F'ye eklenmez
 function pKq(){let a=[];try{a=JSON.parse(localStorage.getItem('vbKuyruk')||'[]')}catch(e){}const u=me.textContent;return Array.isArray(a)?a.filter(x=>x&&x.s&&u&&x.u===u):[]}
 function pKqK(x){const s=x.s,e=document.createElement('div'),t=(s.ozet||(s.ham_metin||'').split('\n')[0]||'').trim()||FTUR[s.tur]||'Kayıt',km=[(KU[s.kurum_id]||{}).ad,(KI[s.kisi_id]||{}).ad].filter(Boolean).join(' · ');
