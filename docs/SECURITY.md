@@ -26,3 +26,8 @@
 - Supabase projesinde otomatik yedek yok (`supabase backups list`: backups boş, PITR kapalı; ücretsiz plan).
 - Geçici çözüm: `tools/yedek.ps1` tüm public tabloları JSON olarak `Belgeler\VelamedYedek\<tarih>` klasörüne yazar (son 30 yedek tutulur). Kişisel veri içerir; repoya girmez. İlk yedek 2026-11-30 alındı ve sayılar doğrulandı.
 - Kalıcı çözüm seçenekleri: Supabase Pro planı (günlük yedek, ücretli) ya da yedek betiğinin Windows Görev Zamanlayıcı ile günlük çalıştırılması.
+
+## Çevrimdışı kayıt kuyruğu (Tur 9, KVKK)
+- Kuyruk (`localStorage vbKuyruk`) kişisel olabilecek saha notu içerir; yalnız bu cihazda durur, yaşam süresi 7 gündür. Süresi dolan kayıt gönderilmez; girişte "N eski kayıt gönderilemedi ve silinecek" onayıyla silinir (iptal edilirse cihazda kalır, tekrar sorulur).
+- Başka kullanıcıya ait kayıtlar bu hesapla gönderilmez; girişte silinmesi sorulur. Çıkışta gönderilmemiş kayıt uyarısı ve cihazdan silme seçeneği vardır.
+- Gönderim öncesi `sb.auth.getSession()`; oturum yoksa gönderilmez. Kalıcı hata yalnız 42501/23502/23503/23514/22P02/P0001/PGRST204 ve `faaliyetler_pkey` dışı 23505; diğer hatalar geçici sayılır.

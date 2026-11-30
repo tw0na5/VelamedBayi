@@ -289,7 +289,7 @@ sO=(h,k,f)=>{const d=document.createElement('div');d.className='ystk yskS';d.sty
 if(!R.length){kySifir();yDet.hidden=true;yOnz.hidden=false;yOk.hidden=false;yGeri.hidden=true;yOkM.textContent=(ek?ek+' satır başka sorumlunun kaydına eklendi (yeni kart açılmadı).':'')+xM();kyTk();ilKart();if(typeof pnCiz==='function')pnCiz();yStk.hidden=true;yStk.innerHTML='';if(typeof skOner==='function')TS.forEach(x=>sO(...x));tfY();yM.focus();return}
 const Sk=R.map((o,i)=>[o.ham_metin,o._k,i]).filter(x=>x[1]),Ek=R.map(o=>[o.ham_metin,o._e||[]]);R.forEach(mlTm);R.forEach(o=>o.id=kyUid());yKay.disabled=true;yKay.textContent='Ekleniyor…';let r0;try{r0=await sb.from('faaliyetler').insert(R).select()}catch(e){r0={error:e}}const {data,error}=r0;yKay.disabled=false;
 // B-201: yalnız ağ hatasında yerel kuyruğa (kalan satırlar, ek kişileriyle); RLS/check hatası eskisi gibi formda kalır
-if(error&&kyAg(error)&&kyQE(R.map((o,i)=>[o,Ek[i][1]]))){kySifir();kyTk();ilKart();if(tm&&typeof pnCiz==='function')pnCiz();yOk.hidden=false;yGeri.hidden=true;KY.son=KY.sonL=null;yOkM.textContent=(ek?ek+' satır başka sorumlunun kaydına eklendi. ':'')+kyQM()+(Sk.length?' Stok düşümü bağlantı gelince Stok ekranından girilmeli.':'')+xM();kyQD();tfY();return}
+if(error&&kyAg(error)&&kyQE(R.map((o,i)=>[o,Ek[i][1]]))){yKay.textContent='Kaydet';kySifir();kyTk();ilKart();if(tm&&typeof pnCiz==='function')pnCiz();yOk.hidden=false;yGeri.hidden=true;KY.son=KY.sonL=null;yOkM.textContent=(ek?ek+' satır başka sorumlunun kaydına eklendi. ':'')+kyQM()+(Sk.length?' Stok düşümü bağlantı gelince Stok ekranından girilmeli.':'')+xM();kyQD();tfY();return}
 if(error){if(ek||tm||TF.length){yM.value=R.map(o=>o.ham_metin).concat(TF.map(x=>x[0])).join('\n');if(typeof yBoy==='function')yBoy();kyCoz()}kyMl();yErr.textContent=(ek?ek+' satır başka kayda eklendi; ':'')+(tm?tm+' plan tamamlandı; ':'')+(ek||tm?'kalanlar: ':'')+'Eklenemedi: '+fsE(error)+(TF.length?'. '+tfT():'')+(BW.length?` Uyarı: ${BW.length} plan kapatılamadı; panodan kapatın.`:'');return}
 const A=Array.isArray(data)?data:data?[data]:[];A.forEach(f=>F[f.id]=f);const Ke=new Set();for(const [h,e] of Ek){if(!e.length)continue;const f=A.find(f=>!Ke.has(f)&&f.ham_metin===h);if(!f)continue;Ke.add(f);yKay.disabled=true;FM.push(await kyFkS(f,e));yKay.disabled=false}
 KY.sonL=A.map(f=>f.id);KY.son=KY.sonL[KY.sonL.length-1]||null;KY.sonT=tm+nB;kySifir();kyTk();ilKart();if(tm&&typeof pnCiz==='function')pnCiz();yOk.hidden=false;yOkM.textContent=A.length+' iş eklendi.'+(ek?` ${ek} satır başka sorumlunun kaydına eklendi.`:'')+xM();yGeri.hidden=!KY.son;
@@ -391,7 +391,7 @@ async function loadF(){const A=[];let a=0,error=null;
 for(;;){const r=await sb.from('faaliyetler').select('*').order('created_at',{ascending:false}).order('id').range(a,a+999);if(r.error){error=r.error;break}A.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;a+=1000}const data=A;
 if(error){FA=false;faErr=/faaliyetler|schema cache|does not exist/i.test(error.message||'')?'Faaliyet kayıtları bu veritabanında yok.':'Faaliyetler alınamadı: '+error.message;
 tKayit.hidden=/yok\.$/.test(faErr);if(tKayit.hidden&&!vKayit.hidden)show('map');else if(!vKayit.hidden)kyAc();ilKart();return}
-Object.keys(F).forEach(k=>delete F[k]);data.forEach(f=>F[f.id]=f);FA=true;tKayit.hidden=false;if(!vKayit.hidden)kyAc();else if(location.hash==='#kayit')show('kayit');kyTk();ilKart();kyKuyG()}
+Object.keys(F).forEach(k=>delete F[k]);data.forEach(f=>F[f.id]=f);FA=true;tKayit.hidden=false;if(!vKayit.hidden)kyAc();else if(location.hash==='#kayit')show('kayit');kyTk();ilKart();kyQT();kyKuyG()}
 sb.channel('faaliyetler').on('postgres_changes',{event:'*',schema:'public',table:'faaliyetler'},p=>{if(FA!==true)return;
 if(p.eventType==='DELETE')delete F[p.old.id];else F[p.new.id]=p.eventType==='UPDATE'&&F[p.new.id]?Object.assign({},F[p.new.id],p.new):p.new;kyTk();ilKart()}).subscribe();
 tKayit.onclick=()=>show('kayit');addEventListener('hashchange',()=>{if(location.hash==='#kayit'&&vKayit.hidden)show('kayit')});
@@ -405,14 +405,24 @@ kyQY=a=>{try{a.length?localStorage.setItem('vbKuyruk',JSON.stringify(a)):localSt
 kyQB=()=>kyQ().filter(x=>x.u===me.textContent),
 kyQM=()=>`Çevrimdışı: ${kyQB().length} kayıt sırada, bağlantı gelince gönderilecek.`,
 // P: [[satır, ek kişi id'leri]]; yazılamazsa (depolama dolu/kapalı) false → çağıran hata akışına düşer, form korunur
-kyQE=P=>kyQY(kyQ().concat(P.map(([s,e])=>({id:s.id,t:'faaliyetler',s,e:e||[],z:Date.now(),u:me.textContent}))));
+kyQE=P=>{const a=kyQ(),I=new Set(a.map(x=>x.id));return kyQY(a.concat(P.filter(([s])=>!I.has(s.id)).map(([s,e])=>({id:s.id,t:'faaliyetler',s,e:e||[],z:Date.now(),u:me.textContent}))))},
+// KVKK: kuyruk öğesi 7 gün yaşar (süresi dolan gönderilmez, girişte onayla silinir). Kalıcı hata yalnız bu kodlarda (kyKal); diğer her hata geçici → öğe kalır, sonraki turda yeniden denenir
+kyQS=6048e5,kyKal=e=>!!e&&/^(42501|23502|23503|23514|22P02|P0001|PGRST204)$/.test(e.code||''),kyQG=()=>kyQB().filter(x=>(x.z||0)>=Date.now()-kyQS);let kyQU=null;
+// Girişte (loadF) bir kez: 7 günden eski kendi kayıtları ve başka kullanıcıya ait kayıtlar için onay; iptal edilirse saklanır (başkasınınki yine gönderilmez)
+function kyQT(){const u=me.textContent;if(!u||kyQU===u)return;kyQU=u;const a=kyQ(),lim=Date.now()-kyQS,E=a.filter(x=>x.u===u&&(x.z||0)<lim),O=a.filter(x=>x.u!==u);let s=a;
+if(E.length&&confirm(`${E.length} eski kayıt (7 günden eski) gönderilemedi ve silinecek. Tamam: sil, İptal: cihazda kalsın.`))s=s.filter(x=>!E.includes(x));
+if(O.length&&confirm(`Bu cihazda başka kullanıcıya ait ${O.length} gönderilmemiş kayıt var; bu hesapla gönderilmez. Silinsin mi? (İptal: cihazda kalsın)`))s=s.filter(x=>!O.includes(x));if(s.length!==a.length)kyQY(s);kyQD()}
 function kyQD(m){let d=document.getElementById('yKuy');if(!d){d=document.createElement('div');d.id='yKuy';d.className='stats late';d.setAttribute('aria-live','polite');yOk.before(d)}const L=kyQB(),h=L.filter(x=>x.h);d.hidden=!L.length&&!m;d.textContent=(L.length?kyQM()+(h.length?` ${h.length} kayıt gönderilemedi (${h[0].h}).`:''):'')+(m?' '+m:'');
+if(L.length){const u=document.createElement('ul');L.forEach(x=>{const i=document.createElement('li');i.textContent=String(x.s&&(x.s.ham_metin||x.s.ozet)||'(metin yok)').slice(0,40)+(x.h?' (gönderilemedi)':(x.z||0)<Date.now()-kyQS?' (süresi doldu)':'');u.append(i)});d.append(u)}
 if(h.length){const b=document.createElement('button');b.type='button';b.className='b';b.textContent='Gönderilemeyenleri sil';b.onclick=()=>{if(confirm(h.length+' kayıt silinsin mi? Bu kayıtlar sunucuya hiç gönderilmedi.')){kyQY(kyQ().filter(x=>!(x.u===me.textContent&&x.h)));kyQD()}};d.append(' ',b)}}
 let kyQK=0;
-async function kyKuyG(){if(kyQK||typeof sb==='undefined'||!me.textContent||navigator.onLine===false||!kyQB().some(x=>!x.h))return;kyQK=1;let n=0,w='';
-try{for(const x of kyQB().filter(x=>!x.h)){let r;try{r=await sb.from(x.t).insert(x.s).select().single()}catch(e){r={error:e}}const er=r.error;if(er&&kyAg(er))break;
-if(er&&er.code!=='23505'){x.h=fsE(er);kyQY(kyQ().map(z=>z.id===x.id?x:z));continue}
-kyQY(kyQ().filter(z=>z.id!==x.id));n++;const f=r.data||F[x.id]||x.s;if(r.data&&FA===true)F[f.id]=f;if((x.e||[]).length)w+=await kyFkY(f,x.e)}}finally{kyQK=0}
+async function kyKuyG(){if(kyQK||typeof sb==='undefined'||!me.textContent||navigator.onLine===false||!kyQG().some(x=>!x.h))return;kyQK=1;let n=0,w='';
+// Oturum tazelenir (getSession); oturum yoksa gönderilmez. Kalıcı hata (kyKal) ya da faaliyetler_pkey dışı 23505 → işaretlenir; faaliyetler_pkey 23505 = önceki deneme ulaşmıştı, başarı; diğer her hata geçici → break
+try{let ss;try{ss=await sb.auth.getSession()}catch(e){}if(!ss||!ss.data||!ss.data.session)return;
+for(const x of kyQG().filter(x=>!x.h)){let r;try{r=await sb.from(x.t).insert(x.s).select().single()}catch(e){r={error:e}}const er=r.error,pk=!!er&&er.code==='23505'&&/faaliyetler_pkey/.test(er.message||'');
+if(er&&!pk){if(kyKal(er)||er.code==='23505'){x.h=fsE(er);kyQY(kyQ().map(z=>z.id===x.id?x:z));continue}break}
+const f=r.data||F[x.id]||x.s;if(r.data&&FA===true)F[f.id]=f;if((x.e||[]).length){const m=await kyFkY(f,x.e);if(m){x.k=(x.k||0)+1;if(x.k<3){kyQY(kyQ().map(z=>z.id===x.id?x:z));continue}w+=m}}
+kyQY(kyQ().filter(z=>z.id!==x.id));n++}}finally{kyQK=0}
 kyQD(n?n+' çevrimdışı kayıt gönderildi.'+w:'');if(n){if(typeof kyTk==='function')kyTk();ilKart();if(typeof pnCiz==='function')pnCiz()}}
 addEventListener('online',kyKuyG);setInterval(()=>{if(kyQ().length)kyKuyG()},3e4);
 if(sb.auth&&sb.auth.onAuthStateChange)sb.auth.onAuthStateChange((ev,s)=>{if(s&&ev!=='SIGNED_OUT')setTimeout(kyKuyG,1500)});
