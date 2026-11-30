@@ -264,3 +264,13 @@ Not: ilk iki koşu test betiği hatasıyla durdu (dizi insert'te farklı anahtar
 - Bulgu (düşük): ekip=['Tuna','Tuna'] KABUL EDİLİYOR (200, `["Tuna","Tuna"]`), çünkü `<@` kontrolü tekrarı engellemiyor. ekip=['Hakan'] de kabul ediliyor; bu, kaydın sorumlusuyla aynı kişi demek. İstemci tarafında tekilleştirme ve sorumluyu ekipten çıkarma yoksa raporlarda çift sayım olabilir (istemci davranışı bu turda doğrulanmadı).
 - Bilgi: ilk canlı koşuda betiğin sayaç hatası vardı (PS5'te `@("[]"|ConvertFrom-Json).Count` = 1); bayat PATCH ve kalan satır sayısı yanlış 1 göründü. Sayaç düzeltildi, test baştan tekrarlandı. İlk koşunun kaydı da silinmişti (TEST QA = 0).
 - Gerçek veri önce/sonra: 1.387 faaliyet, TEST QA 0, md5(id‖durum‖notlar‖ekip order by id) `ac33d240…` aynı, son 1 saatte güncellenen gerçek kayıt 0.
+
+## Tur 4 (migration 018 cihaz sorumlu hareketi + erteleme koşullu yazma) testi (2026-11-30, gelistirme/iterasyon-6, commit ddc1eb5, QA ajanı) – GEÇTİ
+- `sh tests/run.sh`: 30 grup (15 ok + 15 old), 0 FAIL, 18 `errors: []`. ok: pano 97, c 78, y 78, t3 77, k 61, fs 61, t4 61, p 40, s 42, o 39, t2 35, h 33, t1 33, u 23, w 9; old: t3 29, t4 21, u 11, w 9, y 7, h 6, fs 5, s 5, diğerleri 3-4. 7 mobil ekran görüntüsü üretildi.
+- Bilgi (kararsızlık): bir tam koşuda `ok y.js` hiç #RES vermedi (0 PASS, FAIL de yok); aynı sayfa tek başına 15000 ve 40000 ms bütçeyle iki kez 78 PASS verdi. Zamanlamadan kaynaklı geçici bir aksaklık; run.sh'nin boş #RES'i hata saymaması bu durumu gizleyebilir.
+- Gerçek Supabase, qa-test (PS5, ham yanıt UTF-8, updated_at ham metinden regex ile alındı, PATCH/DELETE yalnızca `id=eq.<kendi id>`, `Prefer: return=representation`, satır sayısı kontrol edildi):
+  - (a) `TEST QA cihaz 018` (Hakan) eklendi, `PATCH id=eq` sorumlu=Tuna: 1 satır. CLI read-only sorgusu: 2 hareket var, `ilk kayıt` ve `Sorumlu: Hakan → Tuna` (metin tam eşleşti), eski_sorumlu=Hakan, yeni_sorumlu=Tuna. Silindi, hareketler cascade ile gitti.
+  - (b) `TEST QA erteleme 018` (planlandi, 10.12.2026) eklendi. `PATCH id=eq&updated_at=eq.<eski>` ile planlanan_tarih 17.12.2026 ve notlara `[ertelendi: 10.12.2026→17.12.2026, Tuna] …` yazıldı: 1 satır, updated_at ilerledi. Aynı eski updated_at ile ikinci PATCH: `[]`, yani 0 satır. Silindi.
+  - Not: betik BOM'suz olduğu için PS5 `→` karakterini bozdu (test kaynaklı, uygulama değil; DB'deki tetikleyici metni CLI'de doğru).
+  - Bir tekrar sırasında sed hatası yüzünden betiğin tamamı çalıştı. Fazladan TEST QA cihaz ve faaliyet oluşup kendi id'leriyle silindi. Gerçek veriye etki yok.
+- Gerçek veri önce/sonra: 421 cihaz, md5 `363865b3…` aynı; 1.387 faaliyet, md5 `64905b9b…` aynı (tüm satır `t::text`, order by id); gerçek cihaz hareketi 773 aynı; TEST QA kalan 0.
