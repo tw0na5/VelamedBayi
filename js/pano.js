@@ -107,6 +107,8 @@ yOnz.onclick=yAc;yVaz.onclick=()=>{kySifir();yDet.hidden=true;yOnz.hidden=false;
 // ---- Detay paneli ----
 pdTu.innerHTML=Object.entries(FTUR).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 const pdKiY=()=>{pdKi.disabled=!PN.ku_;pdKi.placeholder=PN.ku_?'Kişi ara ya da ekle':'Önce kurum seçin'};
+// Tur 7: ek kişiler (faaliyet_kisileri) salt-okunur; tablo yoksa/eşleşme yoksa gizli. Harita yüklemediyse bir kez yüklenir
+function pdKiEk(f){let e=document.getElementById('pdKiE');if(!e){e=document.createElement('div');e.id='pdKiE';e.className='stats';pdKi.parentNode.appendChild(e)}const hm=typeof HM!=='undefined',L=(hm&&f&&HM.FK[f.id]||[]).filter((i,n,a)=>i!==f.kisi_id&&KI[i]&&a.indexOf(i)===n);e.hidden=!L.length;e.innerHTML=L.length?'Ek kişiler: '+L.map(i=>esc(KI[i].ad)).join(', '):'';if(hm&&f&&HM.fk===null&&typeof hmFkY==='function')hmFkY().then(()=>{if(PN.id===f.id&&HM.fk)pdKiEk(F[f.id]||f)})}
 function pdKuS(id){const k=KU[id],f=F[PN.id];PN.ku_=k?id:null;pdKu.value=k?k.ad:'';if(PN.ki_&&KI[PN.ki_]&&KI[PN.ki_].kurum_id!==PN.ku_){PN.ki_=null;pdKi.value=''}PN.dt=true;pdKiY();
 if(k&&f&&pIlU(f,id))pdEr.textContent=`Uyarı: il adayı (${pA(f,'il')}) seçilen kurumun iliyle (${k.il}) uyuşmuyor; kart kontrol listesinde kalır.`}
 const pdKuX=()=>{PN.ku_=null;PN.dt=true;if(PN.ki_){PN.ki_=null;pdKi.value='';pdEr.textContent='Kurum kaldırıldı; kişi bağlantısı da kaldırılacak.'}pdKiY()};
@@ -134,7 +136,7 @@ function pnAc(id){const f=F[id];if(!f)return;if(vPano.hidden)show('pano');if(pnD
 if(!pnDlg.open)PN.fo=id;pdDol(f);if(!pnDlg.open)pnDlg.showModal();pdOz.focus()}
 function pdDol(f){PN.id=f.id;PN.ua=f.updated_at;PN.s0=JSON.parse(JSON.stringify(f));PN.dt=false;PN.ki=null;PN.kY=null;pdSl0();pdBa.textContent=pBas(f);pdOz.value=f.ozet||'';pdDu.value=f.durum||'gerceklesti';
 pdSo.innerHTML=(pSo(f.sorumlu)?'':'<option value="">Atanmamış</option>')+SOR.map(s=>`<option>${s}</option>`).join('');pdSo.value=pSo(f.sorumlu);pdTu.value=f.tur||'ziyaret';
-PN.ku_=f.kurum_id||null;PN.ki_=f.kisi_id||null;pdKu.value=pKu(f);pdKi.value=pKi(f);pdKuL.hidden=pdKiL.hidden=true;pdKiY();PN.us=new Set(f.urunler||[]);pdUrC();PN.ek=new Set(fEk(f));pdEkW.hidden=!('ekip' in f);pdEkC();
+PN.ku_=f.kurum_id||null;PN.ki_=f.kisi_id||null;pdKu.value=pKu(f);pdKi.value=pKi(f);pdKuL.hidden=pdKiL.hidden=true;pdKiY();pdKiEk(f);PN.us=new Set(f.urunler||[]);pdUrC();PN.ek=new Set(fEk(f));pdEkW.hidden=!('ekip' in f);pdEkC();
 pdPl.value=pTr(f.planlanan_tarih);pdGe.value=pTr(f.gerceklesen_tarih);pdSn.value=f.sonraki_adim||'';pdTk.value=f.takip_tarihi||'';pdNo.value=f.notlar||'';
 const h=!!f.ham_metin&&f.ham_metin.trim()!==(f.ozet||'').trim();pdHw.hidden=!h;pdHm.textContent=h?f.ham_metin:'';
 const a=pAc(f);pdTm.hidden=pdTkW.hidden=!a;pdTkC.checked=!!f.sonraki_adim;pdYT.hidden=a||!f.sonraki_adim||pTkV(f);pdYT.disabled=false;pdYT.textContent='Takip kartı aç';

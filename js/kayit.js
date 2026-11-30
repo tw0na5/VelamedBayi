@@ -106,7 +106,7 @@ r.ert=/ ertele\w* /.test(T)?'ertele':/ iptal\w* /.test(T)?'iptal':'';
 r.ertK=/ (ertelendi|ertele|ertelenecek) /.test(T)&&r.ert!=='iptal'?1:0;
 return r}
 // ---- Ekran ----
-const KY={man:{},on:{},ku:null,ki:null,ur:new Set(),durum:'gerceklesti',son:null,gt:null,tm:null,dk:false,mm:null,mk:{},mkI:null,dok:null};
+const KY={man:{},on:{},ku:null,ki:null,ek:[],ur:new Set(),durum:'gerceklesti',son:null,gt:null,tm:null,dk:false,mm:null,mk:{},mkI:null,dok:null};
 const ben=()=>({yildirim:'Yıldırım',tuna:'Tuna',hakan:'Hakan',erkan:'Erkan'})[norm(me.textContent||'')]||'';
 // Tur 3 ekip (migration 016, "birlikte gidilen"): fEk sorumlu hariç ekip; fKim x sorumlu ya da ekipte; fEkV sütun var mı (eski şema: anahtar yok → ekip arayüzü gizli, alan gönderilmez)
 const fEk=f=>f&&Array.isArray(f.ekip)?f.ekip.filter(x=>x&&x!==f.sorumlu):[],fKim=(f,x)=>!!x&&!!f&&(f.sorumlu===x||fEk(f).includes(x)),fEkV=()=>Object.values(F).some(f=>'ekip' in f);
@@ -120,8 +120,16 @@ function kyKi(id,u){const p=id&&KI[id];if(u)KY.man.ki=1;KY.ki=p?id:null;yKi.valu
 function kyUr(){yUr.innerHTML=URN.map(u=>`<button type="button" class="chip${KY.ur.has(u)&&!KY.man.ur&&KY.on.ur&&KY.on.ur.includes(u)?' oner':''}" aria-pressed="${KY.ur.has(u)}" data-u="${esc(u)}">${esc(URL_[u]||u)}</button>`).join('')}
 // Birden çok aday ya da zayıf (genel kelimeli) tek kurum adayı: çip olarak seçtir
 // Tur 4: kurum adayları en çok 3, kullanıcının son 30 günde en sık kullandığı önce (kyCoz sıralar); seçili yoksa nötr "Seç:"
-function kyCip(){const c=KY.c||{kurum:[],kisi:[]},h=(L,M,f)=>L.length>1||f==='ku'&&c.kz&&L.length?(f==='ku'&&!KY.ku?'<span class="stats ysec">Seç:</span>':'')+L.filter(i=>M[i]).map(i=>`<button type="button" class="chip" data-${f}="${i}" aria-pressed="${(f==='ku'?KY.ku:KY.ki)===i}">${esc(M[i].ad)}${f==='ku'?` <small>${esc(M[i].il)}</small>`:''}</button>`).join(''):'';
-yKuC.innerHTML=h(c.kurum,KU,'ku');yKiC.innerHTML=h(c.kisi,KI,'ki');yKuC.hidden=!yKuC.innerHTML;yKiC.hidden=!yKiC.innerHTML}
+function kyCip(){const c=KY.c||{kurum:[],kisi:[]},h=(L,M,f)=>L.length>1||f==='ku'&&c.kz&&L.length?(f==='ku'&&!KY.ku?'<span class="stats ysec">Seç:</span>':'')+L.filter(i=>M[i]).map(i=>`<button type="button" class="chip" data-${f}="${i}" aria-pressed="${f==='ku'?KY.ku===i:KY.ki===i||KY.ek.includes(i)}">${esc(M[i].ad)}${f==='ku'?` <small>${esc(M[i].il)}</small>`:''}</button>`).join(''):'';
+yKuC.innerHTML=h(c.kurum,KU,'ku');yKiC.innerHTML=h(c.kisi,KI,'ki');yKuC.hidden=!yKuC.innerHTML;yKiC.hidden=!yKiC.innerHTML;kyEkC()}
+// Tur 7 çoklu hoca: tam adı metinde geçen kişiler, metindeki sıraya göre
+const kyKiH=s=>{const T=czT(s),tk=T.trim().split(' ');return Object.values(KI).map(p=>{const ws=czW(p.ad).filter(w=>w.length>=3);return ws.length&&ws.every(w=>czM(w,tk))?[p.id,Math.min(...ws.map(w=>{const i=T.indexOf(' '+w);return i<0?1e9:i}))]:0}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(x=>x[0])},
+kyEkU=i=>KI[i]&&i!==KY.ki&&KY.ku&&KI[i].kurum_id&&kyKk(KI[i].kurum_id)===kyKk(KY.ku);
+// Ek kişi çipleri (×: çıkar, + Ek kişi: ana kişiyi eke alıp yeni ana kişi seçtirir); kurumla tutarsız olanlar düşer
+function kyEkC(){let e=document.getElementById('yKiE');if(!e){e=document.createElement('div');e.id='yKiE';e.className='ycip';yKiC.after(e);e.onclick=x=>{const b=x.target.closest('[data-ek]');if(!b)return;KY.man.ek=1;if(b.dataset.ek==='+'){if(KY.ki&&!KY.ek.includes(KY.ki))KY.ek.push(KY.ki);KY.ki=null;KY.man.ki=1;yKi.value='';yOn(yKi,0);kyCip();yKi.focus()}else{KY.ek=KY.ek.filter(i=>i!==b.dataset.ek);kyCip()}}}
+if(KY.ek.length)KY.ek=KY.ek.filter((i,n,a)=>a.indexOf(i)===n&&kyEkU(i));const L=KY.ek;e.innerHTML=(L.length?'<span class="stats ysec">Ek kişi:</span>'+L.map(i=>`<button type="button" class="chip" data-ek="${esc(i)}" aria-pressed="true" title="Ek kişiyi çıkar" aria-label="${esc(KI[i].ad)} ek kişisini çıkar">${esc(KI[i].ad)} ×</button>`).join(''):'')+(KY.ki&&KY.ku?'<button type="button" class="chip" data-ek="+" aria-pressed="false">+ Ek kişi</button>':'');e.hidden=!e.innerHTML}
+// Ek kişileri faaliyet_kisileri'ne yazar. Tablo yoksa sessiz (''), diğer hatada uyarı metni; faaliyet kaydı her durumda kalır
+async function kyFkY(f,L){L=(L||[]).filter(i=>f&&f.kurum_id&&i!==f.kisi_id&&KI[i]&&!(typeof HM!=='undefined'&&(HM.FK[f.id]||[]).includes(i)));if(!L.length)return'';try{const {error}=await sb.from('faaliyet_kisileri').insert(L.map(k=>({faaliyet_id:f.id,kisi_id:k})));if(!error||error.code==='23505')return'';if(error.code==='42P01'||error.code==='PGRST205'||/schema cache|does not exist/i.test(error.message||''))return'';return' Uyarı: ek kişiler yazılamadı ('+fsE(error)+').'}catch(e){return' Uyarı: ek kişiler yazılamadı.'}}
 // Tur 4: kurum adaylarını sorumlunun son 30 gündeki kullanımına göre sırala (eşitlikte coz sırası), en çok 3 → [[id,adet]]
 // P: coz eşleşme puanları (r.kp); sıra önce eşleşme gücü, sonra kullanım; kesme (3) sıralamadan sonra → en iyi eşleşen korunur
 const kyFr=(L,s,P)=>{const t=ymd(czD(new Date(),-30)),n={};L.forEach(i=>n[i]=0);if(s)Object.values(F).forEach(f=>{if(!f.kurum_id||!fKim(f,s)||fGun(f)<t)return;const k=kyKk(f.kurum_id);L.forEach(i=>{if(f.kurum_id===i||k===i)n[i]++})});return L.slice().sort((a,b)=>(P?(P[b]||0)-(P[a]||0):0)||n[b]-n[a]).slice(0,3).map(i=>[i,n[i]])};
@@ -129,7 +137,10 @@ const kyFr=(L,s,P)=>{const t=ymd(czD(new Date(),-30)),n={};L.forEach(i=>n[i]=0);
 function kyCoz(){const r=coz(yM.value,{KU,KI});KY.c=r;KY.on={};const m=KY.man;let fr=null;if(r.kurum.length>1){const S=kyFr(r.kurum,yS.value||ben(),r.kp);r.kurum=S.map(x=>x[0]);if(S[0][1]>0)fr=S[0][0]}
 // Elle seçilmiş kişi varsa kurum önerisi o kişinin kurumu; seçili kurum dışındaki kişi önerilmez. Belirsizlikte en sık kullanılan aday önerilir (önceden seçili)
 KY.kuS=0;if(!m.ku){let v=r.kurum.length===1&&!r.kz?r.kurum[0]:fr;if(m.ki&&KY.ki&&KI[KY.ki])v=KI[KY.ki].kurum_id;KY.kuS=!!fr&&v===fr;KY.on.ku=!!v;kyKu(v)}
+const H0=kyKiH(yM.value),kk0=H0.length>1&&KI[H0[0]].kurum_id;if(!m.ku&&!KY.ku&&kk0&&KU[kk0]&&H0.every(i=>KI[i].kurum_id&&kyKk(KI[i].kurum_id)===kyKk(kk0))){KY.on.ku=true;kyKu(kk0)}
 if(!m.ki){if(KY.ku)r.kisi=r.kisi.filter(i=>KI[i]&&KI[i].kurum_id===KY.ku);const v=r.kisi.length===1?r.kisi[0]:null;KY.on.ki=!!v;kyKi(v)}
+// Tur 7: metinde tam adı geçen, seçili kurumla (aynı ağaç) tutarlı tüm kişiler; ilki ana kişi, diğerleri ek kişi (elle değiştirildiyse dokunulmaz)
+if(!m.ek){const H=H0.filter(i=>KY.ku&&KI[i].kurum_id&&kyKk(KI[i].kurum_id)===kyKk(KY.ku));if(!m.ki&&!KY.ki&&H.length>1){KY.on.ki=true;kyKi(H[0])}KY.ek=H.filter(i=>i!==KY.ki);kyEkC()}
 if(!m.ur){KY.ur=new Set(r.urunler);KY.on.ur=r.urunler}kyUr();
 if(!m.tur){yTur.value=r.tur;yOn(yTur,yM.value.trim()&&r.tur!=='ziyaret')}
 if(!m.durum){KY.on.durum=!!yM.value.trim();kyDur(r.durum)}
@@ -166,7 +177,7 @@ L.push((ip?`[iptal: ${e}, ${s}]`:tm?`[tamamlandı: ${e}, ${s}]`:`[ertelendi: ${e
 const r=ip?{durum:'iptal',notlar:n}:tm?{durum:'gerceklesti',gerceklesen_tarih:y,notlar:n}:{planlanan_tarih:isoGun(y),notlar:n};x.yaz=[];if(!ip)['firsat_asama','tahmini_tutar','cihaz_id'].forEach(k=>{if(k in x&&k in v){r[k]=x[k];x.yaz.push(k)}});
 if(tm&&x.m)Object.entries(x.m).forEach(([k,w])=>{if(!(k in v)||w==null||w===''||Array.isArray(w)&&!w.length)return;r[k]=k==='urunler'?[...new Set([...(v.urunler||[]),...w])]:w});let u=sb.from('faaliyetler').update(r).eq('id',v.id);if(v.updated_at)u=u.eq('updated_at',v.updated_at);const {data,error}=await u.select('id');if(error)return error;
 if(Array.isArray(data)?data.length:data){F[v.id]=Object.assign({},F[v.id],v,r);return null}}return'Güncellenemedi (yetki ya da kayıt değişmiş olabilir).'}
-function kySifir(){Object.keys(KY.man).forEach(k=>delete KY.man[k]);KY.c=null;KY.mm=null;KY.mk={};KY.mkI=null;KY.mp={};KY.mpI=null;KY.erG=KY.erS=KY.mlW=KY.mlX=null;KY.kuS=0;yOnB.hidden=true;yOnB.textContent='';kyCfK();yM.value='';yKu.value=yKi.value='';if(typeof yCi!=='undefined')yCi.value='';KY.ku=KY.ki=null;if(!KY.sM)yS.value=ben();kyCoz();yErr.textContent=''}
+function kySifir(){Object.keys(KY.man).forEach(k=>delete KY.man[k]);KY.c=null;KY.mm=null;KY.mk={};KY.mkI=null;KY.mp={};KY.mpI=null;KY.erG=KY.erS=KY.mlW=KY.mlX=null;KY.kuS=0;yOnB.hidden=true;yOnB.textContent='';kyCfK();yM.value='';yKu.value=yKi.value='';if(typeof yCi!=='undefined')yCi.value='';KY.ku=KY.ki=null;KY.ek=[];if(!KY.sM)yS.value=ben();kyCoz();yErr.textContent=''}
 yS.addEventListener('change',()=>{KY.sM=1;kyEr(KY.c)});yPlT.addEventListener('input',()=>{kyGn();kyErC()});yPlT.addEventListener('change',()=>{kyGn();kyErC()});
 yFa.innerHTML='<option value="">Fırsat değil</option>'+Object.entries(FAS).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');yFa.onchange=()=>{KY.man.fa=1;yOn(yFa,0);kyFt()};
 // Tur 5: tahmini tutar (migration 014; yFaW ile birlikte gizli = eski şema) ve isteğe bağlı cihaz seçici (faaliyetler.cihaz_id; sütun/cihaz verisi yoksa gizli)
@@ -203,7 +214,7 @@ return{items:L.sort(byAd).slice(0,10).map(p=>({id:p.id,t:p.ad,s:[p.unvan||ROL[p.
 add:async(v,box)=>{if(!KY.ku)return'Önce kurum seçin.';const u=box.querySelector('input').value.trim();const {data,error}=await sb.from('kisiler').insert({kurum_id:KY.ku,ad:v,unvan:u||null}).select().single();
 if(error)return'Eklenemedi: '+error.message;KI[data.id]=data;kyKi(data.id,1)}});
 yM.oninput=()=>{clearTimeout(KY.tm);KY.tm=setTimeout(kyCoz,300)};
-yKuC.onclick=e=>{const b=e.target.closest('[data-ku]');if(b)kyKu(b.dataset.ku,1)};yKiC.onclick=e=>{const b=e.target.closest('[data-ki]');if(b)kyKi(b.dataset.ki,1)};
+yKuC.onclick=e=>{const b=e.target.closest('[data-ku]');if(b)kyKu(b.dataset.ku,1)};yKiC.onclick=e=>{const b=e.target.closest('[data-ki]');if(!b)return;const i=b.dataset.ki;if(KY.ki&&KY.ki!==i){KY.man.ek=1;KY.ek=KY.ek.includes(i)?KY.ek.filter(x=>x!==i):KY.ek.concat(i);kyCip()}else kyKi(i,1)};
 yUr.onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;KY.man.ur=1;const u=b.dataset.u;KY.ur.has(u)?KY.ur.delete(u):KY.ur.add(u);kyUr()};
 yYap.onclick=()=>kyDur('gerceklesti',1);yPla.onclick=()=>kyDur('planlandi',1);
 [[yTur,'tur'],[yPlT,'plan'],[yTk,'tk'],[ySon,'son']].forEach(([el,k])=>el.addEventListener('input',()=>{KY.man[k]=1;yOn(el,0)}));yTur.onchange=()=>{KY.man.tur=1;yOn(yTur,0)};
@@ -294,9 +305,9 @@ if(!t){yErr.textContent='Ne yapıldığını yazın.';yM.focus();return}if(!yS.v
 if(yDet.hidden&&KY.kuS&&!KY.man.ku&&KY.ku){yDet.hidden=false;yOnz.hidden=true;yErr.textContent='Kurum otomatik seçildi ('+KU[KY.ku].ad+'); kontrol edip yeniden kaydedin.';return}
 // Tur 4: "Mevcut planı güncelle/iptal et" seçiliyse yeni kart açılmaz; açık plan kartı koşullu güncellenir
 // Tur 6: formdaki fırsat/tutar/cihaz plana yazılır (sütun yoksa açık uyarı); "tamamla" sonrası stok önerisi plan kartıyla
-if(KY.er&&!yErW.hidden&&yErC.checked){const ex=kyEx();if(!ex)return;if(!kvOk(t)){yErr.textContent='Kaydedilmedi; hasta bilgisini çıkarıp yeniden deneyin.';yM.focus();return}const er=KY.er,tm=er.t==='tamam',y=tm?KY.c&&KY.c.gt?isoGun(KY.c.gt):new Date().toISOString():kyErY(),sk=kySk(KY.c);if(kyKk(er.g.kurum_id)!==kyKk(KY.ku)){yErr.textContent='Seçili kurum planın kurumuyla uyuşmuyor; '+(tm?'plan tamamlanmadı':'erteleme yapılmadı')+', kontrol edin.';return}if(tm)Object.defineProperty(ex,'m',{value:{sonraki_adim:ySon.value.trim()||null,takip_tarihi:yTk.value||null,urunler:[...KY.ur],sonuc:KY.c&&KY.c.sonuc||null},enumerable:false});yKay.disabled=true;const e=await kyErK(er,yS.value,t,y,ex);yKay.disabled=false;
-if(e){yErr.textContent=e.message?'Güncellenemedi: '+fsE(e):/^Güncellenemedi/.test(e)?e:'Güncellenemedi: '+e;return}const xk=er.t==='iptal'?[]:Object.keys(ex).filter(k=>k!=='yaz'),xy=ex.yaz||[],xn={firsat_asama:'fırsat aşaması',tahmini_tutar:'tutar',cihaz_id:'cihaz'},xs=(xy.length?' '+xy.map(k=>xn[k]).join(', ')+' plana yazıldı.':'')+(xk.length>xy.length?' Uyarı: '+xk.filter(k=>!xy.includes(k)).map(k=>xn[k]).join(', ')+' bu veritabanında plana yazılamadı.':'');
-kySifir();yDet.hidden=true;yOnz.hidden=false;yOk.hidden=false;yGeri.hidden=true;yOkM.textContent=(er.t==='iptal'?'Plan iptal edildi':tm?'Plan tamamlandı olarak işaretlendi':'Plan '+fmt(y)+' tarihine ertelendi')+' (yeni kart açılmadı).'+xs;kyTk();ilKart();if(typeof pnCiz==='function')pnCiz();yStk.hidden=true;if(tm&&sk&&F[er.g.id]&&typeof skOner==='function')skOner(yStk,sk,F[er.g.id]);yM.focus();return}
+if(KY.er&&!yErW.hidden&&yErC.checked){const ex=kyEx();if(!ex)return;if(!kvOk(t)){yErr.textContent='Kaydedilmedi; hasta bilgisini çıkarıp yeniden deneyin.';yM.focus();return}const er=KY.er,tm=er.t==='tamam',y=tm?KY.c&&KY.c.gt?isoGun(KY.c.gt):new Date().toISOString():kyErY(),sk=kySk(KY.c);if(kyKk(er.g.kurum_id)!==kyKk(KY.ku)){yErr.textContent='Seçili kurum planın kurumuyla uyuşmuyor; '+(tm?'plan tamamlanmadı':'erteleme yapılmadı')+', kontrol edin.';return}if(tm)Object.defineProperty(ex,'m',{value:{sonraki_adim:ySon.value.trim()||null,takip_tarihi:yTk.value||null,urunler:[...KY.ur],sonuc:KY.c&&KY.c.sonuc||null},enumerable:false});const ekL=KY.ek.filter(kyEkU);yKay.disabled=true;const e=await kyErK(er,yS.value,t,y,ex);yKay.disabled=false;
+if(e){yErr.textContent=e.message?'Güncellenemedi: '+fsE(e):/^Güncellenemedi/.test(e)?e:'Güncellenemedi: '+e;return}const xk=er.t==='iptal'?[]:Object.keys(ex).filter(k=>k!=='yaz'),xy=ex.yaz||[],xn={firsat_asama:'fırsat aşaması',tahmini_tutar:'tutar',cihaz_id:'cihaz'},xs=(xy.length?' '+xy.map(k=>xn[k]).join(', ')+' plana yazıldı.':'')+(xk.length>xy.length?' Uyarı: '+xk.filter(k=>!xy.includes(k)).map(k=>xn[k]).join(', ')+' bu veritabanında plana yazılamadı.':'');const fkM=er.t!=='iptal'&&F[er.g.id]?await kyFkY(F[er.g.id],ekL):'';
+kySifir();yDet.hidden=true;yOnz.hidden=false;yOk.hidden=false;yGeri.hidden=true;yOkM.textContent=(er.t==='iptal'?'Plan iptal edildi':tm?'Plan tamamlandı olarak işaretlendi':'Plan '+fmt(y)+' tarihine ertelendi')+' (yeni kart açılmadı).'+xs+fkM;kyTk();ilKart();if(typeof pnCiz==='function')pnCiz();yStk.hidden=true;if(tm&&sk&&F[er.g.id]&&typeof skOner==='function')skOner(yStk,sk,F[er.g.id]);yM.focus();return}
 const pl=KY.durum==='planlandi';if(pl&&!yPlT.value){yErr.textContent='Planlanan tarihi seçin.';return}
 const row={tur:yTur.value||'ziyaret',durum:KY.durum,kurum_id:KY.ku,kisi_id:KY.ki,urunler:[...KY.ur],ozet:t?t.split('\n')[0].slice(0,140):null,ham_metin:t||null,sonraki_adim:ySon.value.trim()||null,takip_tarihi:yTk.value||null,sorumlu:yS.value,kaynak:'manuel'};
 if(pl)row.planlanan_tarih=isoGun(yPlT.value);else row.gerceklesen_tarih=KY.c&&KY.c.gt?isoGun(KY.c.gt):new Date().toISOString();
@@ -309,7 +320,7 @@ if(c==='ekle'){yKay.disabled=true;const e=await kyEkle(cd.g,t,yS.value);yKay.dis
 kySifir();yDet.hidden=true;yOnz.hidden=false;yOk.hidden=false;yGeri.hidden=true;yOkM.textContent=`${cd.g.sorumlu} kaydına eklendi (yeni kart açılmadı).`;ilKart();if(typeof pnCiz==='function')pnCiz();yM.focus();return}}
 yKay.disabled=true;yKay.textContent='Kaydediliyor…';const {data,error}=await sb.from('faaliyetler').insert(row).select().single();yKay.disabled=false;yKay.textContent='Kaydet';
 if(error){yErr.textContent='Kaydedilemedi: '+fsE(error);return}
-const sk=kySk(KY.c);F[data.id]=data;KY.son=data.id;KY.sonL=null;kySifir();kyTk();ilKart();yOk.hidden=false;yOkM.textContent='Kaydedildi'+(KU[data.kurum_id]?': '+KU[data.kurum_id].ad:'')+'.';yGeri.hidden=false;
+const sk=kySk(KY.c),ekL=KY.ek.filter(kyEkU);F[data.id]=data;KY.son=data.id;KY.sonL=null;yKay.disabled=true;const fkM=await kyFkY(data,ekL);yKay.disabled=false;kySifir();kyTk();ilKart();yOk.hidden=false;yOkM.textContent='Kaydedildi'+(KU[data.kurum_id]?': '+KU[data.kurum_id].ad:'')+'.'+fkM;yGeri.hidden=false;
 yStk.hidden=true;if(sk&&typeof skOner==='function')skOner(yStk,sk,data);
 clearTimeout(KY.gt);KY.gt=setTimeout(()=>{yGeri.hidden=true;KY.son=null},1e4);yM.focus()};
 // Geri al: yalnızca bu oturumda az önce oluşturulan kayıt, 10 sn içinde
