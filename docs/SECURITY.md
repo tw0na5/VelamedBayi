@@ -36,3 +36,4 @@
 - `localStorage vbOn_<kullanıcı>`: kurum ve kişi listelerinin tam satırları (ad, rol, iletişim alanları dahil), 7 gün. Çıkışta (#out ve `SIGNED_OUT`) tüm `vbOn_*` silinir; açılış/girişte süresi dolan ve başka kullanıcıya ait olanlar silinir. Oturum kapatılmadan tarayıcı kapanırsa 7 gün cihazda kalır: paylaşılan cihazda mutlaka çıkış yapılmalı.
 - `sessionStorage vbTaslak`: gönderilmekte olan kayıt metni; başarıda ve çıkışta silinir, sekme kapanınca tarayıcı siler.
 - Çıkışta silinmeyenler (kişisel veri değil): `vbSkL` (son ürün/lot), `vbMl`, `yoF` (filtre), `oGz` (gizlenen öneri kurum id'leri). `vbKuyruk` için bkz. Tur 9 notu.
+- Tur 11: `localStorage vbStok` (çevrimdışı gönderilen kayıtların bekleyen stok önerisi): ham metin/özetin ilk 60 karakterini içerir (kişisel veri içerebilir), 7 gün. Çıkışta çıkan kullanıcının öğeleri silinir; başka kullanıcının öğeleri süreleri dolunca düşer.

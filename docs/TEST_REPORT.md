@@ -351,3 +351,14 @@ Yöntem: PowerShell REST, qa-test hesabı, yalnız `TEST QA` önekli kendi satı
 - Temizlik: kalan TEST QA kurum/kişi/faaliyet 0, faaliyet_kisileri toplam 0.
 - Gerçek veri önce/sonra (CLI `--read-only`, `x::text` md5 order by id, TEST QA hariç): faaliyetler 1.387 `f4aa4070…`, kurumlar 33 `32e1a742…`, kişiler 69 `cbc317f7…`, faaliyet_kisileri 0; birebir aynı.
 - Açık (düşük): `vbKuyruk` çıkışta kullanıcı "sil" demezse cihazda kalır (tasarım gereği, 7 gün); `vbSkL`/`vbMl`/`yoF`/`oGz` çıkışta silinmez (kişisel veri değil: ürün/lot, tercih, filtre, gizlenen kurum id'leri).
+
+## Tur 11 (kuyrukta stok önerisi vbStok, 23503 mesajı, güvenli çıkış sorusu, kyCP) canlı veritabanı + kod taraması (2026-11-30, gelistirme/iterasyon-6, HEAD 375761c, QA ajanı) – GEÇTİ
+| Test | Sonuç |
+|---|---|
+| Mock paketi `tests/run.sh` (t11.js dahil): 1290 PASS, 0 FAIL, 34 sayfanın hepsinde `errors: []`, çıkış kodu 0 | GEÇTİ |
+| Gerçek DB: qa-test ile `faaliyetler` insert, istemci uuid + rastgele (olmayan) `kurum_id`, ozet `TEST QA t11…` → 409 `{"code":"23503","message":"…violates foreign key constraint \"faaliyetler_kurum_id_fkey\""}`. Kod (js/kayit.js:416 `kyKal` listesinde 23503 → kalıcı; :429 `er.code==='23503'` → "Kurum/kişi artık yok…") bu kodla eşleşir | GEÇTİ |
+| Satır oluşmadı: aynı id ile SELECT → `[]`; silinecek bir şey olmadığı için hiç UPDATE/DELETE yapılmadı. Kalan TEST QA faaliyet 0 | GEÇTİ |
+| Gerçek veri önce/sonra (CLI `--read-only`, `t::text` md5 order by id, TEST QA hariç): faaliyetler 1.387 `f4aa4070…`, kurumlar 33 `32e1a742…`; birebir aynı | GEÇTİ |
+| XSS: `yStkQ` kabı (js/kayit.js:458) DOM ile kuruluyor; ham metin özeti `x.h` ve "Gerek yok" `textContent`; `skOner` (js/stok.js:77-80) innerHTML'inde ürün/lot/numara `esc()`'li, `${sk.n}` yalnız `sk.n>0` sayısal kontrolünden sonra (localStorage'dan gelen `"5\"><…"` gibi değer NaN → reddedilir) | GEÇTİ (kod okuması) |
+| Depolama: yeni localStorage `vbStok` (öğe: id, kullanıcı, zaman, ham metnin/özetin ilk 60 karakteri, stok önerisi, sorumlu; 7 gün). Çıkışta `kyOnT` (#out + SIGNED_OUT) yalnız çıkan kullanıcının öğelerini siler; açılışta süresi dolanlar süzülür; okuma yalnız kendi kullanıcı öğeleri | GEÇTİ (kod okuması; tarayıcıda canlı çıkış akışı test edilmedi) |
+- Bilgi (düşük): kuyrukta bekleyen kayıt varken çıkış onaylanırsa (#out confirm, js/kayit.js:436-437) `vbKuyruk` cihazda kalır (tasarım gereği, kullanıcı uyarılıyor). Başka kullanıcının `vbStok` öğeleri çıkışta silinmez, 7 günde düşer (ortak cihazda ilk 60 karakter kalabilir).

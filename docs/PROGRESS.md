@@ -218,3 +218,11 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Soğuk çevrimdışı açılışta form açık, kurum/kişi listesi önbellekten (7 gün, çıkışta/başka kullanıcıda temizlenir); REST zaman aşımı (GET 30 sn, yazma 15 sn); sabit istemci id (özdeş satırlar indeksle ayrık); taslak koruma; kuyrukta ✕; panoda "Gönderilmedi" kartları ve "N sırada"; raporda bekleyen uyarısı; panoda ek kişi × (silme doğrulamalı); "Bu planı tamamla" tür/ürün uyumlu tek planda varsayılan işaretli, kullanıcı tercihi korunur. sw v5.
 - Test: mock FAIL 0 (1217 PASS); QA gerçek DB geçti (TEST_REPORT tur 10).
 - Kalan: çevrimdışı cihaz listesi önbelleği, çevrimdışı plan tamamla kuyruğu, gerçek telefonda uçak modu denemesi (kullanıcı).
+
+## 2026-11-30 · Tur 11 yayında
+- Çevrimdışı panoda kayıt formunun gizlenmesi hatası düzeltildi; çevrimdışıyken panoda kuyruk kartları, raporda bekleyen notu.
+- Önbellekli kurum/kişi listesi açılışta hemen; güncellenemezse "Son bilinen liste" notu; 23503 kuyruk mesajı.
+- Kuyruktaki kaydın stok önerisi gönderimde ayrı kapta (#yStkQ), düşüm ya da "Gerek yok" ile silinir (vbStok, 7 gün).
+- Çıkış: "Cihazdan SİLİNSİN mi? (İptal = sakla)". Cihaz seçici ürün önceliği ve sorumlu notu; kuyruk satırında kurum/saat. sw v6.
+- Test: mock 1290 PASS FAIL 0; QA gerçek DB geçti (TEST_REPORT tur 11).
+- Kalan: çevrimdışı plan tamamla kuyruğu, çevrimdışı cihaz listesi, gerçek telefonda uçak modu denemesi (kullanıcı).
