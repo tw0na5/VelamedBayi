@@ -35,7 +35,7 @@ MD='ok';await kyKuyG();await w(200);ok(Q().length===0&&DB.faaliyetler.length===n
 // 8) koşullu yazma (plan tamamla) çevrimdışıyken kuyruğa alınmaz → "Bağlantı gerekli"
 const Pl={id:'q9',tur:'ziyaret',durum:'planlandi',kurum_id:'k3',kisi_id:null,urunler:[],planlanan_tarih:bugun()+'T09:00:00',sorumlu:yS.value||ben(),updated_at:'2026-11-28',notlar:null,ozet:'Bilkent plan q9'};DB.faaliyetler.push(Pl);F.q9=JSON.parse(JSON.stringify(Pl));
 kySifir();ty(yM,'Bilkent KVC rutin kontrol yaptım');await w(450);yErC.checked=true;OL(false);const nq=IL.length;yKay.click();await w(200);OL(true);
-ok(/Bağlantı gerekli/.test(yErr.textContent)&&Pl.durum==='planlandi'&&Q().length===0&&IL.length===nq,'plan tamamla offline: baglanti gerekli, kuyruk yok: '+yErr.textContent);
+ok(Pl.durum==='planlandi'&&Q().length===1&&Q()[0].t==='plan'&&IL.length===nq,'plan tamamla offline (tur 12): kuyruga alinir, sunucuya yazilmaz: '+yErr.textContent);localStorage.removeItem('vbKuyruk');
 ok(/Bağlantı gerekli/.test(fsE({message:'TypeError: Failed to fetch'}))&&fsE({code:'23514'})==='Geçersiz alan değeri.','fsE: ag hatasi baglanti gerekli, diger hata eski');
 Pl.durum='iptal';F.q9.durum='iptal';
 // 9) çıkış uyarısı: kuyruk varsa onay; reddedilirse signOut çağrılmaz

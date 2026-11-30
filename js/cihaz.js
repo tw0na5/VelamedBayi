@@ -140,7 +140,7 @@ async function loadCh(){const A=[];let e=null;for(let i=0;i<20;i++){let q=sb.fro
 if(error){if(cAr&&cNoAr(error)){cAr=false;A.length=0;i=-1;continue}e=error;break}A.push(...data);if(data.length<1000)break}
 if(e){CA=false;const yok=e.code==='PGRST205'||e.code==='42P01'||/schema cache|does not exist/i.test(e.message||'');caErr=yok?'Cihaz kayıtları bu veritabanında yok.':'Cihazlar alınamadı: '+e.message;
 tCihaz.hidden=yok;if(yok&&!vCihaz.hidden)show('map');else if(!yok&&location.hash==='#cihaz'&&vCihaz.hidden)show('cihaz');else cRen();ilKart();return}
-Object.keys(CH).forEach(k=>delete CH[k]);A.forEach(c=>CH[c.id]=c);cInv();CA=true;tCihaz.hidden=false;if(!vCihaz.hidden)cRen();else if(location.hash==='#cihaz')show('cihaz');ilKart()}
+Object.keys(CH).forEach(k=>delete CH[k]);A.forEach(c=>CH[c.id]=c);cInv();CA=true;tCihaz.hidden=false;if(!vCihaz.hidden)cRen();else if(location.hash==='#cihaz')show('cihaz');ilKart();if(typeof kyOnS==='function')kyOnS()}
 sb.channel('cihazlar').on('postgres_changes',{event:'*',schema:'public',table:'cihazlar'},p=>{if(CA!==true)return;const x=p.new&&p.new.id?p.new:p.old;
 if(p.eventType==='DELETE'||p.new.arsiv_tarihi)delete CH[x.id];else CH[p.new.id]=p.new;cInv();clearTimeout(cRt);cRt=setTimeout(()=>{cRen();ilKart();if(cDlg.open&&cEd){const s=cSets().by[cEd];if(!s){cfErr.textContent='Bu cihaz başka bir ekranda listeden kaldırıldı ya da başka bir cihaza bağlandı.';return}cDgD(s);cPL(s);if(s.p.some(c=>c.id===x.id))cHis(cEd)}},200)}).subscribe();
 tCihaz.onclick=()=>show('cihaz');addEventListener('hashchange',()=>{if(location.hash==='#cihaz'&&vCihaz.hidden)show('cihaz')});
