@@ -322,3 +322,16 @@ Not: ilk iki koşu test betiği hatasıyla durdu (dizi insert'te farklı anahtar
 - Gerçek veri önce/sonra (CLI `--read-only`, `x::text` md5 order by id): faaliyet 1.387 `f4aa4070…`, kurum 33 `32e1a742…`, kişi 69 `cbc317f7…`, faaliyet_kisileri 0, stok_hareketleri 0, stok_kalemleri 0; birebir aynı.
 - Kod taraması (`git diff fa87f9b HEAD -- js`): yeni innerHTML'ler (kyEkC çip/title, mlr satırı `+ek:` pill'leri `esc(x)`, "Bu planı tamamla" etiketi `esc(mlPo(..))`) esc'li; `data-mtp="${i}"` sayı indeksi. Hatırlatma/uyarı ve iade metinleri `textContent`. Bulgu yok.
 - KVKK: yeni toplama yok. "Birlikte yapıldı" notu ve iade notu ham metni plan notlarına kopyalar (kvOk tek kart yolunda var; toplu yolda satır metinleri kayıt öncesi aynı denetimden geçiyor mu **doğrulanmadı**).
+
+## Tur 9 (B-201 çevrimdışı kuyruk) canlı veritabanı + kod taraması (2026-11-30, gelistirme/iterasyon-6, HEAD 4242d34, QA ajanı) – GEÇTİ (1 madde test edilmedi)
+Yöntem: PowerShell REST, qa-test hesabı, yalnız `TEST QA` önekli satır; silme `id=eq.` + önce SELECT (1 satır) + `return=representation`.
+| Test | Sonuç |
+|---|---|
+| İstemci uuid'li insert → 201, 1 satır | GEÇTİ |
+| Aynı id ikinci insert → 409, `code:"23505"`, message `duplicate key value violates unique constraint "faaliyetler_pkey"` (kodun `/faaliyetler_pkey/` regex'i message üzerinden eşleşiyor) | GEÇTİ |
+| İmzası bozuk JWT → 401 `PGRST301` ("No suitable key or wrong key type"); exp geçmişe çekilmiş (imza geçersiz) JWT → aynı; satır oluşmadı | GEÇTİ (kyKal listesinde yok → geçici, öğe kalır) |
+| Biçimsiz JWT (`abc.def.ghi`) → 401, gövde boş (error.code yok → geçici/break) | GEÇTİ |
+| İmzası geçerli ama süresi dolmuş JWT | TEST EDİLMEDİ (imzalama anahtarı yok; beklenen 401 PGRST303/PGRST301) |
+| js/kayit.js kuyruk listesi/uyarı (kyQD) yalnız textContent; innerHTML kullanan satırlarda kullanıcı verisi esc() ile | GEÇTİ |
+| localStorage `vbKuyruk`: tam faaliyet satırı (ozet, notlar, ham_metin, kurum/kişi id), ek kişi id'leri, zaman, kullanıcı adı, hata metni; SECURITY.md:31 KVKK notu mevcut | GEÇTİ |
+| Temizlik: kalan TEST QA = 0; gerçek veri (TEST QA hariç, ilk 1000 satır, id+updated_at+ozet+durum) md5 önce = sonra | GEÇTİ (not: REST 1000 satır sınırı, sayım 1000'de kesiliyor) |

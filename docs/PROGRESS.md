@@ -207,3 +207,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Tek adla hoca ("X hoca", "Dr. X"; kurumda tekse), toplu eklemede ek kişi + satır başına "Bu planı tamamla", unutulan plan hatırlatması (tek aday, kendi planı, günü gelmiş), tamamlamada "birlikte mi?" (Ekle → plan "Birlikte yapıldı" notuyla iptal), "+N ek kişi" (gerçek eklenen), geri almada "İade gir (N)" (stok_hareketleri 'iade').
 - Test: 42 grup FAIL 0 (düzeltme ajanı); QA gerçek DB geçti (TEST_REPORT tur 8). "ofis" stok kişisi için şema check genişletmesi gerekir (bekliyor, kullanıcı isterse).
 - Sıradaki: tur 9 zayıf bağlantı kuyruğu (B-201, pwa-mobil).
+
+## 2026-11-30 · Tur 9 yayında (B-201 çevrimdışı kuyruk)
+- Ağ hatasında kayıt (tek/toplu) localStorage kuyruğuna (istemci uuid); online/açılış/30 sn'de gönderim, oturum tazeleme, yalnız kesin kodlar kalıcı hata; pkey 23505 = başarı; 7 gün ömür, başka kullanıcı kayıtları sorulup silinir; çıkışta uyarı; kayıt ekranında kuyruk listesi. sw v4.
+- Koşullu yazmalar (tamamla/ertele/iptal) çevrimdışı "Bağlantı gerekli".
+- Test: 44 grup FAIL 0; QA gerçek DB: pkey mesajı ve PGRST301 doğrulandı. Gerçek telefonda uçak modu denemesi kullanıcıda.
+- Kalan: panoda kuyruk rozeti, fetch zaman aşımı.
