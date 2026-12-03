@@ -232,3 +232,9 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 - Çevrimdışı cihaz listesi önbelleği (vbOn_* ch, arşivsiz, 7 gün, çıkışta silinir). sw v7.
 - Test: mock 1317 PASS, 1 kararsız odak testi (pano.js:47, tekrar koşularda geçiyor); QA gerçek DB geçti.
 - Kalan: pano odak testini sağlamlaştır; realtime updated_at biçimi doğrulanmadı; uçak modu gerçek telefon (kullanıcı).
+
+## Bulut oturumu 2026-12-03 (branch `gelistirme/iterasyon-15`) — yapılacak iş yok (kullanıcı kararı bekleniyor)
+- Çakışma kontrolü temiz (son 90 dk commit yok). main = Tur 12 (5f24ece), iterasyon-13/14 yalnız not commit'i taşıyor; UYGULANMADI notlu migration yok.
+- Tek onaysız aday "pano odak testi kararsız" (pano.js:47): Playwright/Chromium'da 6 ardışık koşuda 0 FAIL / 97 PASS, tekrarlanamadı; kök neden bilinmeden değişiklik yapılmadı.
+- Kalanlar kullanıcı kararı ister: B-007 (audit saklama/silme), B-300/B-301 (ücretli LLM), B-201/B-203/B-302 kapatma önerisi, gerçek telefonda uçak modu denemesi.
+- Kod, migration, veritabanı değişikliği yok; main'e dokunulmadı.
