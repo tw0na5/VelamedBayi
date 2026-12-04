@@ -258,3 +258,6 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 
 ## Bulut oturumu 2026-12-04 (branch `gelistirme/iterasyon-15`) — yapılacak iş yok
 - Çakışma kontrolü temiz. main = Tur 12 (5f24ece); UYGULANMADI notlu migration yok; yeni karar/talep yok. `yeni-ozellikler` dalı eski geçmiş (main'in ilerisinde değil), dikkate alınmadı. Kalanların tümü kullanıcı kararı ister (B-007 audit silme, B-300/B-301 ücretli LLM, B-201/B-203/B-302 kapatma, gerçek telefonda uçak modu). Kod, migration, veritabanı değişikliği yok; main'e dokunulmadı.
+
+## Bulut oturumu 2026-12-04 (sabah, branch `gelistirme/iterasyon-16`) — yapılacak iş yok
+- Çakışma kontrolü temiz. main = Tur 12 (5f24ece); UYGULANMADI notlu migration yok; yeni karar/talep yok. Kalanların tümü kullanıcı kararı ister (B-007 audit silme, B-300/B-301 ücretli LLM, B-201/B-203/B-302 kapatma, gerçek telefonda uçak modu). Kod, migration, veritabanı değişikliği yok; main'e dokunulmadı.
