@@ -1008,3 +1008,6 @@ Repo, mimari ve Supabase denetimi, Trello analizi, docs/ hafızası, pano geliş
 
 ## Bulut oturumu 2026-12-28 (öğle öncesi, branch `gelistirme/iterasyon-16`) — yapılacak iş yok
 - Çakışma kontrolü temiz. Kod farkı yok; UYGULANMADI migration yok; yeni karar/talep yok. Kalan işler ücretli API (B-300/B-301) ya da kullanıcı kararı/gerçek telefon denemesi gerektiriyor. Değişiklik yok.
+
+## Bulut oturumu 2026-12-28 (öğle, branch `gelistirme/iterasyon-16`) — yapılacak iş yok
+- Çakışma kontrolü temiz. Kod farkı yok (main ile yalnız PROGRESS notları farklı); UYGULANMADI migration yok; yeni karar/talep yok. Kalan işler ücretli API (B-300/B-301) ya da kullanıcı kararı/gerçek telefon denemesi gerektiriyor. Değişiklik yok.
